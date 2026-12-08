@@ -1,0 +1,10 @@
+<!doctype html><html><head><style>@font-face{font-family:D;src:url(display.woff2)}html,body{margin:0}</style></head><body><canvas id="c" width="1280" height="720"></canvas><script>
+const P=new URLSearchParams(location.search), img=new Image(); img.src=P.get('f');
+const lines=JSON.parse(P.get('t')), x0=+P.get('x'), y0=+P.get('y'), sz=+P.get('s');
+document.fonts.load('700 100px D').then(()=>{img.onload=()=>{const c=document.getElementById('c'),x=c.getContext('2d');
+x.drawImage(img,0,0,1280,720);
+lines.forEach(([s,col],i)=>{x.font=`700 ${sz}px D`;x.textAlign='center';x.lineJoin='round';
+ x.save();x.translate(x0,y0+i*sz*1.05);x.rotate(-0.04);
+ x.lineWidth=sz*0.26;x.strokeStyle='#2E3360';x.strokeText(s,0,0);x.fillStyle=col;x.fillText(s,0,0);x.restore();});
+window.done=true;}; if(img.complete) img.onload();});
+</script></body></html>

@@ -1,0 +1,239 @@
+// Per-song configs for the animal dialogue songs. Each file assembly picks one by KEY.
+function wordsIn(sec, re) { const S = T[sec]; if (!S) return []; const out = []; for (const L of S.lines) for (const w of L.words) if (re.test(w.w)) out.push(w); return out; }
+function allWords(re) { const out = []; for (const L of LINES) for (const w of L.words) if (re.test(w.w)) out.push(w); return out; }
+function hopOn(ws, t, dur = 0.45) { let h = 0; for (const w of ws) { const d = t - w.t0 + 0.05; if (d > 0 && d < dur) h = Math.max(h, Math.sin(Math.PI * d / dur)); } return h; }
+const skyY = (y, pan) => y + pan * H * 0.12;
+function label(ctx, u, u0, x, y, s, size, col, sub) {
+  const k = springU(u, u0, SPRING.bouncy); if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); otext(ctx, s, 0, 0, size, col); ctx.restore();
+  if (sub) { ctx.save(); ctx.globalAlpha = Math.min(1, k); text(ctx, sub, x, y + size * 0.62, font(34, 800, UI), C.cyan, 'center', 3); ctx.restore(); }
+}
+function bigStar(ctx, x, y, r, a, t) {
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = a;
+  const g = ctx.createRadialGradient(x, y, 2, x, y, r * 4); g.addColorStop(0, 'rgba(255,245,200,0.9)'); g.addColorStop(1, 'rgba(255,245,200,0)');
+  ctx.fillStyle = g; ctx.fillRect(x - r * 4, y - r * 4, r * 8, r * 8);
+  star5(ctx, x, y, r * (1 + 0.08 * Math.sin(t * 4)), '#FFF6D5', 0); ctx.restore();
+}
+function starLines(ctx, pts, edges, p, a, lw = 5) {
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = 'rgba(160,210,255,0.9)'; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  edges.forEach(([i, j], n) => { const q = clamp(p * edges.length - n); if (q <= 0) return; ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(lerp(pts[i][0], pts[j][0], q), lerp(pts[i][1], pts[j][1], q)); ctx.stroke(); });
+  ctx.restore();
+}
+
+let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
+const CFGS = {
+  penguin: {
+    animal: 'penguin', tag: 'LITTLE PENGUIN', color: '#8FF5C8', title: [['Little', 'Penguin'], ['and', 'the', 'Dancing', 'Lights']],
+    pos16: [1390, 880], pos9: [800, 1620], s16: 1.15, s9: 0.95, bye: 'Waddle, waddle, goodnight!', noFlowers: true,
+    ground: '#EAF4FF', ground2: '#D3E4F8',
+    groundExtra(ctx, t, n) {   // snow sparkles and a few snow mounds
+      for (let i = 0; i < 16; i++) { const x = hash01(i, 51) * W, y = pick(900, 1540) + 60 + hash01(i, 52) * pick(160, 330); ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 2.5 + i * 1.7); star5(ctx, x, y, 5 + 4 * hash01(i, 53), '#FFFFFF', i); }
+      ctx.globalAlpha = 1;
+    },
+    animate(st, t, u, sc, env) {
+      const dance = Math.max(hopOn(allWords(/^(wiggle|waddle|dance|dancing)/i), t, 0.9), sc === 'all' ? 0.5 : 0);
+      st.roll = 0.14 * dance * Math.sin(t * 7); st.hop = 0.5 * hopOn(allWords(/^(dance|dancing)/i), t, 0.5);
+      st.wave = sc === 'animal' || sc === 'all' ? 0.7 : 0.15;
+    },
+    lookAt(t, u) { return t > T.kara1.t0 + 2 ? (M.FORMAT.portrait ? [540, 520] : [960, 230]) : (M.FORMAT.portrait ? [800, 1350] : [1390, 640]); },
+    sky(ctx, t, u, pan) {
+      if (!T.kara1) return;
+      const a = Math.max(0.7 * prog(t, T.kara1.t0 - 3, T.kara1.t0 + 1), nightK(t)) * (1 - 0.35 * prog(t, PAN0 + 2.6, PAN0 + 3.6));
+      if (a <= 0.01) return;
+      const P = M.FORMAT.portrait, base = skyY(P ? 420 : 170, pan), len = P ? 420 : 300;
+      const nk = nightK(t), wl = Math.min(1, Math.max(0, (nk - 0.6) / 0.4));
+      for (const [mode, wgt, cols] of [['source-over', 1 - wl, ['40,200,130', '40,170,220', '220,60,170']], ['lighter', wl * 0.6, ['89,255,176', '110,231,255', '255,138,216']]]) {
+        if (wgt <= 0.01) continue;
+        const oc = AUR_CANVAS(), ox = oc.getContext('2d'); ox.clearRect(0, 0, W, H); ox.globalCompositeOperation = 'lighter';
+        ctx.save(); ctx.globalCompositeOperation = mode;
+        [[cols[0], 0, 1], [cols[1], 2.1, 0.8], [cols[2], 4.2, 0.6]].forEach(([rgb, ph, amp]) => {
+          for (let x = -20; x < W + 20; x += 7) {
+            const top = base + 55 * Math.sin(x * 0.0035 + t * 0.5 + ph) + 25 * Math.sin(x * 0.011 - t * 0.9 + ph * 2) + (ph * 18);
+            const al = wgt * a * amp * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(x * 0.009 + t * 1.3 + ph * 3), 2));
+            const g = ctx.createLinearGradient(0, top, 0, top + len);
+            g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(0.15, `rgba(${rgb},${Math.min(1, 0.85 * al)})`); g.addColorStop(1, `rgba(${rgb},0)`);
+            ox.fillStyle = g; ox.fillRect(x, top, 9, len);
+          }
+        });
+        ctx.filter = `blur(${P ? 8 : 6}px)`; ctx.drawImage(oc, 0, 0); ctx.filter = 'none';
+        ctx.restore();
+      }
+      // sparks from the Sun riding in to light the sky
+      const sw = wordsIn('kara2', /^sparks/i)[0];
+      if (sw) {
+        const k = bump(t, sw.t0 - 0.5, 6.5);
+        if (k > 0.02) {
+          const [sx, sy] = P ? [120, skyY(980, pan)] : [140, skyY(520, pan)];
+          ctx.save(); ctx.globalAlpha = k; sun(ctx, sx, sy, 40, { happy: 1 }); ctx.restore();
+          for (let i = 0; i < 18; i++) {
+            const p = ((t - sw.t0) * 0.45 + hash01(i, 61)) % 1, tx = 300 + hash01(i, 62) * (W - 500), ty = base + 60;
+            const x = lerp(sx, tx, p), y = lerp(sy, ty, p) - Math.sin(p * Math.PI) * 80;
+            ctx.save(); ctx.globalAlpha = k * Math.sin(p * Math.PI); star5(ctx, x, y, 7, '#FFF2A8', t * 3 + i); ctx.restore();
+          }
+        }
+      }
+      const sl = wordsIn('kara2', /^southern/i)[0];
+      const a2 = (LINES.find((L) => L.section === 'all2') || T.outro).t0;
+      if (sl && t < a2 + 1) { ctx.save(); ctx.globalAlpha = 1 - prog(t, a2, a2 + 1); label(ctx, u, U(sl.t0) + 0.4, P ? 540 : 970, P ? 900 : 500, 'SOUTHERN LIGHTS', P ? 66 : 58, '#8FF5C8', 'tiny sparks from the Sun make the sky glow'); ctx.restore(); }
+    },
+  },
+  kitten: {
+    animal: 'kitten', tag: 'LITTLE KITTEN', color: '#C9B8FF', title: [['Little', 'Kitten,'], ['Where', 'Did', 'the', 'Sun', 'Go?']],
+    pos16: [1390, 860], pos9: [800, 1600], s16: 1.3, s9: 1.05, bye: 'Spin, spin, goodnight!',
+    animate(st, t, u, sc, env) { st.hop = hopOn(allWords(/^(meow|spin)/i), t, 0.4); st.wave = sc === 'animal' || sc === 'all' ? 0.5 : 0.1; },
+    lookAt(t, u) { return t > T.kara2.t0 ? (M.FORMAT.portrait ? [700, 600] : [1010, 330]) : (M.FORMAT.portrait ? [800, 1350] : [1390, 600]); },
+    sky(ctx, t, u, pan) {
+      if (!T.kara2) return;
+      const k = springU(u, U(T.kara2.t0) - 1, SPRING.bouncy); if (k <= 0.01) return;
+      const [mx, my0] = M.FORMAT.portrait ? [700, 600] : [1010, 330], my = skyY(my0, pan), r = (M.FORMAT.portrait ? 120 : 105) * k;
+      // little sun shining from the left
+      const sx = mx - r * 2.3, sy = my - r * 0.1;
+      sun(ctx, sx, sy, 34 * k, { happy: 1 });
+      ctx.save(); ctx.globalAlpha = 0.35 * k; ctx.fillStyle = '#FFE9A0';
+      ctx.beginPath(); ctx.moveTo(sx, sy - 20); ctx.lineTo(mx, my - r); ctx.lineTo(mx, my + r); ctx.lineTo(sx, sy + 20); ctx.closePath(); ctx.fill(); ctx.restore();
+      // the Earth, spinning
+      haloGlow(ctx, r, '150,200,255', 0.3);
+      ctx.save(); ctx.beginPath(); ctx.arc(mx, my, r, 0, TAU); ctx.clip();
+      ctx.fillStyle = '#3F8FE0'; ctx.fillRect(mx - r, my - r, 2 * r, 2 * r);
+      const ph = t * 0.35;
+      ctx.fillStyle = '#5CC46A';
+      for (const [lon, lat, rx, ry] of [[0, -0.3, 0.5, 0.35], [1.4, 0.25, 0.35, 0.45], [2.6, -0.1, 0.55, 0.3], [4.0, 0.35, 0.3, 0.25], [5.1, -0.4, 0.4, 0.22]]) {
+        const a = lon + ph, c0 = Math.cos(a); if (c0 < -0.2) continue;
+        ctx.beginPath(); ctx.ellipse(mx + r * Math.sin(a), my + r * lat, r * rx * Math.max(0.15, c0), r * ry, 0, 0, TAU); ctx.fill();
+      }
+      // night side (away from the sun)
+      const g = ctx.createLinearGradient(mx - r * 0.2, 0, mx + r * 0.5, 0); g.addColorStop(0, 'rgba(10,14,60,0)'); g.addColorStop(1, 'rgba(10,14,60,0.72)');
+      ctx.fillStyle = g; ctx.fillRect(mx - r, my - r, 2 * r, 2 * r);
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(mx, my, r, 0, TAU); ctx.lineWidth = 6; ctx.strokeStyle = C.ink; ctx.stroke();
+      // "we are here": a tiny house riding the spin
+      const a = 0.9 + ph, c0 = Math.cos(a);
+      if (c0 > 0) { const hx = mx + r * 0.95 * Math.sin(a), hy = my - r * 0.18; ctx.save(); ctx.globalAlpha = Math.min(1, c0 * 3); star5(ctx, hx, hy, 12, '#FFD166', 0); ctx.restore(); }
+      const spin = wordsIn('kara2', /^spinning/i)[0];
+      const a2 = (LINES.find((L) => L.section === 'all2') || T.outro).t0; if (spin && t < a2 + 1) { ctx.save(); ctx.globalAlpha = 1 - prog(t, a2, a2 + 1); label(ctx, u, U(spin.t0) + 0.5, mx, my + r + (M.FORMAT.portrait ? 95 : 85), 'THE EARTH SPINS!', M.FORMAT.portrait ? 64 : 56, C.gold, 'Day on one side, night on the other'); ctx.restore(); }
+      const morn = wordsIn('animal2', /^morning/i)[0];
+      if (morn) { const q = bump(t, morn.t0 + 1.2, 2.2); if (q > 0.02) { ctx.save(); ctx.globalAlpha = q; otext(ctx, 'good morning!', mx - r * 1.45, my + r * 0.95, 38, '#FFF2A8'); otext(ctx, 'goodnight!', mx + r * 1.5, my + r * 0.95, 38, '#BFD4FF'); ctx.restore(); } }
+    },
+  },
+  // ---------------------------------------------------------------- Little Owl and the North Star
+  owl: {
+    animal: 'owl', tag: 'LITTLE OWL', color: '#FFB86B', title: [['Little', 'Owl,'], ['Why', 'Are', 'You', 'Awake?']],
+    pos16: [1380, 760], pos9: [790, 1540], s16: 1.15, s9: 0.95, bye: 'Goodnight, Owl!',
+    animate(st, t, u, sc, env) { st.wave = env > 0.1 ? 0.6 : 0.1; st.hop = 0.5 * hopOn(allWords(/^hoo/i), t); },
+    lookAt(t, u) { return t > T.all.t0 - 0.5 ? (M.FORMAT.portrait ? [760, 640] : [1080, 150]) : (M.FORMAT.portrait ? [790, 1300] : [1380, 560]); },
+    sky(ctx, t, u, pan) {
+      const n = nightK(t), [px, py0] = M.FORMAT.portrait ? [760, 640] : [1080, 150], py = skyY(py0, pan), s = M.FORMAT.portrait ? 0.9 : 1;
+      const north = wordsIn('animal2', /^north/i)[0], north2 = wordsIn('all', /^north/i)[0];
+      const hi = north ? springU(u, U(north.t0), SPRING.bouncy) : 0;
+      bigStar(ctx, px, py, 14 + 10 * hi, Math.max(0.35 * n, hi), t);
+      if (north) label(ctx, u, U(north.t0) + 0.3, px + (M.FORMAT.portrait ? -60 : 260), py + (M.FORMAT.portrait ? -90 : 15), 'NORTH STAR', 56, C.gold, 'its star name: Polaris');
+      const D = [[0, 0], [-60, 40], [-110, 95], [-150, 150], [-230, 150], [-245, 215], [-165, 220]].map(([x, y]) => [px + x * s, py + y * s]);
+      const dk = north2 ? E.inOutCubic(prog(u, U(north2.t0) - 1.5, U(north2.t0) + 2)) : 0;
+      if (dk > 0) { starLines(ctx, D, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]], dk, 0.9); D.slice(1).forEach(([x, y], i) => bigStar(ctx, x, y, 8, clamp(dk * 7 - i), t)); label(ctx, u, U(north2.t0) + 2.2, px - 140 * s, py + 300 * s, 'Little Dipper', 40, C.white); }
+    },
+  },
+  // ---------------------------------------------------------------- Bunny wants to hop to the Moon
+  bunny: {
+    animal: 'bunny', tag: 'LITTLE BUNNY', color: '#FF9FB8', title: [['Bunny', 'Hops'], ['to', 'the', 'Moon!']],
+    pos16: [1360, 850], pos9: [800, 1580], s16: 1.35, s9: 1.1, bye: 'Hop, hop, sleep tight!',
+    animate(st, t, u, sc, env) { const hops = allWords(/^hop/i); st.hop = hopOn(hops, t, 0.4); if (sc === 'animal' || sc === 'all' || (t > T.all.t1 && t < T.end)) st.hop = Math.max(st.hop, 0.35 * Math.abs(Math.sin(Math.PI * u))); st.wave = 0.3; },
+    lookAt(t, u) { return t > T.all.t0 - 0.5 ? (M.FORMAT.portrait ? [700, 560] : [1150, 240]) : (M.FORMAT.portrait ? [800, 1350] : [1360, 600]); },
+    sky(ctx, t, u, pan) {
+      const n = nightK(t), [mx, my0] = M.FORMAT.portrait ? [700, 560] : [1150, 240], my = skyY(my0, pan);
+      const ball = allWords(/^balloon/i)[0], wob = ball ? bump(t, ball.t0 + 0.3, 0.6) : 0;
+      const r = (M.FORMAT.portrait ? 120 : 105) * (1 + 0.12 * wob * Math.sin(t * 14));
+      ctx.save(); ctx.globalAlpha = 0.45 + 0.55 * n;
+      const g = ctx.createRadialGradient(mx, my, r * 0.5, mx, my, r * 2.6); g.addColorStop(0, `rgba(255,240,190,${0.15 + 0.4 * n})`); g.addColorStop(1, 'rgba(255,240,190,0)');
+      ctx.fillStyle = g; ctx.fillRect(mx - r * 3, my - r * 3, r * 6, r * 6); ctx.restore();
+      moon(ctx, mx, my, r, 0.5, { alpha: 0.45 + 0.55 * n, open: (sectionAt(t) === 'all' ? P.envelope(t) * 0.6 : 0), happy: n < 0.5 ? 1 : 0, look: -0.6 });
+      const far = wordsIn('kara2', /^far/i)[0];
+      if (far) {   // how far: a dotted arc from the bunny to the Moon
+        const k = clamp(prog(t, far.t0 - 0.3, far.t0 + 1.2)) * (1 - prog(t, T.kara2.t1 + 1.5, T.kara2.t1 + 2.3));
+        if (k > 0) { const [bx, by] = M.FORMAT.portrait ? [800, 1330] : [1360, 560];
+          ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 6; ctx.setLineDash([4, 16]); ctx.lineCap = 'round';
+          ctx.beginPath(); const steps = 40; for (let i = 0; i <= steps * k; i++) { const q = i / steps; const x = lerp(bx, mx, q), y = lerp(by, my + r, q) - Math.sin(Math.PI * q) * 160; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.restore();
+          label(ctx, u, U(far.t0) + 0.8, M.FORMAT.portrait ? 540 : 760, M.FORMAT.portrait ? 1000 : 330, 'SO FAR AWAY!', 60, C.gold, 'The Moon is about 384,000 km from us');
+        }
+      }
+    },
+  },
+  // ---------------------------------------------------------------- Firefly, are you a star?
+  firefly: {
+    animal: 'firefly', tag: 'FIREFLY', color: '#FFF07A', title: [['Firefly,'], ['Are', 'You', 'a', 'Star?']],
+    pos16: [1420, 800], pos9: [790, 1420], s16: 1.35, s9: 1.05, bye: 'Goodnight, little light!',
+    animate(st, t, u, sc, env) { st.glow = 0.55 + 0.45 * Math.abs(Math.sin(Math.PI * u)); },
+    lookAt(t, u) { const sunW = wordsIn('animal2', /^suns?/i)[0]; if (sunW && t > sunW.t0 - 0.3 && t < T.animal2.t1 + 1) return M.FORMAT.portrait ? [540, 700] : [820, 340]; return M.FORMAT.portrait ? [790, 1250] : [1420, 640]; },
+    sky(ctx, t, u, pan) {
+      const n = nightK(t);
+      for (let i = 0; i < 16; i++) {   // little fireflies everywhere as it gets dark
+        const a = (0.2 + 0.8 * n) * Math.max(0, Math.sin(t * (1.3 + hash01(i, 5)) + i * 2));
+        const x = hash01(i, 6) * W + 60 * Math.sin(t * 0.4 + i), y = skyY((M.FORMAT.portrait ? 1000 : 520) + hash01(i, 7) * (M.FORMAT.portrait ? 700 : 420) + 40 * Math.cos(t * 0.5 + i), pan * 0.4);
+        if (a > 0.02) { ctx.save(); ctx.globalAlpha = a; const g = ctx.createRadialGradient(x, y, 1, x, y, 26); g.addColorStop(0, 'rgba(255,245,140,1)'); g.addColorStop(1, 'rgba(255,245,140,0)'); ctx.fillStyle = g; ctx.fillRect(x - 26, y - 26, 52, 52); ctx.restore(); }
+      }
+      const sunW = wordsIn('animal2', /^suns?/i)[0];
+      if (sunW) {   // a star zooms in: it is a giant sun!
+        const [sx, sy0] = M.FORMAT.portrait ? [540, 700] : [820, 340], sy = skyY(sy0, pan);
+        const k = E.inOutCubic(prog(t, sunW.t0 - 0.4, sunW.t0 + 0.6)) * (1 - E.inOutCubic(prog(t, T.animal2.t1 + 0.8, T.animal2.t1 + 1.8)));
+        bigStar(ctx, sx, sy, 10, n * (1 - k), t);
+        if (k > 0.01) { sun(ctx, sx, sy, 14 + 120 * k, { t, happy: 1 }); label(ctx, u, U(sunW.t0) + 0.6, sx, sy + 195, 'STARS ARE SUNS!', 60, C.gold, 'They look tiny because they are very, very far away'); }
+      }
+    },
+  },
+  // ---------------------------------------------------------------- Little Bear and the Big Dipper
+  bear: {
+    animal: 'bear', tag: 'LITTLE BEAR', color: '#E8B27A', title: [['Little', 'Bear,'], ['Look', 'Up', 'There!']],
+    pos16: [1400, 830], pos9: [810, 1570], s16: 1.1, s9: 0.92, bye: 'Goodnight, Great Bear!',
+    animate(st, t, u, sc, env) { const hi = wordsIn('animal2', /^(hello|hi)/i); st.wave = Math.max(hopOn(hi, t, 0.7), sc === 'animal' ? 0.15 : 0); },
+    lookAt(t, u) { return t > T.animal1.t0 ? (M.FORMAT.portrait ? [400, 760] : [900, 400]) : (M.FORMAT.portrait ? [810, 1300] : [1400, 600]); },
+    sky(ctx, t, u, pan) {
+      const P0 = M.FORMAT.portrait ? [150, 780] : [700, 440], s = M.FORMAT.portrait ? 0.95 : 1.05;
+      const base = [[0, 0], [90, -30], [170, -35], [240, -20], [255, 55], [345, 70], [330, -15]];
+      const D = base.map(([x, y]) => [P0[0] + x * s, skyY(P0[1] + y * s, pan)]);
+      const seven = wordsIn('animal1', /^seven/i)[0], dip = wordsIn('kara2', /^dipper/i)[0], gb = wordsIn('kara2', /^bear/i)[0], pt = wordsIn('all', /^point/i)[0];
+      const n = nightK(t);
+      D.forEach(([x, y], i) => { const a = seven ? springU(u, U(seven.t0) + i * 0.35, SPRING.bouncy) : 0; bigStar(ctx, x, y, 11, Math.max(0.3 * n, Math.min(1, a)), t); });
+      if (dip) { starLines(ctx, D, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]], E.inOutCubic(prog(u, U(dip.t0) - 0.5, U(dip.t0) + 2.5)), 0.95); label(ctx, u, U(dip.t0) + 0.5, D[3][0], D[4][1] + 120, 'BIG DIPPER', 58, C.gold); }
+      if (gb) {   // the Great Bear around it, faint
+        const k = E.inOutCubic(prog(u, U(gb.t0), U(gb.t0) + 3)) * 0.5;
+        const ext = [[-110, 120], [60, 170], [200, 150], [420, 160], [470, 60], [440, -90]].map(([x, y]) => [P0[0] + x * s, skyY(P0[1] + y * s, pan)]);
+        const all = D.concat(ext);
+        starLines(ctx, all, [[3, 4], [4, 7 + 1], [7 + 1, 7], [4, 9], [9, 10], [5, 10], [5, 11], [11, 12], [6, 12]], k * 2, k, 4);
+        if (k > 0.1) label(ctx, u, U(gb.t0) + 1.5, D[0][0] + 20, D[0][1] + 95, 'Great Bear', 44, C.white, 'Ursa Major');
+      }
+      // pointer stars -> North Star
+      const pol = [D[6][0] + (D[6][0] - D[5][0]) * 1.8, D[6][1] + (D[6][1] - D[5][1]) * 1.8];
+      if (pt) { const k = E.inOutCubic(prog(u, U(pt.t0) - 0.3, U(pt.t0) + 2));
+        ctx.save(); ctx.strokeStyle = C.gold; ctx.lineWidth = 6; ctx.setLineDash([10, 14]); ctx.beginPath(); ctx.moveTo(D[5][0], D[5][1]); ctx.lineTo(lerp(D[5][0], pol[0], k), lerp(D[5][1], pol[1], k)); ctx.stroke(); ctx.restore();
+        bigStar(ctx, pol[0], pol[1], 16, k, t); if (k > 0.9) label(ctx, u, U(pt.t0) + 2, pol[0], pol[1] + 70, 'North Star', 44, C.gold); }
+    },
+  },
+  // ---------------------------------------------------------------- Froggy counts the stars
+  frog: {
+    animal: 'frog', tag: 'FROGGY', color: '#9BEA7A', title: [['Froggy'], ['Counts', 'the', 'Stars!']],
+    pos16: [1380, 905], pos9: [800, 1640], s16: 1.05, s9: 0.85, bye: 'Ribbit, goodnight!',
+    ground: '#7CC97A', ground2: '#5DB06A',
+    groundExtra(ctx, t, n) {   // the pond with the stars reflected in it
+      const [px, py, rx, ry] = M.FORMAT.portrait ? [700, 1700, 420, 120] : [1350, 930, 470, 110];
+      ctx.save(); ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, TAU); ctx.fillStyle = mixh('#5AB8E0', '#1A2466', n); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.ink; ctx.stroke(); ctx.clip();
+      for (let i = 0; i < 18; i++) { ctx.globalAlpha = n * (0.4 + 0.5 * Math.sin(t * 2 + i)); star5(ctx, px - rx + hash01(i, 41) * rx * 2, py - ry + hash01(i, 42) * ry * 2, 4 + 3 * hash01(i, 43), '#FFF4C7', t * 0.3 + i); }
+      ctx.restore();
+    },
+    animate(st, t, u, sc, env) { st.pouch = hopOn(allWords(/^ribbit/i), t, 0.6); st.hop = 0.6 * hopOn(allWords(/^count/i), t, 0.5); },
+    lookAt(t, u) { return t > T.kara2.t0 - 0.5 ? (M.FORMAT.portrait ? [540, 650] : [1000, 300]) : (M.FORMAT.portrait ? [800, 1450] : [1380, 760]); },
+    sky(ctx, t, u, pan) {
+      const n = nightK(t), nums = allWords(/^(one|two|three|four|five)/i);
+      const SP = (M.FORMAT.portrait ? [[180, 560], [400, 460], [620, 560], [820, 470], [960, 620]] : [[700, 230], [900, 150], [1100, 260], [1300, 170], [1500, 280]]).map(([x, y]) => [x, skyY(y, pan)]);
+      SP.forEach(([x, y], i) => bigStar(ctx, x, y, 10, Math.max(0.3 * n, 0), t));
+      nums.forEach((w, j) => { const i = j % 5, [x, y] = SP[i], k = springU(u, U(w.t0), SPRING.bouncy) * (1 - prog(t, w.t0 + 2.2, w.t0 + 2.8));
+        if (k > 0.01) { bigStar(ctx, x, y, 16, 1, t); ctx.save(); ctx.translate(x + 40, y - 40); ctx.scale(k, k); ctx.beginPath(); ctx.arc(0, 0, 34, 0, TAU); ctx.fillStyle = C.gold; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.ink; ctx.stroke(); text(ctx, String(i + 1), 0, 13, font(40, 700, DISPLAY), C.ink, 'center'); ctx.restore(); } });
+      const sh = allWords(/^shooting/i)[0];
+      if (sh) { const p = prog(t, sh.t0, sh.t0 + 1.6); if (p > 0 && p < 1) { const [x0, y0, x1, y1] = M.FORMAT.portrait ? [950, 420, 200, 780] : [1750, 90, 950, 380];
+          const e = E.outCubic(p), x = lerp(x0, x1, e), y = skyY(lerp(y0, y1, e), pan), tx = lerp(x0, x1, Math.max(0, e - 0.3)), ty = skyY(lerp(y0, y1, Math.max(0, e - 0.3)), pan);
+          const g = ctx.createLinearGradient(tx, ty, x, y); g.addColorStop(0, 'rgba(255,244,199,0)'); g.addColorStop(1, 'rgba(255,244,199,1)'); ctx.strokeStyle = g; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke(); star5(ctx, x, y, 22, '#FFF6D5', t * 5); } }
+      const dust = allWords(/^dust/i)[0];
+      if (dust) label(ctx, u, U(dust.t0), M.FORMAT.portrait ? 540 : 1000, M.FORMAT.portrait ? 960 : 470, 'SHOOTING STAR', 56, C.gold, 'a tiny bit of space dust glowing in the sky');
+    },
+  },
+};
+const CFG = CFGS[KEY];

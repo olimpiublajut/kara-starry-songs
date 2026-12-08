@@ -1,0 +1,164 @@
+// Cute animal friends for Kara's Starry Songs dialogues: owl, bunny, firefly, bear cub, frog.
+// Each: draw(ctx, x, y, s, st) with the animal's feet at (x, y); body ~200 units tall at s = 1.
+// st: { t, open (mouth 0..1), blink, look (-1..1), wave (0..1 limb wave), hop (0..1), glow (0..1), night (0..1) }
+const A_INK = '#2E3360';
+const ATAU = Math.PI * 2;
+function aMix(a, b, t) { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16), f = (s) => [(s >> 16) & 255, (s >> 8) & 255, s & 255]; const A = f(pa), B = f(pb); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; }
+function aShape(ctx, path, fill, lw = 6) { ctx.beginPath(); path(); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = A_INK; ctx.lineJoin = 'round'; ctx.stroke(); }
+function aEyes(ctx, ex, ey, er, st, ring) {
+  for (const d of [-1, 1]) {
+    const x = d * ex + (st.look || 0) * er * 0.25;
+    if (ring) aShape(ctx, () => ctx.arc(d * ex, ey, er * 1.55, 0, ATAU), ring, 5);
+    if ((st.blink || 0) > 0.6) { ctx.beginPath(); ctx.arc(x, ey + er * 0.2, er * 0.85, Math.PI * 1.1, Math.PI * 1.9); ctx.lineWidth = 6; ctx.strokeStyle = A_INK; ctx.lineCap = 'round'; ctx.stroke(); continue; }
+    ctx.beginPath(); ctx.ellipse(x, ey, er, er * (1 - 0.9 * (st.blink || 0)), 0, 0, ATAU); ctx.fillStyle = '#16121C'; ctx.fill();
+    ctx.beginPath(); ctx.arc(x - er * 0.32, ey - er * 0.38, er * 0.34, 0, ATAU); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.beginPath(); ctx.arc(x + er * 0.3, ey + er * 0.32, er * 0.14, 0, ATAU); ctx.fill();
+  }
+}
+function aCheeks(ctx, cx, cy, r, col = 'rgba(255,120,150,0.5)') { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(-cx, cy, r, r * 0.62, 0, 0, ATAU); ctx.ellipse(cx, cy, r, r * 0.62, 0, 0, ATAU); ctx.fill(); }
+function aMouth(ctx, x, y, w, open) {
+  if (open < 0.08) { ctx.beginPath(); ctx.arc(x, y - w * 0.5, w, 0.3, Math.PI - 0.3); ctx.lineWidth = 6; ctx.strokeStyle = A_INK; ctx.lineCap = 'round'; ctx.stroke(); return; }
+  const h = w * (0.5 + 1.3 * open);
+  aShape(ctx, () => ctx.ellipse(x, y + h * 0.35, w * 0.8, h, 0, 0, ATAU), '#7A1F3D', 5);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(x, y + h * 0.35, w * 0.8, h, 0, 0, ATAU); ctx.clip(); ctx.beginPath(); ctx.ellipse(x, y + h * 1.05, w * 0.6, h * 0.5, 0, 0, ATAU); ctx.fillStyle = '#FF7FA3'; ctx.fill(); ctx.restore();
+}
+function aGlow(ctx, r, rgb, a) { if (a <= 0.01) return; const g = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 2.2); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect(-r * 2.3, -r * 2.3, r * 4.6, r * 4.6); }
+
+function owl(ctx, x, y, s, st = {}) {
+  const t = st.t || 0, n = st.night || 0, w = st.wave || 0;
+  ctx.save(); ctx.translate(x, y - (st.hop || 0) * 40 * s); ctx.scale(s, s);
+  const body = aMix('#D98A4A', '#9C6A55', n * 0.4), belly = aMix('#FBE3B8', '#E8D2B8', n * 0.3);
+  // branch it perches on
+  if (!st.noBranch) { aShape(ctx, () => { ctx.moveTo(150, 10); ctx.lineTo(150, 420); ctx.lineTo(215, 420); ctx.lineTo(205, 10); ctx.closePath(); }, '#7A4E32', 5); ctx.fillStyle = aMix('#5DB55A', '#2E5A6E', n * 0.6); for (const [lx, ly, lr] of [[200, -40, 70], [260, -10, 60], [150, -70, 55], [250, -90, 50]]) { ctx.beginPath(); ctx.arc(lx, ly, lr, 0, ATAU); ctx.fill(); }
+    aShape(ctx, () => { ctx.moveTo(-170, 2); ctx.quadraticCurveTo(0, -12, 190, 8); ctx.lineTo(190, 26); ctx.quadraticCurveTo(0, 8, -170, 22); ctx.closePath(); }, '#8A5A3A', 5); ctx.fillStyle = '#6FBF63'; ctx.beginPath(); ctx.ellipse(150, -6, 26, 12, -0.4, 0, ATAU); ctx.fill(); }
+  // wings (flap on wave)
+  for (const d of [-1, 1]) { ctx.save(); ctx.translate(d * 78, -95); ctx.rotate(d * (0.15 + 0.9 * w * Math.abs(Math.sin(t * 9)))); aShape(ctx, () => ctx.ellipse(d * 14, 30, 34, 62, d * 0.25, 0, ATAU), aMix('#B8692F', '#7E5A4A', n * 0.4), 5); ctx.restore(); }
+  aShape(ctx, () => ctx.ellipse(0, -100, 92, 100, 0, 0, ATAU), body);
+  aShape(ctx, () => ctx.ellipse(0, -70, 60, 62, 0, 0, ATAU), belly, 0.01);
+  ctx.strokeStyle = 'rgba(190,130,80,0.5)'; ctx.lineWidth = 4; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(-30 + (i % 3) * 30, -80 + ((i / 3) | 0) * 26, 9, 0.2, Math.PI - 0.2); ctx.stroke(); }
+  // ear tufts
+  for (const d of [-1, 1]) aShape(ctx, () => { ctx.moveTo(d * 40, -180); ctx.lineTo(d * 78, -222); ctx.lineTo(d * 74, -160); ctx.closePath(); }, body, 5);
+  aEyes(ctx, 36, -132, 17, st, '#FFE07A');
+  aShape(ctx, () => { ctx.moveTo(-11, -112); ctx.lineTo(11, -112); ctx.lineTo(0, -92); ctx.closePath(); }, '#FFB13D', 4);
+  aCheeks(ctx, 66, -104, 13);
+  if ((st.open || 0) > 0.08) aMouth(ctx, 0, -88, 12, st.open);
+  for (const d of [-1, 1]) aShape(ctx, () => { ctx.ellipse(d * 26, -2, 16, 9, 0, 0, ATAU); }, '#FFB13D', 4);
+  ctx.restore();
+}
+function bunny(ctx, x, y, s, st = {}) {
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0;
+  ctx.save(); ctx.translate(x, y - hop * 70 * s); ctx.scale(s, s);
+  const squash = 1 + 0.08 * Math.sin(hop * Math.PI);
+  ctx.scale(1 / squash, squash);
+  const fur = aMix('#FFD9C7', '#E6D2E8', n * 0.5), inner = '#FF9FB8';
+  // ears
+  for (const d of [-1, 1]) { ctx.save(); ctx.translate(d * 30, -190); ctx.rotate(d * (0.16 + 0.12 * Math.sin(t * 3 + d)) + (st.wave || 0) * d * 0.3 * Math.sin(t * 10)); aShape(ctx, () => ctx.ellipse(0, -60, 24, 70, 0, 0, ATAU), fur, 5); ctx.fillStyle = inner; ctx.beginPath(); ctx.ellipse(0, -58, 11, 52, 0, 0, ATAU); ctx.fill(); ctx.restore(); }
+  aShape(ctx, () => ctx.ellipse(0, -62, 70, 66, 0, 0, ATAU), fur);   // body
+  aShape(ctx, () => ctx.arc(78, -40, 20, 0, ATAU), '#FFFFFF', 4);    // tail
+  aShape(ctx, () => ctx.ellipse(0, -160, 72, 62, 0, 0, ATAU), fur);  // head
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 34, -6, 28, 14, 0, 0, ATAU), fur, 5);   // feet
+  aEyes(ctx, 30, -168, 14, st);
+  aCheeks(ctx, 50, -140, 12);
+  aShape(ctx, () => { ctx.moveTo(-9, -150); ctx.lineTo(9, -150); ctx.lineTo(0, -140); ctx.closePath(); }, '#FF7FA3', 3);
+  aMouth(ctx, 0, -128, 10, st.open || 0);
+  ctx.restore();
+}
+function firefly(ctx, x, y, s, st = {}) {
+  const t = st.t || 0, g = st.glow ?? (0.6 + 0.4 * Math.sin(t * 3));
+  ctx.save(); ctx.translate(x, y + 10 * Math.sin(t * 2.2) * 0 - 100 * s); ctx.scale(s, s); ctx.rotate(0.08 * Math.sin(t * 1.7));
+  // glowing tail
+  ctx.save(); ctx.translate(-70, 30); aGlow(ctx, 60, '255,240,120', 0.75 * g); aShape(ctx, () => ctx.ellipse(0, 0, 48, 40, 0.3, 0, ATAU), aMix('#E8E08A', '#FFF59A', g), 5); ctx.restore();
+  // wings
+  for (const d of [-1, 1]) { ctx.save(); ctx.translate(-10, -40); ctx.rotate(-0.6 + d * (0.35 + 0.35 * Math.sin(t * 28 + d))); ctx.globalAlpha = 0.75; aShape(ctx, () => ctx.ellipse(0, -40, 28, 52, 0, 0, ATAU), 'rgba(220,240,255,0.8)', 4); ctx.restore(); }
+  aShape(ctx, () => ctx.ellipse(-10, 10, 62, 44, 0.25, 0, ATAU), '#6B5BA8');   // body
+  aShape(ctx, () => ctx.arc(50, -20, 52, 0, ATAU), '#8676C9');                 // head
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(40 + d * 16, -66); ctx.quadraticCurveTo(48 + d * 30, -110, 30 + d * 44, -118); ctx.lineWidth = 5; ctx.strokeStyle = A_INK; ctx.stroke(); aShape(ctx, () => ctx.arc(30 + d * 44, -118, 8, 0, ATAU), '#FFE36B', 3); }
+  ctx.save(); ctx.translate(54, -18); aEyes(ctx, 18, -6, 11, st); aCheeks(ctx, 30, 12, 8); aMouth(ctx, 0, 20, 7, st.open || 0); ctx.restore();
+  ctx.restore();
+}
+function bear(ctx, x, y, s, st = {}) {
+  const t = st.t || 0, n = st.night || 0, w = st.wave || 0;
+  ctx.save(); ctx.translate(x, y - (st.hop || 0) * 40 * s); ctx.scale(s, s);
+  const fur = aMix('#C27A45', '#8F6650', n * 0.4), light = aMix('#F2C9A0', '#D9BCA6', n * 0.3);
+  aShape(ctx, () => ctx.ellipse(0, -70, 82, 76, 0, 0, ATAU), fur);   // body
+  aShape(ctx, () => ctx.ellipse(0, -58, 50, 48, 0, 0, ATAU), light, 0.01);
+  // arms: right one waves
+  aShape(ctx, () => ctx.ellipse(-74, -80, 24, 40, 0.5, 0, ATAU), fur, 5);
+  ctx.save(); ctx.translate(70, -100); ctx.rotate(-0.4 - 1.6 * w + 0.3 * w * Math.sin(t * 8)); aShape(ctx, () => ctx.ellipse(0, 28, 24, 42, 0, 0, ATAU), fur, 5); ctx.restore();
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 40, -8, 30, 18, 0, 0, ATAU), fur, 5);
+  for (const d of [-1, 1]) { aShape(ctx, () => ctx.arc(d * 58, -238, 26, 0, ATAU), fur, 5); ctx.fillStyle = '#E8A27A'; ctx.beginPath(); ctx.arc(d * 58, -238, 13, 0, ATAU); ctx.fill(); }
+  aShape(ctx, () => ctx.ellipse(0, -176, 78, 70, 0, 0, ATAU), fur);  // head
+  aShape(ctx, () => ctx.ellipse(0, -150, 36, 28, 0, 0, ATAU), light, 4);
+  aEyes(ctx, 32, -186, 12, st);
+  aShape(ctx, () => ctx.ellipse(0, -162, 13, 9, 0, 0, ATAU), '#2A1A14', 3);
+  aCheeks(ctx, 56, -158, 12);
+  aMouth(ctx, 0, -140, 9, st.open || 0);
+  ctx.restore();
+}
+function frog(ctx, x, y, s, st = {}) {
+  const t = st.t || 0, n = st.night || 0, pouch = st.pouch || 0;
+  ctx.save(); ctx.translate(x, y - (st.hop || 0) * 60 * s); ctx.scale(s, s);
+  const skin = aMix('#6CCB5F', '#4F9A79', n * 0.4), belly = aMix('#D8F3A6', '#B9D9B0', n * 0.3);
+  // lily pad
+  if (!st.noPad) { aShape(ctx, () => ctx.ellipse(0, 4, 150, 34, 0, 0, ATAU), aMix('#3FAE5A', '#2E7A63', n * 0.5), 5); aShape(ctx, () => ctx.arc(118, -2, 14, 0, ATAU), '#FF9FC8', 3); }
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 70, -18, 46, 22, d * 0.2, 0, ATAU), skin, 5);   // legs
+  aShape(ctx, () => ctx.ellipse(0, -66, 92, 64, 0, 0, ATAU), skin);
+  aShape(ctx, () => ctx.ellipse(0, -48, 56, 36, 0, 0, ATAU), belly, 0.01);
+  if (pouch > 0.02) aShape(ctx, () => ctx.ellipse(0, -66, 34 + 26 * pouch, 22 + 18 * pouch, 0, 0, ATAU), '#FFE9A8', 4);   // ribbit pouch
+  for (const d of [-1, 1]) { aShape(ctx, () => ctx.arc(d * 46, -128, 34, 0, ATAU), skin, 5); }
+  ctx.save(); ctx.translate(0, -128); aEyes(ctx, 46, 0, 15, st, '#FFFFFF'); ctx.restore();
+  aCheeks(ctx, 64, -82, 13);
+  if ((st.open || 0) < 0.08 && pouch < 0.02) { ctx.beginPath(); ctx.moveTo(-50, -96); ctx.quadraticCurveTo(0, -68, 50, -96); ctx.lineWidth = 6; ctx.strokeStyle = A_INK; ctx.lineCap = 'round'; ctx.stroke(); }
+  else if (pouch < 0.02) aMouth(ctx, 0, -92, 16, st.open);
+  ctx.restore();
+}
+function kitten(ctx, x, y, s, st = {}) {
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0;
+  ctx.save(); ctx.translate(x, y - hop * 50 * s); ctx.scale(s, s);
+  const fur = aMix('#B9BED0', '#9EA4C2', n * 0.5), light = aMix('#F2F2F7', '#D9DAEA', n * 0.4), stripe = 'rgba(110,118,150,0.55)';
+  // tail curls up behind, swishes
+  ctx.save(); ctx.translate(62, -30); ctx.rotate(0.15 * Math.sin(t * 2.4) + 0.5 * w * Math.sin(t * 9));
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(70, 0, 95, -60, 70, -120); ctx.bezierCurveTo(60, -140, 40, -132, 50, -112);
+  ctx.lineCap = 'round'; ctx.lineWidth = 34; ctx.strokeStyle = A_INK; ctx.stroke(); ctx.lineWidth = 22; ctx.strokeStyle = fur; ctx.stroke(); ctx.restore();
+  aShape(ctx, () => ctx.ellipse(0, -66, 66, 70, 0, 0, ATAU), fur);                 // body
+  aShape(ctx, () => ctx.ellipse(0, -50, 38, 48, 0, 0, ATAU), light, 0.01);        // chest
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 30, -6, 26, 15, 0, 0, ATAU), light, 5);   // paws
+  // head
+  for (const d of [-1, 1]) { ctx.save(); ctx.translate(d * 50, -200); ctx.rotate(d * (0.25 + 0.06 * Math.sin(t * 3 + d))); aShape(ctx, () => { ctx.moveTo(-26, 26); ctx.lineTo(0, -40); ctx.lineTo(26, 26); ctx.closePath(); }, fur, 5); ctx.fillStyle = '#FFA9BF'; ctx.beginPath(); ctx.moveTo(-13, 18); ctx.lineTo(0, -20); ctx.lineTo(13, 18); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  aShape(ctx, () => ctx.ellipse(0, -160, 80, 66, 0, 0, ATAU), fur);
+  ctx.strokeStyle = stripe; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  for (const dx of [-20, 0, 20]) { ctx.beginPath(); ctx.moveTo(dx, -222); ctx.lineTo(dx * 0.8, -196); ctx.stroke(); }
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * 78, -168); ctx.lineTo(d * 60, -164); ctx.stroke(); }
+  aShape(ctx, () => ctx.ellipse(0, -132, 36, 24, 0, 0, ATAU), light, 0.01);       // muzzle
+  aEyes(ctx, 32, -170, 15, st);
+  aCheeks(ctx, 54, -138, 12);
+  aShape(ctx, () => { ctx.moveTo(-9, -146); ctx.lineTo(9, -146); ctx.lineTo(0, -136); ctx.closePath(); }, '#FF8FAE', 3);
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 3;
+  for (const d of [-1, 1]) for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(d * 30, -134 + k * 6); ctx.lineTo(d * 78, -140 + k * 12); ctx.stroke(); }
+  aMouth(ctx, 0, -124, 9, st.open || 0);
+  ctx.restore();
+}
+function penguin(ctx, x, y, s, st = {}) {
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0;
+  ctx.save(); ctx.translate(x, y - hop * 50 * s); ctx.scale(s, s); ctx.rotate(st.roll || 0);
+  const coat = aMix('#3A4A7A', '#2A3566', n * 0.5), belly = aMix('#FFFFFF', '#DDE3F5', n * 0.4), orange = '#FFA53D';
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 30, -6, 30, 13, 0, 0, ATAU), orange, 5);         // feet
+  for (const d of [-1, 1]) {                                                                                   // flippers
+    ctx.save(); ctx.translate(d * 70, -120); ctx.rotate(d * (0.35 + 0.55 * w * (0.5 + 0.5 * Math.sin(t * 10 + d))));
+    aShape(ctx, () => ctx.ellipse(d * 10, 45, 20, 55, d * 0.15, 0, ATAU), coat, 6); ctx.restore();
+  }
+  aShape(ctx, () => ctx.ellipse(0, -110, 80, 108, 0, 0, ATAU), coat);                                         // body
+  aShape(ctx, () => ctx.ellipse(0, -88, 56, 80, 0, 0, ATAU), belly, 0.01);                                    // belly
+  aShape(ctx, () => ctx.ellipse(0, -176, 52, 40, 0, 0, ATAU), belly, 0.01);                                   // face
+  aEyes(ctx, 24, -184, 13, st);
+  aCheeks(ctx, 40, -158, 11);
+  // beak opens with the voice
+  const o = st.open || 0;
+  aShape(ctx, () => { ctx.moveTo(-18, -166); ctx.quadraticCurveTo(0, -176, 18, -166); ctx.lineTo(0, -148 + 2); ctx.closePath(); }, orange, 4);
+  if (o > 0.05) aShape(ctx, () => { ctx.moveTo(-13, -152); ctx.lineTo(13, -152); ctx.lineTo(0, -140 + 14 * o); ctx.closePath(); }, '#F08A2A', 4);
+  // little tuft
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -216); ctx.quadraticCurveTo(8, -236, -4, -244); ctx.stroke();
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin };
