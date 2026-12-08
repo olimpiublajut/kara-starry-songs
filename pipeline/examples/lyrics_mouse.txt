@@ -1,0 +1,25 @@
+# Little Mouse and the Milky Way
+@ 26.2 36.4 kara1
+Little Mouse with whiskers grey,
+what's that path of stars so far away?
+@ 38.3 48.4 animal1
+Squeak, it looks like milk to me,
+spilled across the sky, you see!
+@ 62.1 72.5 kara2
+That's the Milky Way, our home,
+billions of stars, we're never alone!
+@ 87.0 96.4 animal2
+Billions of stars? Squeak, hooray!
+Goodnight, goodnight, Milky Way!
+@ 101.1 125.2 all
+Milky Way, so wide and bright,
+a river made of starry light,
+we live inside it, you and me,
+the biggest home there'll ever be!
+@ 126.6 150.7 all2
+Milky Way, so wide and bright,
+a river made of starry light,
+we live inside it, you and me,
+the biggest home there'll ever be!
+@ 152.2 156.6 outro
+Squeak, squeak, goodnight!

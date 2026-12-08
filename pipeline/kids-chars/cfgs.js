@@ -235,5 +235,86 @@ const CFGS = {
       if (dust) label(ctx, u, U(dust.t0), M.FORMAT.portrait ? 540 : 1000, M.FORMAT.portrait ? 960 : 470, 'SHOOTING STAR', 56, C.gold, 'a tiny bit of space dust glowing in the sky');
     },
   },
+  // ---------------------------------------------------------------- Little Mouse and the Milky Way
+  mouse: {
+    animal: 'mouse', tag: 'LITTLE MOUSE', color: '#FFB3D1', title: [['Little', 'Mouse'], ['and', 'the', 'Milky', 'Way']],
+    pos16: [1400, 870], pos9: [800, 1600], s16: 1.3, s9: 1.05, bye: 'Squeak, squeak, goodnight!',
+    animate(st, t, u, sc, env) { st.hop = Math.max(hopOn(allWords(/^squeak/i), t, 0.4), 0.8 * hopOn(allWords(/^hooray/i), t, 0.5)); st.wave = sc === 'animal' || sc === 'all' ? 0.55 : 0.1; },
+    lookAt(t, u) { return t > T.kara1.t0 + 1 ? (M.FORMAT.portrait ? [560, 820] : [1000, 330]) : (M.FORMAT.portrait ? [800, 1350] : [1400, 600]); },
+    sky(ctx, t, u, pan) {
+      if (!T.kara1) return;
+      const P = M.FORMAT.portrait, n = nightK(t), dy = pan * H * 0.12;
+      const mw = wordsIn('kara2', /^milky/i)[0], home = wordsIn('kara2', /^home/i)[0];
+      const a2 = (LINES.find((L) => L.section === 'all2') || T.outro).t0, fadeL = 1 - prog(t, a2, a2 + 1);
+      const a = Math.max(0.45 * prog(t, T.kara1.t0 - 2, T.kara1.t0 + 3), n), boost = mw ? 0.35 * bump(t, mw.t0 + 2, 3) : 0;
+      if (a > 0.01) {
+        const img = MW_CANVAS();
+        ctx.save(); ctx.globalAlpha = Math.min(1, a + boost); ctx.drawImage(img, 0, dy);
+        if (n > 0.3) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, (n - 0.3) * 0.22 + boost); ctx.drawImage(img, 0, dy); }
+        ctx.restore();
+        for (let i = 0; i < 30; i++) {   // brighter twinkling stars along the river
+          const x = hash01(i, 83) * W, y = mwLine(x) + (hash01(i, 84) - 0.5) * (P ? 150 : 120) + dy;
+          ctx.save(); ctx.globalAlpha = a * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.9))); star5(ctx, x, y, 4 + 5 * hash01(i, 85), '#FFF6D5', i + t * 0.2); ctx.restore();
+        }
+      }
+      // the mouse's guess: a glass of milk spilled across the sky (thought bubble)
+      if (T.animal1) {
+        const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+        if (q > 0.01) {
+          const [bx, by] = P ? [700, 1060] : [1650, 410], r = (P ? 125 : 115) * q;
+          ctx.save(); ctx.globalAlpha = Math.min(1, q);
+          for (const [px, py, rr] of (P ? [[770, 1310, 13], [745, 1235, 20]] : [[1520, 575, 12], [1560, 530, 18]])) aShape(ctx, () => ctx.arc(lerp(bx, px, q), lerp(by, py, q), rr * q, 0, TAU), '#FFFFFF', 4);
+          for (let k = 0; k < 8; k++) { const ang = k * TAU / 8; aShape(ctx, () => ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, r * 0.42, 0, TAU), '#3B3F9A', 5); }
+          ctx.beginPath(); ctx.ellipse(bx, by, r * 0.95, r * 0.72, 0, 0, TAU); ctx.fillStyle = '#3B3F9A'; ctx.fill();
+          for (let k = 0; k < 7; k++) star5(ctx, bx + (hash01(k, 91) - 0.5) * r * 1.6, by + (hash01(k, 92) - 0.5) * r * 1.1, r * 0.035, '#FFF4C7', k);
+          // tipped glass pouring a milky trail of little stars
+          ctx.save(); ctx.translate(bx - r * 0.55, by + r * 0.3); ctx.rotate(1.1 + 0.08 * Math.sin(t * 3)); const gs = r / 80;
+          aShape(ctx, () => { ctx.moveTo(-24 * gs, -40 * gs); ctx.lineTo(24 * gs, -40 * gs); ctx.lineTo(18 * gs, 40 * gs); ctx.lineTo(-18 * gs, 40 * gs); ctx.closePath(); }, '#9FC8F0', 4);
+          ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(-21 * gs, -10 * gs); ctx.lineTo(21 * gs, -24 * gs); ctx.lineTo(16 * gs, 36 * gs); ctx.lineTo(-16 * gs, 36 * gs); ctx.closePath(); ctx.fill(); ctx.restore();
+          ctx.fillStyle = '#F4F1FF'; ctx.strokeStyle = 'rgba(46,51,96,0.6)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(bx - r * 0.3, by + r * 0.05); ctx.bezierCurveTo(bx - r * 0.05, by - r * 0.45, bx + r * 0.45, by - r * 0.1, bx + r * 1.0, by - r * 0.5); ctx.lineTo(bx + r * 1.0, by - r * 0.22); ctx.bezierCurveTo(bx + r * 0.45, by + r * 0.15, bx + r * 0.05, by - r * 0.1, bx - r * 0.15, by + r * 0.28); ctx.closePath(); ctx.fill();
+          for (let k = 0; k < 5; k++) star5(ctx, bx - r * 0.05 + k * r * 0.24, by - r * (0.12 + 0.07 * k), r * 0.07, '#FFD166', t * 2 + k);
+          ctx.restore();
+        }
+      }
+      // naming it: label + the "you are here" star
+      if (mw && t < a2 + 1) { ctx.save(); ctx.globalAlpha = fadeL; label(ctx, u, U(mw.t0) + 0.4, P ? 540 : 960, P ? 1030 : 540, 'MILKY WAY', P ? 70 : 62, '#FFB3D1', 'our home: billions of stars'); ctx.restore(); }
+      if (home) {
+        const hx = P ? 850 : 1300, hy = mwLine(hx) + dy, k = springU(u, U(home.t0) + 0.2, SPRING.bouncy);
+        if (k > 0.01) {
+          const blink = 0.6 + 0.4 * Math.abs(Math.sin(t * 3));
+          ctx.save(); ctx.globalAlpha = Math.min(1, k) * Math.max(fadeL, 0.0);
+          const g = ctx.createRadialGradient(hx, hy, 2, hx, hy, 60); g.addColorStop(0, `rgba(255,214,102,${0.8 * blink})`); g.addColorStop(1, 'rgba(255,214,102,0)'); ctx.fillStyle = g; ctx.fillRect(hx - 60, hy - 60, 120, 120);
+          star5(ctx, hx, hy, 18 * k * (0.9 + 0.2 * blink), '#FFD166', 0);
+          ctx.beginPath(); ctx.moveTo(hx, hy + 26); ctx.lineTo(hx, hy + 52); ctx.lineWidth = 4; ctx.strokeStyle = '#FFD166'; ctx.stroke();
+          otext(ctx, 'you are here', hx, hy + 92, P ? 40 : 36, '#FFFFFF');
+          ctx.restore();
+        }
+      }
+    },
+  },
 };
+let _mw = null;
+function mwLine(x) { return M.FORMAT.portrait ? 1170 - 0.62 * x + 50 * Math.sin(x * 0.006) : 640 - 0.29 * x + 45 * Math.sin(x * 0.0032); }
+function MW_CANVAS() {   // the Milky Way: soft blurred glow + a dense river of tiny stars, built once
+  if (_mw) return _mw;
+  const wid = M.FORMAT.portrait ? 170 : 150;
+  const blob = document.createElement('canvas'); blob.width = W; blob.height = H; const b = blob.getContext('2d');
+  for (let i = 0; i < 300; i++) {
+    const x = -100 + hash01(i, 71) * (W + 200), y = mwLine(x) + (hash01(i, 72) + hash01(i, 73) - 1) * wid * 0.75, r = wid * (0.5 + 0.4 * hash01(i, 74));
+    const col = ['205,195,255', '255,205,235', '175,220,255', '255,242,215'][i % 4];
+    const g = b.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},0.14)`); g.addColorStop(1, `rgba(${col},0)`);
+    b.fillStyle = g; b.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  b.globalCompositeOperation = 'destination-out';   // a soft dark dust lane down the middle
+  b.beginPath(); for (let x = -50; x <= W + 50; x += 10) { const y = mwLine(x) + 16 * Math.sin(x * 0.008); x < -40 ? b.moveTo(x, y) : b.lineTo(x, y); } b.lineWidth = wid * 0.22; b.strokeStyle = 'rgba(0,0,0,0.22)'; b.lineCap = 'round'; b.stroke();
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x2 = c.getContext('2d');
+  x2.filter = 'blur(22px)'; x2.drawImage(blob, 0, 0); x2.filter = 'none';
+  x2.fillStyle = '#FFFFFF';
+  for (let i = 0; i < 2400; i++) {
+    const x = hash01(i, 77) * W, y = mwLine(x) + (hash01(i, 78) + hash01(i, 79) + hash01(i, 80) - 1.5) * wid * 1.1, r = 0.7 + 1.8 * hash01(i, 81) ** 3;
+    x2.globalAlpha = 0.35 + 0.65 * hash01(i, 82); x2.beginPath(); x2.arc(x, y, r, 0, TAU); x2.fill();
+  }
+  x2.globalAlpha = 1; _mw = c; return c;
+}
 const CFG = CFGS[KEY];

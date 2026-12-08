@@ -161,4 +161,34 @@ function penguin(ctx, x, y, s, st = {}) {
   ctx.beginPath(); ctx.moveTo(0, -216); ctx.quadraticCurveTo(8, -236, -4, -244); ctx.stroke();
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin };
+function mouse(ctx, x, y, s, st = {}) {
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0;
+  ctx.save(); ctx.translate(x, y - hop * 50 * s); ctx.scale(s, s);
+  const squash = 1 + 0.06 * Math.sin(hop * Math.PI); ctx.scale(1 / squash, squash);
+  const fur = aMix('#A9ABBE', '#9195B8', n * 0.5), light = aMix('#ECEBF3', '#D6D7EA', n * 0.4), pink = '#FFA9C4';
+  // long thin tail curling up behind, swishes gently
+  ctx.save(); ctx.translate(52, -22); ctx.rotate(0.12 * Math.sin(t * 2.1) + 0.35 * w * Math.sin(t * 8));
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(80, 10, 120, -40, 100, -100); ctx.bezierCurveTo(90, -130, 60, -126, 66, -104);
+  ctx.lineCap = 'round'; ctx.lineWidth = 16; ctx.strokeStyle = A_INK; ctx.stroke(); ctx.lineWidth = 7; ctx.strokeStyle = aMix('#F2A7BE', '#C99AB6', n * 0.4); ctx.stroke(); ctx.restore();
+  aShape(ctx, () => ctx.ellipse(0, -62, 58, 64, 0, 0, ATAU), fur);                   // body
+  aShape(ctx, () => ctx.ellipse(0, -48, 34, 42, 0, 0, ATAU), light, 0.01);           // belly
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 28, -6, 24, 12, 0, 0, ATAU), pink, 5);   // feet
+  // little paws held in front; the right one waves
+  aShape(ctx, () => ctx.ellipse(-30, -86, 13, 18, 0.5, 0, ATAU), fur, 5);
+  ctx.save(); ctx.translate(30, -92); ctx.rotate(-0.5 - 1.5 * w * (0.6 + 0.4 * Math.sin(t * 9))); aShape(ctx, () => ctx.ellipse(0, 10, 13, 19, 0, 0, ATAU), fur, 5); ctx.restore();
+  // big round ears, wiggling
+  for (const d of [-1, 1]) { ctx.save(); ctx.translate(d * 60, -206); ctx.rotate(d * (0.12 + 0.07 * Math.sin(t * 3 + d) + 0.18 * w * Math.sin(t * 11 + d)));
+    aShape(ctx, () => ctx.arc(0, 0, 46, 0, ATAU), fur, 6); ctx.fillStyle = pink; ctx.beginPath(); ctx.arc(0, 2, 30, 0, ATAU); ctx.fill(); ctx.restore(); }
+  aShape(ctx, () => ctx.ellipse(0, -156, 68, 58, 0, 0, ATAU), fur);                 // head
+  aShape(ctx, () => ctx.ellipse(0, -128, 34, 22, 0, 0, ATAU), light, 0.01);         // muzzle
+  aEyes(ctx, 30, -166, 14, st);
+  aCheeks(ctx, 48, -136, 11);
+  aShape(ctx, () => ctx.arc(0, -142, 9, 0, ATAU), '#FF7FA3', 3);                    // nose
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (const d of [-1, 1]) for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(d * 24, -134 + k * 6); ctx.lineTo(d * 74, -142 + k * 13); ctx.stroke(); }
+  aMouth(ctx, 0, -122, 9, st.open || 0);
+  // two tiny front teeth when the mouth is closed
+  if ((st.open || 0) < 0.08) { aShape(ctx, () => { ctx.rect(-6, -121, 12, 9); }, '#FFFFFF', 2.5); ctx.beginPath(); ctx.moveTo(0, -121); ctx.lineTo(0, -112); ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse };
