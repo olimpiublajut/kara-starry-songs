@@ -1,0 +1,51 @@
+{
+ "key": "mouse",
+ "animal": "mouse (small grey mouse with big pink ears)",
+ "topic": "the Milky Way",
+ "tag": "LITTLE MOUSE",
+ "title": "Little Mouse and the Milky Way",
+ "long_title": "Little Mouse and the Milky Way 🌌🐭 Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "Little Mouse and the Milky Way 🌌🐭 Lullaby #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "Learn the Sky",
+  "Bedtime",
+  "All Songs"
+ ],
+ "fact": "The Milky Way is our galaxy, a giant family of billions of stars. On a dark night it looks like a glowing river across the sky.",
+ "sky_idea": "A soft glowing band of the Milky Way fades in across the night sky (thousands of tiny stars + soft cloudy glow); label 'MILKY WAY' / 'our home: billions of stars'; a little 'you are here' star blinks in the band.",
+ "lyrics": {
+  "kara1": [
+   "Little Mouse with whiskers grey,",
+   "what's that path of stars so far away?"
+  ],
+  "animal1": [
+   "Squeak, it looks like milk to me,",
+   "spilled across the sky, you see!"
+  ],
+  "kara2": [
+   "That's the Milky Way, our home,",
+   "billions of stars, we're never alone!"
+  ],
+  "animal2": [
+   "Billions of stars? Squeak, hooray!",
+   "Goodnight, goodnight, Milky Way!"
+  ],
+  "all": [
+   "Milky Way, so wide and bright,",
+   "a river made of starry light,",
+   "we live inside it, you and me,",
+   "the biggest home there'll ever be!"
+  ],
+  "all2": [
+   "Milky Way, so wide and bright,",
+   "a river made of starry light,",
+   "we live inside it, you and me,",
+   "the biggest home there'll ever be!"
+  ],
+  "outro": [
+   "Squeak, squeak, goodnight!"
+  ]
+ },
+ "added": "2026-12-08"
+}
