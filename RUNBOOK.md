@@ -32,7 +32,11 @@ Read `$MR/SKILL.md` once (motion-reel). Tools: ffmpeg, uv, node. Chromium for pl
 ## 2. Pick the song
 - Next folder in `queue/` by name (e.g. `queue/01-fox`). It holds `song.flac` and `meta.json`
   (key, animal, topic, tag, titles, mood, playlists, fact, sky_idea, lyrics by section).
-- If `queue/` has no folder with a `song.flac`: stop, publish nothing, report "nu mai sunt cântece în rezervă".
+- If `queue/` has no folder with a `song.flac`: do the **fallback** instead of a new episode — pick the published song
+  whose `links.json` has the fewest `extra_shorts`, rebuild its film (its animal and config are in pipeline/kids-chars,
+  its song.flac is in published/), render ONE new 9:16 Short from a different part of the song than its first Short
+  (e.g. kara1..animal1 + the first chorus), upload it (title: "<song title> 🌙 Part 2 #shorts", same rules), and add its
+  id to `extra_shorts` in links.json. No long video that day. Report "nu mai sunt cântece noi în rezervă" + the Short link.
 - `ffmpeg -i queue/NN-key/song.flac -ar 44100 songs5/<key>.wav`
 
 ## 3. Timing: stems, beat grid, words
