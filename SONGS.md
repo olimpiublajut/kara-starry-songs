@@ -5,8 +5,13 @@ in `D:\KARA` on his computer (remote-devices tools: device_list_dir / device_sta
 so the cloud-only daily run always has songs. Free plan limits: **5 downloads per day**, and a limited number of
 generations (the Create button shows "N left"). Never subscribe, never enter payment or passwords.
 
-## When to stop
-- Stop as soon as 5 songs were downloaded today, or the Create button shows 0 left, or `queue/` holds 30 songs.
+## Goal and when to stop
+- Goal: use the full free allowance every weekday — download 5 new songs per day (the task runs Mon–Fri at 11:13 and
+  again at 16:13 to finish what the first run could not).
+- Count today's downloads as the meta.json files (in queue/ and published/) whose `added` equals today's date
+  (Europe/Bucharest). Stop when that count reaches 5, or the Download item in a song's "More options" menu shows 0 left (the site's
+  own counter is authoritative: other downloads may have used the allowance), or the Create button shows 0 left,
+  or `queue/` holds 30 songs.
 - If Chrome or the computer can't be reached, stop quietly and report it (no retries in a loop).
 
 ## Steps for each new song
@@ -35,7 +40,7 @@ generations (the Create button shows "N left"). Never subscribe, never enter pay
 6. Check it in the cloud: transcribe with faster-whisper large-v3-turbo (see pipeline/songs5/pipe.sh for the code).
    If a verse is missing or badly garbled, download take B instead (counts as one more download).
 7. Store it: `queue/NN-<key>/song.flac` (ffmpeg -c:a flac) + `meta.json` with keys
-   key, animal, topic, tag (e.g. "LITTLE HEDGEHOG"), title, long_title, short_title (with #shorts), mood,
+   key, added (today's date, YYYY-MM-DD), animal, topic, tag (e.g. "LITTLE HEDGEHOG"), title, long_title, short_title (with #shorts), mood,
    playlists (["All Songs"] + "Bedtime" if lullaby + "Learn the Sky" if the topic is about the sky), fact,
    scene_idea (one or two sentences: the friendly visual that shows the answer), lyrics {kara1, animal1, kara2,
    animal2, all, all2, outro} and, if the sung structure differs from the written one, a `note`.
