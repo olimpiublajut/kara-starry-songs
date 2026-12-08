@@ -7,7 +7,11 @@ owner's computer is off. The owner reads Romanian; write the final report in Rom
 
 ## 0. Hard rules
 - Kids channel: every upload `made_for_kids: true` (the channel is also set as made for kids).
-- Description always contains: story summary, chapters (long only), lyrics, a sky fact, `Music: Made with ElevenMusic.`
+- Description always contains: story summary, chapters (long only), lyrics, a fun fact about the topic, `Music: Made with ElevenMusic.`
+- Themes: every episode is a gentle bedtime dialogue between Kara and an animal friend that explains a bit of the
+  world (sky topics AND everyday world: rain, seasons, bees and honey, seeds, sleep, snow, the sea...). Visual arc is
+  always the same: bright, lively colours at the start -> the topic shown in a simple, friendly visual -> the story
+  ends under a calm starry night sky (the channel's signature).
 - No subscribe-for-reward or spam, no links to other sites, never cross-post to personal social accounts.
 - Use "lullaby" in a title only when `meta.mood == "lullaby"`.
 - Kara (white bichon, purple wizard hat, sits on a lavender cloud) never moves her paws/legs.
@@ -54,7 +58,9 @@ using meta.lyrics only as the correct spelling. Then `uv run $MR/scripts/align.p
   register it in `const ANIMALS = {...}`. Size: about 250 px tall at s=1 (feet at y, head around y-180).
 - Add a config to `const CFGS` in `kids-chars/cfgs.js` (copy the `kitten` or `penguin` entry as a template):
   animal, tag, color, title, pos16/pos9, s16/s9, bye, animate(), lookAt(), sky(). Optional ground/ground2/groundExtra/noFlowers.
-- Use `meta.sky_idea` for the science visual. Lessons learned:
+- Use `meta.sky_idea` (or `meta.scene_idea`) for the topic visual. For non-sky topics the visual can live in the
+  daytime scene (rain cloud, bee and flower, seed growing...) and fade before night; the ending is always the starry sky.
+  If the topic needs a different setting (pond, snow, garden), use ground/ground2/groundExtra/noFlowers. Lessons learned:
   - Only T.kara1..T.outro exist; for all2 use `LINES.find(L => L.section === 'all2')`.
   - Fade informational labels out before all2 (they otherwise overlap the end card); `PAN0` is the end-pan start.
   - Never use ctx.filter per small draw call (renders 10x slower); draw to an offscreen canvas and blur once.
@@ -95,18 +101,46 @@ git push -f https://github.com/olimpiublajut/kara-starry-songs media
 3. `youtube_update_video_thumbnail` with the new video id and thumb.jpg URL.
 4. Short: `upload_video` with title = meta.short_title (contains #shorts), short description (summary, chorus,
    "Full song on the channel: Kara's Starry Songs", credit, hashtags), video = short.mp4 URL, public, made_for_kids true.
-5. `youtube_add_video_to_playlist` for each playlist in meta.playlists (both videos):
-   Learn the Sky = `PLAFv7V4tOlX4`, Bedtime = `PLMYzYLcWSKF4`, All Songs = `PLdAX4DkClzfc`
-   (if an id is rejected, list the choices again with inspect_zapier_actions enum_property `playlist_id`).
+5. Playlists are NOT done daily (the weekly run does them, see section 9).
+6. Keep the long video for the weekly compilation: add it to the `week` branch (it accumulates the week's videos):
+```bash
+cd /home/claude && rm -rf week && (git clone -q --depth 1 -b week https://github.com/olimpiublajut/kara-starry-songs week || (mkdir week && cd week && git init -q && git checkout -q -b week))
+cd week && cp ../Kara_<key>_FullSong_hq.mp4 NN-<key>.mp4 && cp ../kara-starry-songs/queue/NN-<key>/meta.json NN-<key>.json
+git add . && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "week: add <key>"
+git push https://github.com/olimpiublajut/kara-starry-songs week
+```
 
 ## 7. Bookkeeping
 ```bash
 cd /home/claude/kara-starry-songs && git mv queue/NN-key published/NN-key
-echo '{"long":"https://youtu.be/<id>","short":"https://youtube.com/shorts/<id>","date":"YYYY-MM-DD"}' > published/NN-key/links.json
+echo '{"long":"<long video id>","short":"<short video id>","date":"YYYY-MM-DD","playlists_done":false}' > published/NN-key/links.json
 git add -A && git commit -qm "Published <key>" && git -c push.negotiate=true push origin HEAD
 ```
 Also commit the new animal + config back into `pipeline/kids-chars/` (animals.js, cfgs.js) so the next run has them.
 
 ## 8. Report (Romanian, short)
-Song title, the two links, the new animal + sky idea, how many songs are left in `queue/`. If fewer than 2 remain,
-say the owner should open the computer once so new songs can be made on ElevenMusic.
+Song title, the two links, the new animal + topic idea, how many songs are left in `queue/`. If fewer than 3 remain,
+say the owner should leave the computer on one evening so the song top-up task can make new songs on ElevenMusic.
+
+## 9. Weekly run (Sunday): compilation + playlists
+1. Setup as in section 1. Clone the `week` branch (`git clone -q --depth 1 -b week ... week`). If it has fewer than
+   3 videos, skip the compilation (report it) but still do the playlists.
+2. Compilation (long 16:9 video, made from the week's episodes, no re-render):
+   - Make a 4 s title card (1920x1080, 30 fps, same look as the end card: starry night, "Kara's Starry Songs" +
+     "Bedtime Songs of the Week") with the motion-reel tools or a still + gentle zoom in ffmpeg, silent audio.
+   - Re-encode every episode to the same size/fps/codec, then join title card + episodes with the concat demuxer;
+     audio crossfades are not needed (each episode starts and ends quietly). Encode crf 22, aac 160k, +faststart.
+   - Chapters: one per episode (start times from the clip durations).
+   - Thumbnail: a 2x2 or 3-up mosaic of the week's thumbnails/frames with the text "Bedtime Songs" + "Kara & Friends".
+   - Put compilation.mp4 + thumb.jpg on the `media` branch (force-push as in section 6) and upload with Zapier:
+     title like "Bedtime Songs with Kara & Friends 🌙 <N> Lullabies for Kids (<minutes> min) | Kara's Starry Songs",
+     description = intro line, chapters, list of the songs with their facts, credit `Music: Made with ElevenMusic.`,
+     public, made_for_kids true. Then set the thumbnail.
+   - Delete the `week` branch afterwards (`git push https://github.com/olimpiublajut/kara-starry-songs --delete week`).
+3. Playlists: for every `published/*/links.json` with `"playlists_done": false`, add the long and the Short to each
+   playlist in its meta.playlists (Zapier `youtube_add_video_to_playlist`; Learn the Sky = `PLAFv7V4tOlX4`,
+   Bedtime = `PLMYzYLcWSKF4`, All Songs = `PLdAX4DkClzfc`; if an id is rejected, list the choices with
+   inspect_zapier_actions enum_property `playlist_id`). Add the compilation to Bedtime + All Songs.
+   A song whose topic is not about the sky goes to All Songs (+ Bedtime when its mood is lullaby), not Learn the Sky.
+   Set `"playlists_done": true`, commit and push main.
+4. Report in Romanian: compilation link, how many videos were added to playlists, songs left in queue.
