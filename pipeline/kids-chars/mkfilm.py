@@ -3,7 +3,8 @@
 The lyric sheet (kids-<key>/docs/lyrics.txt) is written separately; then run align.py."""
 import json, os, subprocess, sys
 key, bpm, off, dur = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4])
-S = '/root/.claude/plugins/synced/9e63fd01-7bc0-4712-aae4-2ce99a251c40_9e698152-8fe6-426b-bc14-b220f557a4d6/d92346f7-5140-4ddb-b284-a3b42995e5b0/skills/motion-reel'
+import glob
+S = os.environ.get('MR') or (glob.glob('/root/.claude/plugins/**/skills/motion-reel', recursive=True) + glob.glob('/root/.claude/skills/**/motion-reel', recursive=True))[0]
 film = f'kids-{key}'
 os.chdir('/home/claude')
 if not os.path.exists(film):

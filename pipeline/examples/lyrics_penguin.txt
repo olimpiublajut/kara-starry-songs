@@ -1,0 +1,25 @@
+# Little Penguin and the Dancing Lights (Penguin Playtime Serenade A)
+@ 17.6 27.4 kara1
+Little Penguin on the ice,
+what's that glow so bright and nice?
+@ 35.4 45.6 animal1
+Green and pink, they swirl and sway,
+ribbons dancing far away!
+@ 53.9 65.4 kara2
+Those are the Southern Lights up high,
+tiny sparks from the Sun light up the sky!
+@ 72.5 82.6 animal2
+Then I'll dance just like they do,
+wiggle, waddle, me and you!
+@ 91.2 110.0 all
+Dancing lights, so green and bright,
+ribbons glowing in the night,
+wiggle, waddle, round we go,
+under the aurora glow!
+@ 110.0 129.8 all2
+Dancing lights, so green and bright,
+ribbons glowing in the night,
+wiggle, waddle, round we go,
+under the aurora glow!
+@ 134.2 138.6 outro
+Waddle, waddle, goodnight!

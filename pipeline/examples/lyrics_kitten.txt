@@ -1,0 +1,25 @@
+# Little Kitten, Where Did the Sun Go? (Sunbeam Serenade B)
+@ 19.4 28.6 kara1
+Little Kitten, soft and grey,
+where did the sunshine go today?
+@ 38.4 48.6 animal1
+Meow! The Sun went down to sleep,
+behind the hills so far and deep!
+@ 58.3 68.1 kara2
+No, little Kitten, the Sun stays bright,
+our Earth is spinning into night!
+@ 68.1 78.6 animal2
+So far away it's morning light,
+while here the stars say goodnight!
+@ 88.7 108.7 all
+Round and round, the Earth goes round,
+day and night without a sound,
+Sun on one side, stars on mine,
+spin, spin, everything is fine!
+@ 108.7 128.7 all2
+Round and round, the Earth goes round,
+day and night without a sound,
+Sun on one side, stars on mine,
+spin, spin, everything is fine!
+@ 133.8 138.6 outro
+Spin, spin, goodnight!

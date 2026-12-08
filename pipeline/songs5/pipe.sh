@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: pipe.sh <key> ; makes parts, grid, stems, full vocal stem, turbo word timings
-S=/root/.claude/plugins/synced/9e63fd01-7bc0-4712-aae4-2ce99a251c40_9e698152-8fe6-426b-bc14-b220f557a4d6/d92346f7-5140-4ddb-b284-a3b42995e5b0/skills/motion-reel
+S=${MR:-$(ls -d /root/.claude/plugins/*/*/*/skills/motion-reel /root/.claude/plugins/*/*/skills/motion-reel 2>/dev/null | head -1)}
 K=$1; SRC=songs5/$K.wav
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $SRC | cut -d. -f1)
 i=0; cuts=""

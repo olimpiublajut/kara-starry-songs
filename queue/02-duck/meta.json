@@ -1,0 +1,49 @@
+{
+ "key": "duck",
+ "animal": "duck (yellow duckling floating on a small pond)",
+ "topic": "Saturn and its rings",
+ "tag": "LITTLE DUCK",
+ "title": "Little Duck and Saturn's Rings",
+ "long_title": "Little Duck and Saturn's Rings 🪐🦆 Planet Song for Kids | Kara's Starry Songs",
+ "short_title": "Little Duck and Saturn's Rings 🪐🦆 #shorts",
+ "mood": "bouncy",
+ "playlists": [
+  "Learn the Sky",
+  "All Songs"
+ ],
+ "fact": "Saturn is a giant planet far away from us. Its beautiful rings are made of billions of pieces of ice and rock.",
+ "sky_idea": "Saturn with tilted icy rings rises in the sky and slowly spins; label 'SATURN' / 'rings made of ice and rock'; the duck swims a circle in the pond on 'round and round' leaving a ring-shaped ripple that echoes Saturn's rings.",
+ "lyrics": {
+  "kara1": [
+   "Little Duck in the pond so blue,",
+   "look, a planet with a ring for you!"
+  ],
+  "animal1": [
+   "Quack, quack, quack, a planet with a hoop?",
+   "Does it spin it round and loop?"
+  ],
+  "kara2": [
+   "That is Saturn, far and bright,",
+   "with rings of ice that shine at night!"
+  ],
+  "animal2": [
+   "Then I'll swim a ring like you,",
+   "round and round, quack, quack, woo-hoo!"
+  ],
+  "all": [
+   "Round and round the rings go round,",
+   "Saturn spinning with no sound,",
+   "icy rings so big and wide,",
+   "quack, quack, let's go for a ride!"
+  ],
+  "all2": [
+   "Round and round the rings go round,",
+   "Saturn spinning with no sound,",
+   "icy rings so big and wide,",
+   "quack, quack, let's go for a ride!"
+  ],
+  "outro": [
+   "Quack, quack, goodnight!"
+  ]
+ }
+}

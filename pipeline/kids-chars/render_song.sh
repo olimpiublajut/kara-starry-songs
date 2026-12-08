@@ -1,12 +1,13 @@
 #!/bin/bash
 # render_song.sh <key> <aStart> <aEnd> <bStart> <bEnd> : full 16:9 + two-part 9:16 Short, then mux both
-S=/root/.claude/plugins/synced/9e63fd01-7bc0-4712-aae4-2ce99a251c40_9e698152-8fe6-426b-bc14-b220f557a4d6/d92346f7-5140-4ddb-b284-a3b42995e5b0/skills/motion-reel
+S=${MR:-$(ls -d /root/.claude/plugins/*/*/*/skills/motion-reel /root/.claude/plugins/*/*/skills/motion-reel 2>/dev/null | head -1)}
 K=$1; F=kids-$K; cd /home/claude
 node $S/scripts/sfx.mjs $F >/dev/null 2>&1; node $S/scripts/mix.mjs $F --no-mux >/dev/null 2>&1
-rm -f out/$F/range_9x16_$2-$3.mp4 out/$F/range_9x16_$4-$5.mp4
+rm -f out/$F/range_9x16_*.mp4
 node $S/scripts/render.mjs --film $F --format 9x16 --range $2:$3 --fps 30 >/dev/null 2>&1
 node $S/scripts/render.mjs --film $F --format 9x16 --range $4:$5 --fps 30 >/dev/null 2>&1
-A=out/$F/range_9x16_$2-$3.mp4; B=out/$F/range_9x16_$4-$5.mp4
+g(){ python3 -c "import sys; print(f'{float(sys.argv[1]):g}')" "$1"; }   # render.mjs names ranges like JS numbers: 83.0 -> 83
+A=out/$F/range_9x16_$(g $2)-$(g $3).mp4; B=out/$F/range_9x16_$(g $4)-$(g $5).mp4
 LA=$(python3 -c "print($3-$2)"); LB=$(python3 -c "print($5-$4)")
 ffmpeg -v error -y -i $A -i $B -ss $2 -t $LA -i $F/audio/mix.wav -ss $4 -t $LB -i $F/audio/mix.wav -filter_complex "[0:v][1:v]concat=n=2:v=1:a=0[v];[2:a]afade=t=in:d=0.3[a1];[3:a]afade=t=out:st=$(python3 -c "print($LB-1.5)"):d=1.5[a2];[a1][a2]acrossfade=d=0.25[a]" -map "[v]" -map "[a]" -c:v libx264 -crf 30 -preset slow -tune animation -c:a aac -b:a 96k Kara_${K}_Short_up.mp4
 [ -n "$SHORT_ONLY" ] && { echo "SHORT $K"; exit 0; }
@@ -16,5 +17,8 @@ cp out/$F/final.mp4 Kara_${K}_FullSong.mp4
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/$F/final.mp4)
 VB=$(python3 -c "print(int((3.55e6*8/$DUR - 48000)/1000))")
 ffmpeg -v error -y -i out/$F/final.mp4 -vf scale=1280:720 -c:v libx264 -b:v ${VB}k -pass 1 -passlogfile /tmp/pass_$K -preset slow -tune animation -an -f mp4 /dev/null && ffmpeg -v error -y -i out/$F/final.mp4 -vf scale=1280:720 -c:v libx264 -b:v ${VB}k -pass 2 -passlogfile /tmp/pass_$K -preset slow -tune animation -c:a aac -b:a 48k Kara_${K}_FullSong_up.mp4
+# higher-quality uploads (no browser size limit when uploading through Zapier)
+ffmpeg -v error -y -i out/$F/final.mp4 -c:v libx264 -crf 22 -preset slow -tune animation -c:a aac -b:a 160k -movflags +faststart Kara_${K}_FullSong_hq.mp4
+ffmpeg -v error -y -i Kara_${K}_Short_up.mp4 -c copy -movflags +faststart Kara_${K}_Short_hq.mp4
 ls -la Kara_${K}_*
 echo "RENDERED $K"

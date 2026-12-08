@@ -1,0 +1,50 @@
+{
+ "key": "fox",
+ "animal": "fox (orange fox with fluffy white-tipped tail)",
+ "topic": "comets",
+ "tag": "LITTLE FOX",
+ "title": "Little Fox and the Comet",
+ "long_title": "Little Fox and the Comet ☄️🦊 Comet Song for Kids | Kara's Starry Songs",
+ "short_title": "Little Fox and the Comet ☄️🦊 What Is a Comet? #shorts",
+ "mood": "bouncy",
+ "playlists": [
+  "Learn the Sky",
+  "All Songs"
+ ],
+ "fact": "A comet is a big ball of ice and dust. When it comes close to the Sun, the ice warms up and makes a long glowing tail.",
+ "sky_idea": "A comet with a long glowing tail swooshes across the sky; label 'COMET' / 'a ball of ice and dust' at 'comet'; the tail grows longer when the comet passes near a small Sun; the fox swishes its tail in time with 'swish'.",
+ "lyrics": {
+  "kara1": [
+   "Little Fox with a fluffy tail,",
+   "what's that star that has a tail?"
+  ],
+  "animal1": [
+   "Look, it's zooming, swishing by,",
+   "like a fuzzy fox up in the sky!"
+  ],
+  "kara2": [
+   "That's a comet, ice and dust,",
+   "glowing when the Sun is close to us!"
+  ],
+  "animal2": [
+   "Swish, swish, comet, zoom on by,",
+   "wave your tail across the sky!"
+  ],
+  "all": [
+   "Swish, swish, comet in the night,",
+   "icy tail so long and bright,",
+   "round and round the Sun you fly,",
+   "swish, swish, comet in the sky!"
+  ],
+  "all2": [
+   "Swish, swish, comet in the night,",
+   "icy tail so long and bright,",
+   "round and round the Sun you fly,",
+   "swish, swish, comet in the sky!"
+  ],
+  "outro": [
+   "Swish, swish, goodnight!"
+  ]
+ },
+ "note": "ElevenMusic did not follow the written structure exactly: verse 4 and verse 3 are sung twice and the chorus is partly garbled. Build lyrics.txt from what is actually sung (see transcript), not from 'lyrics' below."
+}
