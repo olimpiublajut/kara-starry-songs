@@ -24,7 +24,9 @@ cd /home/claude
 git clone --depth 1 https://github.com/olimpiublajut/kara-starry-songs   # if not already present (add_repo with push first)
 cp -r kara-starry-songs/pipeline/kids-chars kara-starry-songs/pipeline/kids3 kara-starry-songs/pipeline/thumbs /home/claude/
 mkdir -p /home/claude/songs5 && cp kara-starry-songs/pipeline/songs5/pipe.sh /home/claude/songs5/
-[ -f package.json ] || npm init -y >/dev/null; npm i -D playwright@1.65.2 opentype.js >/dev/null 2>&1
+# Playwright must match the preinstalled Chromium in /opt/pw-browsers (a newer version can't find it):
+PWV=$(node -p "require('/opt/npm-tools/node_modules/playwright/package.json').version" 2>/dev/null || echo 1.63.0)
+[ -f package.json ] || npm init -y >/dev/null; npm i -D playwright@$PWV opentype.js >/dev/null 2>&1
 export MR=$(ls -d /root/.claude/plugins/*/*/*/skills/motion-reel /root/.claude/plugins/*/*/skills/motion-reel 2>/dev/null | head -1)
 ```
 Read `$MR/SKILL.md` once (motion-reel). Tools: ffmpeg, uv, node. Chromium for playwright is preinstalled under /opt/pw-browsers.

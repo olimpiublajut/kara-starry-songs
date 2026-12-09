@@ -1,0 +1,31 @@
+# Little Duck and Saturn's Rings
+@ 17.3 33.2 kara1
+Little Duck in the pond so blue,
+look, a planet with a ring for you!
+Little Duck in the pond so blue,
+look, a planet with a ring for you!
+@ 34.3 40.6 animal1
+Quack, quack, quack, a planet with a hoop?
+Does it spin it round and loop?
+@ 51.8 59.1 kara2
+That is Saturn, far and bright,
+with rings of ice that shine at night!
+@ 78.1 85.3 animal2
+Then I'll swim a ring like you,
+round and round, quack, quack, woo-hoo!
+@ 86.5 102.8 all
+Quack, quack, quack, the rings go round,
+Saturn spinning with no sound,
+icy rings so big and wide,
+quack, quack, let's go for a ride!
+@ 112.8 137.2 all2
+Quack, quack, quack, quack!
+Quack, quack, quack, quack!
+Quack, quack, quack, quack!
+Quack, quack, quack, quack!
+Round and round, the rings go round,
+Saturn spinning with no sound,
+icy rings so big and wide,
+quack, quack, let's go for a ride!
+@ 141.1 144.3 outro
+Quack, quack, goodnight!

@@ -293,7 +293,120 @@ const CFGS = {
       }
     },
   },
+  // ---------------------------------------------------------------- Little Duck and Saturn's Rings
+  duck: {
+    animal: 'duck', tag: 'LITTLE DUCK', color: '#FFE066', title: [['Little', 'Duck'], ["and", "Saturn's", 'Rings']],
+    pos16: [1390, 935], pos9: [770, 1725], s16: 1.2, s9: 1.0, bye: 'Quack, quack, goodnight!', noFlowers: false,
+    init() {   // the duck swims a circle on the first "round" of the duck's verse and of each chorus
+      const secs = ['animal2', 'all', 'all2'];
+      DUCK_LOOPS = secs.map((sec) => { const L = LINES.filter((l) => l.section === sec); for (const l of L) for (const w of l.words) if (/^round/i.test(w.w)) return w.t0; return null; }).filter((x) => x != null);
+    },
+    groundExtra(ctx, t, n) {   // the pond, stars reflected at night, and the ring-shaped ripple the duck leaves
+      const [px, py, rx, ry] = M.FORMAT.portrait ? [700, 1690, 470, 130] : [1330, 905, 520, 120];
+      ctx.save(); ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, TAU); ctx.fillStyle = mixh('#5CC2EA', '#1A2466', n); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.ink; ctx.stroke(); ctx.clip();
+      ctx.fillStyle = `rgba(255,255,255,${0.25 * (1 - n)})`; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(px - rx * 0.6 + i * rx * 0.3, py - ry * 0.45 + (i % 2) * ry * 0.5, 40, 6, 0, 0, TAU); ctx.fill(); }
+      for (let i = 0; i < 18; i++) { ctx.globalAlpha = n * (0.4 + 0.5 * Math.sin(t * 2 + i)); star5(ctx, px - rx + hash01(i, 41) * rx * 2, py - ry + hash01(i, 42) * ry * 2, 4 + 3 * hash01(i, 43), '#FFF4C7', t * 0.3 + i); }
+      ctx.globalAlpha = 1;
+      const [ax, ay] = APOS, [Rx, Ry] = DUCK_R();
+      for (const t0 of DUCK_LOOPS) {
+        if (t < t0) continue;
+        const p = clamp((t - t0) / DUCK_D), fade = 1 - prog(t, t0 + DUCK_D, t0 + DUCK_D + 2.6); if (fade <= 0) continue;
+        const grow = 1 + 0.35 * prog(t, t0 + DUCK_D, t0 + DUCK_D + 2.6), a = E.inOutSine(p) * TAU;
+        ctx.save(); ctx.globalAlpha = fade; ctx.strokeStyle = mixh('#FFFFFF', '#FFE9A8', n); ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.ellipse(ax, ay - Ry + 8, Rx * grow, Ry * grow, 0, Math.PI / 2, Math.PI / 2 + a); ctx.stroke(); ctx.restore();
+      }
+      ctx.restore();
+    },
+    animate(st, t, u, sc, env) {
+      st.wave = sc === 'animal' || sc === 'all' ? 0.5 : 0.08;
+      st.hop = 0.6 * hopOn(allWords(/^(quack|woo)/i), t, 0.35);
+      const [Rx, Ry] = DUCK_R();
+      for (const t0 of DUCK_LOOPS) { const p = (t - t0) / DUCK_D; if (p > 0 && p < 1) { const a = E.inOutSine(p) * TAU; st.dx = -Rx * Math.sin(a); st.dy = -Ry * (1 - Math.cos(a)); st.flip = Math.cos(a) < 0; st.hop = 0; } }
+    },
+    lookAt(t, u) { return t > T.kara1.t0 + 1 ? SAT_POS() : (M.FORMAT.portrait ? [800, 1350] : [1390, 640]); },
+    sky(ctx, t, u, pan) {
+      if (!T.kara1) return;
+      const P = M.FORMAT.portrait, r0 = P ? 104 : 104; let [sx, sy0] = SAT_POS();
+      const pw = wordsIn('kara1', /^planet/i)[0], t0 = pw ? pw.t0 - 0.6 : T.kara1.t0 + 2;
+      const k = springU(u, U(t0), SPRING.gentle); if (k <= 0.01) return;
+      const n = nightK(t), pe = E.inOutSine(prog(t, PAN0, PAN0 + 4)), sy = lerp(skyY(sy0 + (1 - Math.min(1, k)) * 260, pan), P ? 330 : 250, pe);
+      sx = lerp(sx, P ? 540 : 470, pe);
+      const sw = wordsIn('kara2', /^saturn/i)[0], ice = wordsIn('kara2', /^ice/i)[0];
+      const zoom = ice ? bump(t, ice.t0 + 1.6, 2.6) : 0;
+      let glint = null; for (const g0 of DUCK_LOOPS) { const p = (t - g0) / DUCK_D; if (p > 0 && p < 1) glint = Math.PI / 2 + E.inOutSine(p) * TAU; }
+      const sg = (sectionAt(t) === 'all' ? P_ENV(t) : 0);
+      ctx.save(); ctx.globalAlpha *= Math.min(1, k);
+      saturn(ctx, sx, sy, r0 * (0.9 + 0.1 * Math.min(1, k)), t, { zoom, glint, night: n, open: sg * 0.6, look: -0.4 });
+      ctx.restore();
+      const a2 = (LINES.find((L) => L.section === 'all2') || T.outro).t0, fadeL = 1 - prog(t, a2, a2 + 1);
+      if (sw && t < a2 + 1) { ctx.save(); ctx.globalAlpha = fadeL; label(ctx, u, U(sw.t0) + 0.4, sx, sy + r0 + (P ? 110 : 96), 'SATURN', P ? 70 : 62, '#FFE066', 'rings made of ice and rock'); ctx.restore(); }
+      // the duck's guess: Saturn twirling a hula hoop (thought bubble)
+      if (T.animal1) {
+        const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+        if (q > 0.01) {
+          const [bx, by] = P ? [700, 1120] : [1660, 430], r = (P ? 125 : 115) * q;
+          ctx.save(); ctx.globalAlpha = Math.min(1, q);
+          for (const [qx, qy, rr] of (P ? [[740, 1440, 13], [725, 1360, 20]] : [[1440, 610, 12], [1510, 545, 18]])) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), rr * q, 0, TAU), '#FFFFFF', 4);
+          for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; aShape(ctx, () => ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, r * 0.42, 0, TAU), '#3B3F9A', 5); }
+          ctx.beginPath(); ctx.ellipse(bx, by, r * 0.95, r * 0.72, 0, 0, TAU); ctx.fillStyle = '#3B3F9A'; ctx.fill();
+          for (let j = 0; j < 7; j++) star5(ctx, bx + (hash01(j, 91) - 0.5) * r * 1.7, by + (hash01(j, 92) - 0.5) * r * 1.2, r * 0.035, '#FFF4C7', j);
+          // little planet with a pink hula hoop bobbing up and down
+          const pr = r * 0.4, hy = Math.sin(t * 7) * pr * 0.55, tilt = 0.25 * Math.sin(t * 7 + 1);
+          const hoop = (a0, a1) => { ctx.save(); ctx.translate(bx, by + hy); ctx.rotate(tilt); ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.6, pr * 0.42, 0, a0, a1); ctx.lineWidth = pr * 0.2; ctx.strokeStyle = '#FF7FB5'; ctx.lineCap = 'round'; ctx.stroke(); ctx.restore(); };
+          hoop(Math.PI, TAU);
+          ctx.save(); ctx.translate(bx, by); ctx.rotate(0.15 * Math.sin(t * 7)); ball(ctx, pr, '#FFEAB0', '#D9B060'); cuteFace(ctx, pr, { happy: 1 }); ctx.restore();
+          hoop(0, Math.PI);
+          ctx.restore();
+        }
+      }
+    },
+  },
 };
+let DUCK_LOOPS = []; const DUCK_D = 3.2;
+const DUCK_R = () => (M.FORMAT.portrait ? [150, 34] : [175, 38]);
+const SAT_POS = () => (M.FORMAT.portrait ? [560, 760] : [990, 390]);
+const P_ENV = (t) => P.envelope(t);
+const SAT_BITS = Array.from({ length: 220 }, (_, i) => [hash01(i, 301), hash01(i, 302), hash01(i, 303), hash01(i, 304)]);
+function saturn(ctx, x, y, r, t, st = {}) {   // Saturn with a face; its rings are a band of icy and rocky bits that orbit
+  const tilt = -0.28, k = 0.27, zoom = st.zoom || 0, n = st.night || 0;
+  ctx.save(); ctx.translate(x, y);
+  haloGlow(ctx, r * 1.3, '255,230,170', 0.18 + 0.3 * n);
+  ctx.rotate(tilt);
+  const bandA = 1 - 0.65 * zoom;
+  const bands = [[1.38, 1.66, '#F0DCA8'], [1.78, 2.12, '#DCC08A']];
+  const halfBand = (front) => {
+    ctx.save(); ctx.scale(1, k);
+    for (const [r0, r1, col] of bands) { ctx.beginPath(); ctx.arc(0, 0, r * (r0 + r1) / 2, front ? 0 : Math.PI, front ? Math.PI : TAU); ctx.lineWidth = r * (r1 - r0); ctx.strokeStyle = col; ctx.globalAlpha = bandA; ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    if (front) { ctx.beginPath(); ctx.arc(0, 0, r * 2.13, 0, Math.PI); ctx.lineWidth = Math.max(2, r * 0.04) / k * 0.5; ctx.strokeStyle = C.ink; ctx.stroke(); }
+    ctx.restore();
+  };
+  const bits = (front) => {
+    for (const [h1, h2, h3, h4] of SAT_BITS) {
+      let R = 1.38 + 0.74 * h1; if (R > 1.66 && R < 1.78) R += 0.12;
+      const th = h2 * TAU + t * 0.45 * Math.pow(1.6 / R, 1.5), sn = Math.sin(th);
+      if ((sn >= 0) !== front) continue;
+      const px = R * r * Math.cos(th), py = R * r * k * sn, rock = h3 < 0.3;
+      const sz = r * (0.016 + 0.022 * h4) * (1 + 2.6 * zoom);
+      ctx.globalAlpha = (0.55 + 0.45 * Math.sin(t * 3 + h4 * 20) * (rock ? 0 : 1)) * (0.6 + 0.4 * zoom);
+      ctx.fillStyle = rock ? (h4 > 0.5 ? '#A88E72' : '#8C7966') : (h4 > 0.5 ? '#FFFFFF' : '#CFEAFF');
+      if (rock) { ctx.beginPath(); ctx.ellipse(px, py, sz * 1.1, sz * 0.8, h4 * 3, 0, TAU); ctx.fill(); } else star5(ctx, px, py, sz * 1.3, ctx.fillStyle, h4 * 6 + t);
+    }
+    ctx.globalAlpha = 1;
+  };
+  const glint = (front) => { if (st.glint == null) return; const th = st.glint, sn = Math.sin(th); if ((sn >= 0) !== front) return; const px = 1.75 * r * Math.cos(th), py = 1.75 * r * k * sn;
+    const g = ctx.createRadialGradient(px, py, 1, px, py, r * 0.45); g.addColorStop(0, 'rgba(255,250,220,0.95)'); g.addColorStop(1, 'rgba(255,250,220,0)'); ctx.fillStyle = g; ctx.fillRect(px - r * 0.5, py - r * 0.5, r, r); star5(ctx, px, py, r * 0.14, '#FFFFFF', t * 4); };
+  halfBand(false); bits(false); glint(false);
+  ctx.save(); ctx.rotate(-tilt);   // the ball and face stay upright
+  ball(ctx, r, '#FFEDB8', '#D9AE5C');
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.97, 0, TAU); ctx.clip(); ctx.rotate(tilt);
+  for (const [by, h, col] of [[-0.62, 0.13, 'rgba(205,150,70,0.4)'], [-0.3, 0.08, 'rgba(255,255,255,0.35)'], [0.5, 0.12, 'rgba(205,150,70,0.38)'], [0.78, 0.1, 'rgba(190,130,60,0.35)']]) { ctx.fillStyle = col; ctx.fillRect(-r * 1.2, by * r - h * r / 2, r * 2.4, h * r); }
+  ctx.restore();
+  cuteFace(ctx, r, { open: st.open || 0, look: st.look || 0, blink: ((t + 1.1) % 4.1) < 0.14 ? 1 : 0 }, '#FF8A6F');
+  ctx.restore();
+  halfBand(true); bits(true); glint(true);
+  ctx.restore();
+}
 let _mw = null;
 function mwLine(x) { return M.FORMAT.portrait ? 1170 - 0.62 * x + 50 * Math.sin(x * 0.006) : 640 - 0.29 * x + 45 * Math.sin(x * 0.0032); }
 function MW_CANVAS() {   // the Milky Way: soft blurred glow + a dense river of tiny stars, built once

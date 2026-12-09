@@ -191,4 +191,47 @@ function mouse(ctx, x, y, s, st = {}) {
   if ((st.open || 0) < 0.08) { aShape(ctx, () => { ctx.rect(-6, -121, 12, 9); }, '#FFFFFF', 2.5); ctx.beginPath(); ctx.moveTo(0, -121); ctx.lineTo(0, -112); ctx.lineWidth = 2; ctx.stroke(); }
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse };
+function duck(ctx, x, y, s, st = {}) {   // yellow duckling floating on water: y = water line; st.dx/dy swim offset, st.flip faces right
+  x += st.dx || 0; y += st.dy || 0;
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0;
+  const bobY = 5 * Math.sin(t * 2.6);
+  ctx.save(); ctx.translate(x, y - hop * 34 * s); ctx.scale(s, s); ctx.rotate((st.roll || 0) + 0.04 * Math.sin(t * 2.6 + 1));
+  if (st.flip) ctx.scale(-1, 1);
+  const fluff = aMix('#FFD84D', '#E8C45A', n * 0.45), shade = aMix('#F5B82E', '#C9A04A', n * 0.45), bill = '#FF9A2E', billIn = '#E9761C';
+  ctx.translate(0, bobY);
+  // little tail feathers sticking up at the back (right side)
+  aShape(ctx, () => { ctx.moveTo(78, -58); ctx.quadraticCurveTo(122, -96, 118, -112); ctx.quadraticCurveTo(100, -92, 88, -96); ctx.quadraticCurveTo(100, -78, 70, -40); ctx.closePath(); }, fluff, 5);
+  // body: a plump teardrop sitting in the water
+  aShape(ctx, () => { ctx.moveTo(-86, -34); ctx.bezierCurveTo(-92, -100, 20, -112, 84, -70); ctx.bezierCurveTo(108, -52, 100, 4, 60, 10); ctx.lineTo(-60, 10); ctx.bezierCurveTo(-90, 6, -94, -10, -86, -34); ctx.closePath(); }, fluff);
+  // wing: flaps up on wave
+  ctx.save(); ctx.translate(18, -62); ctx.rotate(-0.15 - 0.9 * w * (0.5 + 0.5 * Math.sin(t * 11)));
+  aShape(ctx, () => { ctx.moveTo(-34, 0); ctx.bezierCurveTo(-30, -26, 30, -30, 48, 0); ctx.bezierCurveTo(30, 20, -20, 22, -34, 0); ctx.closePath(); }, shade, 5);
+  ctx.strokeStyle = 'rgba(46,51,96,0.45)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (const k of [0, 14]) { ctx.beginPath(); ctx.moveTo(8 + k, -6); ctx.quadraticCurveTo(18 + k, 2, 26 + k, 10); ctx.stroke(); }
+  ctx.restore();
+  // head (front-left)
+  aShape(ctx, () => ctx.arc(-44, -150, 62, 0, ATAU), fluff);
+  // fluffy tuft on top
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (const [dx, h] of [[-54, 30], [-42, 38], [-30, 28]]) { ctx.beginPath(); ctx.moveTo(-44 + (dx + 44) * 0.6, -208); ctx.quadraticCurveTo(dx - 4, -208 - h * 0.7, dx + 6, -208 - h); ctx.stroke(); }
+  ctx.save(); ctx.translate(-36, -152); aEyes(ctx, 24, -12, 13, st); aCheeks(ctx, 40, 16, 10); ctx.restore();
+  // bill: upper half + lower half that drops open with the voice
+  const o = st.open || 0;
+  aShape(ctx, () => { ctx.moveTo(-84, -128); ctx.quadraticCurveTo(-130, -132, -138, -116); ctx.quadraticCurveTo(-120, -106, -80, -112); ctx.closePath(); }, bill, 4);
+  ctx.save(); ctx.translate(-82, -114); ctx.rotate(-0.55 * o);
+  if (o > 0.05) aShape(ctx, () => { ctx.moveTo(0, 0); ctx.quadraticCurveTo(-30, 2, -50, -2); ctx.quadraticCurveTo(-40, 14, 0, 12); ctx.closePath(); }, '#7A1F3D', 3);
+  aShape(ctx, () => { ctx.moveTo(-2, 2); ctx.quadraticCurveTo(-36, 4, -52, -1); ctx.quadraticCurveTo(-40, 14, -2, 12); ctx.closePath(); }, billIn, 4);
+  ctx.restore();
+  ctx.restore();
+  // water ripple ring around the duck (drawn flat at the water line, outside the bob)
+  if (!st.noRipple) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    const rp = (t * 0.5) % 1;
+    ctx.strokeStyle = `rgba(255,255,255,${0.75 * (1 - rp)})`; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(0, 8, 110 + 70 * rp, 16 + 10 * rp, 0, 0, ATAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.ellipse(0, 8, 100, 13, 0, 0.15, Math.PI - 0.15); ctx.stroke();
+    ctx.restore();
+  }
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck };
