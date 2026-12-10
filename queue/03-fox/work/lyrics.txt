@@ -1,0 +1,27 @@
+# Little Fox and the Comet
+@ 18.5 28.3 kara1
+Little Fox with a fluffy tail,
+what's that star that has a tail?
+@ 28.5 38.6 animal1
+Round and round, oh look,
+it's zooming, swishing by,
+like a fuzzy fox up in the sky!
+@ 47.6 57.0 kara2
+That's a comet, ice and dust,
+glowing when the Sun is close to us!
+@ 66.0 76.2 animal2
+Swish, swish, comet, zoom on by,
+wave your tail across the sky!
+@ 85.4 105.2 all
+Swish, swish, comet, zoom on by,
+wave your tail across the sky!
+That's a comet, ice and dust,
+glowing when the Sun,
+glowing when the Sun is close to us!
+@ 105.6 125.6 all2
+Swish, swish, comet, zoom on by,
+icy tail so long and bright,
+round and round the Sun you fly,
+swish, swish, comet in the sky!
+@ 129.8 133.5 outro
+Swish, swish, goodnight!

@@ -234,4 +234,33 @@ function duck(ctx, x, y, s, st = {}) {   // yellow duckling floating on water: y
     ctx.restore();
   }
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck };
+function fox(ctx, x, y, s, st = {}) {   // orange fox cub sitting, big fluffy white-tipped tail that swishes with st.wave
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0;
+  ctx.save(); ctx.translate(x, y - hop * 50 * s); ctx.scale(s, s);
+  const fur = aMix('#F28A3C', '#C9704A', n * 0.45), light = aMix('#FFF4E6', '#E6DCEB', n * 0.4), dark = aMix('#5A3A46', '#3E3254', n * 0.4);
+  // big fluffy tail behind, curling up on the right; swishes side to side
+  ctx.save(); ctx.translate(48, -26); ctx.rotate(0.1 * Math.sin(t * 2.2) + 0.42 * w * Math.sin(t * 7));
+  const tail = () => { ctx.moveTo(0, 6); ctx.bezierCurveTo(70, 30, 140, -10, 130, -100); ctx.bezierCurveTo(124, -150, 80, -170, 64, -140); ctx.bezierCurveTo(90, -110, 80, -50, 10, -36); ctx.closePath(); };
+  aShape(ctx, tail, fur, 6);
+  ctx.save(); ctx.beginPath(); tail(); ctx.clip(); ctx.fillStyle = light; ctx.beginPath(); ctx.ellipse(96, -148, 48, 38, -0.5, 0, ATAU); ctx.fill(); ctx.restore();
+  ctx.beginPath(); tail(); ctx.lineWidth = 6; ctx.strokeStyle = A_INK; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.restore();
+  aShape(ctx, () => ctx.ellipse(0, -64, 60, 66, 0, 0, ATAU), fur);                    // body
+  aShape(ctx, () => { ctx.moveTo(-34, -110); ctx.quadraticCurveTo(0, -60, 34, -110); ctx.quadraticCurveTo(30, -20, 0, -14); ctx.quadraticCurveTo(-30, -20, -34, -110); }, light, 0.01);   // white chest
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 28, -6, 24, 13, 0, 0, ATAU), dark, 5);   // dark paws
+  // pointy ears with dark tips
+  for (const d of [-1, 1]) { ctx.save(); ctx.translate(d * 50, -222); ctx.rotate(d * (0.32 + 0.05 * Math.sin(t * 3 + d) + 0.12 * w * Math.sin(t * 10 + d)));
+    aShape(ctx, () => { ctx.moveTo(-28, 30); ctx.lineTo(0, -46); ctx.lineTo(28, 30); ctx.closePath(); }, fur, 5);
+    ctx.fillStyle = '#FFD9C2'; ctx.beginPath(); ctx.moveTo(-14, 22); ctx.lineTo(0, -22); ctx.lineTo(14, 22); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(-7, -26); ctx.lineTo(0, -46); ctx.lineTo(7, -26); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  // head: wide at the cheeks, pointing down to a little snout
+  aShape(ctx, () => { ctx.moveTo(-84, -170); ctx.quadraticCurveTo(-80, -222, 0, -224); ctx.quadraticCurveTo(80, -222, 84, -170); ctx.quadraticCurveTo(70, -130, 0, -112); ctx.quadraticCurveTo(-70, -130, -84, -170); }, fur);
+  aShape(ctx, () => { ctx.moveTo(-82, -166); ctx.quadraticCurveTo(-40, -150, -14, -160); ctx.quadraticCurveTo(0, -150, 14, -160); ctx.quadraticCurveTo(40, -150, 82, -166); ctx.quadraticCurveTo(68, -130, 0, -113); ctx.quadraticCurveTo(-68, -130, -82, -166); }, light, 0.01);   // white cheeks + muzzle
+  aEyes(ctx, 32, -176, 14, st);
+  aCheeks(ctx, 52, -146, 11);
+  aShape(ctx, () => ctx.ellipse(0, -138, 11, 8, 0, 0, ATAU), A_INK, 2);              // nose
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-3, -141, 3, 0, ATAU); ctx.fill();
+  aMouth(ctx, 0, -124, 8, st.open || 0);
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox };

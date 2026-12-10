@@ -78,6 +78,66 @@ const CFGS = {
       if (sl && t < a2 + 1) { ctx.save(); ctx.globalAlpha = 1 - prog(t, a2, a2 + 1); label(ctx, u, U(sl.t0) + 0.4, P ? 540 : 970, P ? 900 : 500, 'SOUTHERN LIGHTS', P ? 66 : 58, '#8FF5C8', 'tiny sparks from the Sun make the sky glow'); ctx.restore(); }
     },
   },
+  fox: {
+    animal: 'fox', tag: 'LITTLE FOX', color: '#FFB27A', title: [['Little', 'Fox'], ['and', 'the', 'Comet']],
+    pos16: [1360, 880], pos9: [760, 1620], s16: 1.2, s9: 1.0, bye: 'Swish, swish, goodnight!',
+    animate(st, t, u, sc, env) {
+      const sw = hopOn(allWords(/^(swish|swishing|zoom|zooming|wave)/i), t, 0.7);
+      st.wave = Math.max(sw, sc === 'animal' || sc === 'all' ? 0.55 : 0.12);
+      st.hop = 0.45 * hopOn(allWords(/^(zoom|zooming)/i), t, 0.45);
+    },
+    lookAt(t, u) { return T.kara1 && t > T.kara1.t0 + 1 ? (M.FORMAT.portrait ? [560, 560] : [980, 300]) : (M.FORMAT.portrait ? [760, 1350] : [1360, 620]); },
+    sky(ctx, t, u, pan) {
+      if (!T.kara1) return;
+      const P = M.FORMAT.portrait;
+      const a2 = (LINES.find((L) => L.section === 'all2') || T.outro).t0;
+      const vis = prog(t, T.kara1.t0 - 2, T.kara1.t0 + 1);
+      if (vis <= 0.01) return;
+      // the little Sun the comet loops around (shows with the science verse, sets at night)
+      const [sx, sy0] = P ? [230, 700] : [780, 270], sy = skyY(sy0, pan);
+      const sunA = (T.kara2 ? prog(t, T.kara2.t0 - 1, T.kara2.t0 + 0.5) : 0) * (1 - nightK(t));
+      if (sunA > 0.01) { ctx.save(); ctx.globalAlpha = sunA; sun(ctx, sx, sy, P ? 52 : 44, { happy: 1 }); ctx.restore(); }
+      // comet on a long loop: far away on the right, swings close past the Sun, then heads out again
+      const per = 26, ph = ((t - T.kara1.t0 + 6) / per) % 1;
+      const ang = Math.PI * 0.15 + ph * Math.PI * 2;
+      const ex = P ? 340 : 520, ey = P ? 300 : 190;               // ellipse radii
+      const cx0 = sx + ex * 0.92, cy0 = sy + (P ? 60 : 70);       // ellipse centre, the Sun sits near one end
+      const hx = cx0 + ex * Math.cos(ang), hy = cy0 + ey * Math.sin(ang) * 0.55;
+      const dx = hx - sx, dy = hy - sy, dist = Math.hypot(dx, dy) || 1;
+      const near = Math.max(0.25, Math.min(1.6, (P ? 360 : 300) / dist));
+      const tl = (P ? 300 : 280) * near * (0.5 + 0.5 * Math.max(sunA, 0.4));
+      const ux = dx / dist, uy = dy / dist;
+      ctx.save(); ctx.globalAlpha = vis; ctx.globalCompositeOperation = 'lighter';
+      // two tails pointing away from the Sun: a straight blue ion tail and a curved golden dust tail
+      for (const [rgb, curve, wdt, al] of [['160,225,255', 0, 1.2, 1.0], ['255,215,140', 0.35, 1.7, 0.75]]) {
+        const steps = 26;
+        for (let i = steps; i >= 0; i--) {
+          const q = i / steps, bend = curve * q * q * tl;
+          const px = hx + ux * tl * q - uy * bend, py = hy + uy * tl * q + ux * bend;
+          const r = (P ? 32 : 28) * wdt * (0.35 + q * 0.9);
+          const g = ctx.createRadialGradient(px, py, 0, px, py, r);
+          g.addColorStop(0, `rgba(${rgb},${al * (1 - q) * 0.55})`); g.addColorStop(1, `rgba(${rgb},0)`);
+          ctx.fillStyle = g; ctx.fillRect(px - r, py - r, 2 * r, 2 * r);
+        }
+      }
+      ctx.restore();
+      ctx.save(); ctx.globalAlpha = vis;
+      ctx.save(); ctx.translate(hx, hy); haloGlow(ctx, P ? 30 : 26, '190,235,255', 0.6); ctx.restore();
+      const hr = P ? 26 : 22;
+      const g2 = ctx.createRadialGradient(hx - hr * 0.3, hy - hr * 0.3, 1, hx, hy, hr * 1.3);
+      g2.addColorStop(0, '#FFFFFF'); g2.addColorStop(1, '#9FDCFF');
+      ctx.beginPath(); ctx.arc(hx, hy, hr, 0, TAU); ctx.fillStyle = g2; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = C.ink; ctx.stroke();
+      ctx.restore();
+      // labels: name it on "comet", explain it on "ice"/"dust", then point at the Sun warming it
+      const cw = wordsIn('kara2', /^comet/i)[0], iw = wordsIn('kara2', /^(sun|glowing)/i)[0];
+      if (cw && t < a2 + 1) {
+        ctx.save(); ctx.globalAlpha = 1 - prog(t, a2, a2 + 1);
+        label(ctx, u, U(cw.t0) + 0.3, P ? 540 : 950, P ? 1000 : 580, 'COMET!', P ? 74 : 66, '#9FE3FF', 'a big ball of ice and dust');
+        if (iw) { const q = bump(t, iw.t0 + 0.2, 5); if (q > 0.02) { ctx.globalAlpha *= q; otext(ctx, 'near the Sun, the ice glows!', P ? 540 : 950, P ? 1150 : 700, P ? 50 : 44, '#FFF2A8'); } }
+        ctx.restore();
+      }
+    },
+  },
   kitten: {
     animal: 'kitten', tag: 'LITTLE KITTEN', color: '#C9B8FF', title: [['Little', 'Kitten,'], ['Where', 'Did', 'the', 'Sun', 'Go?']],
     pos16: [1390, 860], pos9: [800, 1600], s16: 1.3, s9: 1.05, bye: 'Spin, spin, goodnight!',
