@@ -32,6 +32,9 @@ export MR=$(ls -d /root/.claude/plugins/*/*/*/skills/motion-reel /root/.claude/p
 Read `$MR/SKILL.md` once (motion-reel). Tools: ffmpeg, uv, node. Chromium for playwright is preinstalled under /opt/pw-browsers.
 
 ## 2. Pick the song
+- **One episode per day.** First check `published/*/links.json`: if one has `"date"` equal to today's date
+  (Europe/Bucharest), today's episode was already published (e.g. made earlier by hand). Then do nothing, and report in
+  one line that today's episode is already up (with its links).
 - Next folder in `queue/` by name (e.g. `queue/01-fox`). It holds `song.flac` and `meta.json`
   (key, animal, topic, tag, titles, mood, playlists, fact, sky_idea, lyrics by section).
 - If `queue/` has no folder with a `song.flac`: do the **fallback** instead of a new episode — pick the published song
