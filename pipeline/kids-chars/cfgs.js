@@ -78,6 +78,56 @@ const CFGS = {
       if (sl && t < a2 + 1) { ctx.save(); ctx.globalAlpha = 1 - prog(t, a2, a2 + 1); label(ctx, u, U(sl.t0) + 0.4, P ? 540 : 970, P ? 900 : 500, 'SOUTHERN LIGHTS', P ? 66 : 58, '#8FF5C8', 'tiny sparks from the Sun make the sky glow'); ctx.restore(); }
     },
   },
+  hedgehog: {
+    animal: 'hedgehog', tag: 'LITTLE HEDGEHOG', color: '#F2A33A', title: [['Little', 'Hedgehog'], ['and the', 'Autumn Leaves']],
+    pos16: [1330, 880], s16: 1.1, pos9: [770, 1620], s9: 0.95, bye: 'Snuffle, snuffle, goodnight!',
+    animate(st, t, u, sc, env) {
+      st.wave = Math.max(hopOn(allWords(/^(rustle|snuffle|crunchy)/i), t, 0.8), sc === 'animal' || sc === 'all' ? 0.3 : 0.08);
+      st.hop = 0.35 * hopOn(allWords(/^(hat|dress|crunchy)/i), t, 0.45);
+    },
+    lookAt(t, u) { const P = M.FORMAT.portrait; return T.kara2 && t > T.kara2.t0 - 1 && t < T.kara2.t1 + 2 ? (P ? [860, 1080] : [1700, 420]) : (P ? [770, 1350] : [1330, 640]); },
+    sky(ctx, t, u, pan) {
+      const P = M.FORMAT.portrait, dy = pan * H * 0.9, n = nightK(t);
+      const [tx, ty, R] = P ? [860, 1080, 190] : [1690, 470, 225];
+      const gw = wordsIn('kara2', /^green/i)[0], c0 = gw ? gw.t0 - 0.3 : (T.kara2 ? T.kara2.t0 + 6 : 1e9);
+      const turn = E.inOutSine(prog(t, c0, c0 + 3.2));
+      const AUT = ['#F7C948', '#F2A33A', '#E8603C', '#D9483B', '#F5B841'];
+      const pc = (c) => c[0] === '#' ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : c.match(/\d+/g).map(Number);
+      const mx = (a, b, k) => { const A = pc(a), B = pc(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
+      const dim = (col) => mx(col, '#3B3560', n * 0.55);
+      ctx.save(); ctx.translate(0, dy);
+      // trunk + branches, standing on the ground
+      const gy = P ? 1520 : 880;
+      aShape(ctx, () => { ctx.moveTo(tx - 34, gy + 10); ctx.quadraticCurveTo(tx - 22, ty + R * 0.5, tx - 14, ty + 20); ctx.lineTo(tx + 14, ty + 20); ctx.quadraticCurveTo(tx + 22, ty + R * 0.5, tx + 34, gy + 10); ctx.closePath(); }, dim('#8A5A3C'), 6);
+      // canopy: soft round clusters, green -> gold/orange/red
+      for (let i = 0; i < 15; i++) {
+        const a = hash01(i, 71) * TAU, r = R * (0.15 + 0.62 * Math.sqrt(hash01(i, 72)));
+        const cx = tx + Math.cos(a) * r * 1.15, cy = ty + Math.sin(a) * r * 0.85 - R * 0.05;
+        const k = Math.max(0, Math.min(1, turn * 1.6 - hash01(i, 73) * 0.6));
+        const col = dim(mx('#7CC46A', AUT[i % AUT.length], k));
+        const rr = R * (0.36 + 0.14 * hash01(i, 74)) * (1 + 0.02 * Math.sin(t * 1.3 + i));
+        aShape(ctx, () => ctx.arc(cx, cy, rr, 0, TAU), col, 5);
+      }
+      // falling leaves once the colours have turned
+      if (turn > 0.4) for (let i = 0; i < 12; i++) {
+        const per = 7 + 3 * hash01(i, 81), ph = ((t - c0) / per + hash01(i, 82)) % 1;
+        const lx = tx - R * 1.2 + hash01(i, 83) * R * 2.4 + 50 * Math.sin(ph * 7 + i), ly = ty + R * 0.3 + ph * (gy - ty - R * 0.1);
+        ctx.save(); ctx.globalAlpha = Math.min(1, (turn - 0.4) * 2) * Math.min(1, (1 - ph) * 5); ctx.translate(lx, ly); ctx.rotate(Math.sin(ph * 9 + i) * 0.9);
+        aShape(ctx, () => { ctx.moveTo(0, -16); ctx.quadraticCurveTo(14, 0, 0, 16); ctx.quadraticCurveTo(-14, 0, 0, -16); }, dim(AUT[i % AUT.length]), 3);
+        ctx.restore();
+      }
+      ctx.restore();
+      // labels: name the season on "cold", explain the colours on "green"
+      const cw = wordsIn('kara2', /^(cold|autumn)/i)[0] || wordsIn('kara2', /^days/i)[0];
+      const a2 = (LINES.find((L) => L.section === 'all2') || T.outro).t0;
+      if (cw && t < a2) {
+        ctx.save(); ctx.globalAlpha = 1 - prog(t, a2 - 1, a2);
+        label(ctx, u, U(cw.t0) + 0.2, P ? 540 : 900, P ? 720 : 560, 'AUTUMN', P ? 74 : 66, '#FFB27A', 'shorter days, colder nights');
+        if (gw) { const q = t < gw.t0 ? 0 : bump(t, gw.t0 + 0.2, 6); if (q > 0.02) { ctx.globalAlpha *= q; otext(ctx, 'the green fades, red and gold show!', P ? 540 : 790, P ? 850 : 680, P ? 46 : 40, '#FFF2A8'); } }
+        ctx.restore();
+      }
+    },
+  },
   fox: {
     animal: 'fox', tag: 'LITTLE FOX', color: '#FFB27A', title: [['Little', 'Fox'], ['and', 'the', 'Comet']],
     pos16: [1360, 880], pos9: [760, 1620], s16: 1.2, s9: 1.0, bye: 'Swish, swish, goodnight!',

@@ -1,0 +1,25 @@
+# Little Hedgehog and the Autumn Leaves
+@ 13.6 26.4 kara1
+Little Hedgehog, look and see,
+why are leaves turning red on every tree?
+@ 30.4 43.8 animal1
+Maybe the trees put on a hat,
+a party dress, a cozy coat like that!
+@ 46.6 61.0 kara2
+When days grow short and nights are cold,
+the green goes away and leaves turn red and gold!
+@ 64.0 78.2 animal2
+Red and gold, a crunchy bed,
+I'll curl up small and rest my sleepy head!
+@ 82.2 104.6 all
+Rustle, rustle, autumn leaves,
+falling softly from the trees,
+red and yellow, orange too,
+autumn says goodnight to you!
+@ 104.6 127.0 all2
+Rustle, rustle, autumn leaves,
+falling softly from the trees,
+red and yellow, orange too,
+autumn says goodnight to you!
+@ 129.2 136.2 outro
+Snuffle, snuffle, goodnight!

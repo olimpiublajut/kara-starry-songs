@@ -263,4 +263,40 @@ function fox(ctx, x, y, s, st = {}) {   // orange fox cub sitting, big fluffy wh
   aMouth(ctx, 0, -124, 8, st.open || 0);
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox };
+function hedgehog(ctx, x, y, s, st = {}) {   // round brown hedgehog seen from the front: spiky crown and back, cream face with a little pointed snout
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0;
+  ctx.save(); ctx.translate(x, y - hop * 40 * s); ctx.scale(s, s);
+  const spine = aMix('#8A5A3C', '#6E5468', n * 0.45), spineD = aMix('#5E3B27', '#4A3A52', n * 0.45);
+  const face = aMix('#F3D9B8', '#D9C8D8', n * 0.4), dark = aMix('#4A3328', '#362C40', n * 0.4);
+  const bristle = 1 + 0.05 * Math.sin(t * 2.4) + 0.14 * w * Math.max(0, Math.sin(t * 9));
+  // spiky ball behind everything (body + spines), spines bristle a little
+  const spiky = () => {
+    const N = 34, cx = 0, cy = -118, R = 112;
+    for (let i = 0; i <= N; i++) {
+      const a = Math.PI * (0.80 + 1.40 * i / N), r = (i % 2 ? R : R * 1.24 * bristle);
+      const px = cx + Math.cos(a) * r * 1.08, py = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.quadraticCurveTo(100, -10, 50, -6); ctx.lineTo(-50, -6); ctx.quadraticCurveTo(-100, -10, cx + Math.cos(Math.PI * 0.8) * R * 1.24 * bristle * 1.08, cy + Math.sin(Math.PI * 0.8) * R * 1.24 * bristle); ctx.closePath();
+  };
+  aShape(ctx, spiky, spine, 6);
+  ctx.save(); ctx.beginPath(); spiky(); ctx.clip();
+  ctx.strokeStyle = spineD; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  for (let i = 0; i < 17; i++) { const a = Math.PI * (0.86 + 1.28 * i / 16); ctx.beginPath(); ctx.moveTo(Math.cos(a) * 70, -118 + Math.sin(a) * 66); ctx.lineTo(Math.cos(a) * 128, -118 + Math.sin(a) * 120); ctx.stroke(); }
+  ctx.restore();
+  // cream tummy
+  aShape(ctx, () => ctx.ellipse(0, -52, 58, 50, 0, 0, ATAU), face);
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 30, -6, 21, 11, 0, 0, ATAU), dark, 5);   // little feet
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 50, -62, 12, 16, d * 0.4, 0, ATAU), dark, 4);   // little paws on the tummy
+  // round ears peeking out of the spines
+  for (const d of [-1, 1]) { aShape(ctx, () => ctx.ellipse(d * 58, -190, 17, 16, 0, 0, ATAU), face, 5); ctx.fillStyle = '#F2B8B0'; ctx.beginPath(); ctx.ellipse(d * 58, -190, 8, 8, 0, 0, ATAU); ctx.fill(); }
+  // face: wide at the cheeks, narrowing to a little snout
+  aShape(ctx, () => { ctx.moveTo(-74, -160); ctx.quadraticCurveTo(-60, -200, 0, -198); ctx.quadraticCurveTo(60, -200, 74, -160); ctx.quadraticCurveTo(76, -128, 30, -112); ctx.quadraticCurveTo(10, -104, 0, -92); ctx.quadraticCurveTo(-10, -104, -30, -112); ctx.quadraticCurveTo(-76, -128, -74, -160); }, face);
+  aEyes(ctx, 30, -158, 12, st);
+  aCheeks(ctx, 46, -132, 10);
+  aShape(ctx, () => ctx.ellipse(0, -118, 12, 9, 0, 0, ATAU), A_INK, 2);              // nose on the snout
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-4, -121, 3, 0, ATAU); ctx.fill();
+  aMouth(ctx, 0, -98, 6, st.open || 0);
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog };
