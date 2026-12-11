@@ -1,0 +1,50 @@
+{
+ "key": "bee",
+ "animal": "bee (round fuzzy yellow-and-black bee with small wings)",
+ "topic": "honey",
+ "tag": "LITTLE BEE",
+ "title": "Little Bee and the Honey",
+ "long_title": "Little Bee and the Honey 🐝🍯 How Do Bees Make Honey? Song for Kids | Kara's Starry Songs",
+ "short_title": "How Do Bees Make Honey? 🐝🍯 Little Bee and Kara #shorts",
+ "mood": "bouncy",
+ "playlists": [
+  "All Songs"
+ ],
+ "fact": "Bees collect sweet nectar from flowers and carry it to the hive. There they fan it with their wings until it becomes thick, sweet honey.",
+ "scene_idea": "Flowers and a hive: a nectar drop travels from a flower to the hive, the bee fans its wings and the hive cells fill with golden honey; at night the hive glows softly under the stars.",
+ "lyrics": {
+  "kara1": [
+   "Little Bee, so busy and bright,",
+   "how do you make your honey just right?"
+  ],
+  "animal1": [
+   "I think I squeeze a yellow flower,",
+   "buzz it and shake it every hour!"
+  ],
+  "kara2": [
+   "You bring sweet nectar to the hive,",
+   "you fan your wings and honey comes alive!"
+  ],
+  "animal2": [
+   "Buzz, buzz, my work is done,",
+   "sweet honey dreams for everyone!"
+  ],
+  "all": [
+   "Buzz, buzz, flower to flower,",
+   "busy bees in the golden hour,",
+   "nectar sweet and honey gold,",
+   "that's the story bees have told!"
+  ],
+  "all2": [
+   "Buzz, buzz, flower to flower,",
+   "busy bees in the golden hour,",
+   "nectar sweet and honey gold,",
+   "that's the story bees have told!"
+  ],
+  "outro": [
+   "Buzz, buzz, goodnight!"
+  ]
+ },
+ "note": "ElevenMusic sang verse 3 (Kara) and verse 4 (bee) twice each; outro sung as \"Buzz, buzz, night, goodnight\" twice. Build lyrics.txt from the transcript.",
+ "added": "2026-12-11"
+}

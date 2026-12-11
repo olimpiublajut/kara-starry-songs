@@ -1,0 +1,51 @@
+{
+ "key": "koala",
+ "animal": "koala (grey round-eared koala cub hugging a eucalyptus branch)",
+ "topic": "sleep",
+ "tag": "LITTLE KOALA",
+ "title": "Little Koala and the Sleepy Night",
+ "long_title": "Little Koala and the Sleepy Night 🐨🌙 Why Do We Sleep? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "Why Do We Sleep? 🐨🌙 Little Koala and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "Bedtime",
+  "All Songs"
+ ],
+ "fact": "When we sleep, our bodies rest and grow, and our brain tidies up and keeps the things we learned during the day.",
+ "scene_idea": "A cosy eucalyptus tree at dusk: as Kara explains, little glowing shapes (a ruler for growing, a tidy shelf of memories) float gently above the sleepy koala; the sky turns into a calm starry night.",
+ "lyrics": {
+  "kara1": [
+   "Little Koala, yawning wide,",
+   "why do we sleep when it's dark outside?"
+  ],
+  "animal1": [
+   "Maybe my eyes get tired of light",
+   "and want to play hide and seek all night!"
+  ],
+  "kara2": [
+   "When we sleep, our bodies grow,",
+   "our minds tidy up all the things we know!"
+  ],
+  "animal2": [
+   "Then I'll hug my branch and close my eyes,",
+   "and dream until the sun will rise!"
+  ],
+  "all": [
+   "Hush, hush, sleepy tree,",
+   "rest your head and dream with me,",
+   "grow and rest the whole night through,",
+   "sweet dreams waiting just for you!"
+  ],
+  "all2": [
+   "Hush, hush, sleepy tree,",
+   "rest your head and dream with me,",
+   "grow and rest the whole night through,",
+   "sweet dreams waiting just for you!"
+  ],
+  "outro": [
+   "Hush, hush, goodnight!"
+  ]
+ },
+ "note": "Sung as written, but whisper struggles on the first 70 s over the whole file: transcribe in short 10 s windows (verses start ~18 s, verse 4 ~70 s, choruses ~86 s and ~114 s, outro ~138 s).",
+ "added": "2026-12-11"
+}

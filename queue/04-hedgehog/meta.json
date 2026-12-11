@@ -1,0 +1,51 @@
+{
+ "key": "hedgehog",
+ "animal": "hedgehog (small brown hedgehog with soft spines and a cream face)",
+ "topic": "seasons",
+ "tag": "LITTLE HEDGEHOG",
+ "title": "Little Hedgehog and the Autumn Leaves",
+ "long_title": "Little Hedgehog and the Autumn Leaves 🦔🍂 Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "Why Do Leaves Turn Red? 🍂🦔 Little Hedgehog and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "Bedtime",
+  "All Songs"
+ ],
+ "fact": "In autumn the days get shorter and colder. Trees stop making the green colour in their leaves, so the yellow, orange and red colours can show.",
+ "scene_idea": "A tree whose leaves change from green to gold and red as Kara explains; leaves drift down and the hedgehog curls up in a crunchy pile of leaves under the stars.",
+ "lyrics": {
+  "kara1": [
+   "Little Hedgehog, look and see,",
+   "why are leaves turning red on every tree?"
+  ],
+  "animal1": [
+   "Maybe the trees put on a hat,",
+   "a party dress, a cozy coat like that!"
+  ],
+  "kara2": [
+   "When days grow short and nights are cold,",
+   "the green goes away and leaves turn red and gold!"
+  ],
+  "animal2": [
+   "Red and gold, a crunchy bed,",
+   "I'll curl up small and rest my sleepy head!"
+  ],
+  "all": [
+   "Rustle, rustle, autumn leaves,",
+   "falling softly from the trees,",
+   "red and yellow, orange too,",
+   "autumn says goodnight to you!"
+  ],
+  "all2": [
+   "Rustle, rustle, autumn leaves,",
+   "falling softly from the trees,",
+   "red and yellow, orange too,",
+   "autumn says goodnight to you!"
+  ],
+  "outro": [
+   "Snuffle, snuffle, goodnight!"
+  ]
+ },
+ "note": "Sung as written; vocals end about 135 s.",
+ "added": "2026-12-11"
+}
