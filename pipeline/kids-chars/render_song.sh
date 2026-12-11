@@ -15,10 +15,14 @@ node $S/scripts/render.mjs --film $F --format 16x9 --video-only --fps 30 >/dev/n
 node $S/scripts/mix.mjs $F >/dev/null 2>&1
 cp out/$F/final.mp4 Kara_${K}_FullSong.mp4
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/$F/final.mp4)
-VB=$(python3 -c "print(int((3.55e6*8/$DUR - 48000)/1000))")
-ffmpeg -v error -y -i out/$F/final.mp4 -vf scale=1280:720 -c:v libx264 -b:v ${VB}k -pass 1 -passlogfile /tmp/pass_$K -preset slow -tune animation -an -f mp4 /dev/null && ffmpeg -v error -y -i out/$F/final.mp4 -vf scale=1280:720 -c:v libx264 -b:v ${VB}k -pass 2 -passlogfile /tmp/pass_$K -preset slow -tune animation -c:a aac -b:a 48k Kara_${K}_FullSong_up.mp4
+VB=$(python3 -c "print(int((4.5e6*8/$DUR - 64000)/1000))")
+ffmpeg -v error -y -i out/$F/final.mp4 -vf scale=1280:720 -c:v libx264 -b:v ${VB}k -pass 1 -passlogfile /tmp/pass_$K -preset slow -tune animation -an -f mp4 /dev/null && ffmpeg -v error -y -i out/$F/final.mp4 -vf scale=1280:720 -c:v libx264 -b:v ${VB}k -pass 2 -passlogfile /tmp/pass_$K -preset slow -tune animation -c:a aac -b:a 64k -movflags +faststart Kara_${K}_FullSong_up.mp4
 # higher-quality uploads (no browser size limit when uploading through Zapier)
 ffmpeg -v error -y -i out/$F/final.mp4 -c:v libx264 -crf 22 -preset slow -tune animation -c:a aac -b:a 160k -movflags +faststart Kara_${K}_FullSong_hq.mp4
 ffmpeg -v error -y -i Kara_${K}_Short_up.mp4 -c copy -movflags +faststart Kara_${K}_Short_hq.mp4
+# Make free plan uploads files up to 5 MB: two-pass 720x1280 Short aimed at ~4.5 MB
+SD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 Kara_${K}_Short_up.mp4)
+SV=$(python3 -c "print(int((4.5e6*8/$SD - 64000)/1000))")
+ffmpeg -v error -y -i Kara_${K}_Short_up.mp4 -vf scale=720:1280 -c:v libx264 -b:v ${SV}k -pass 1 -passlogfile /tmp/ps_$K -preset slow -tune animation -an -f mp4 /dev/null && ffmpeg -v error -y -i Kara_${K}_Short_up.mp4 -vf scale=720:1280 -c:v libx264 -b:v ${SV}k -pass 2 -passlogfile /tmp/ps_$K -preset slow -tune animation -c:a aac -b:a 64k -movflags +faststart Kara_${K}_Short_up2.mp4
 ls -la Kara_${K}_*
 echo "RENDERED $K"

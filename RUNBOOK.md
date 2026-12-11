@@ -2,7 +2,7 @@
 
 Goal of every daily run: take the next song from `queue/`, make one **long 16:9 video** and one **9:16 Short**
 in the established Kara style, and publish both to the YouTube channel **Kara's Starry Songs**
-(channel id `UCA6nn8aOKeBSs-iCZX7f61A`) through the **Zapier** connector. Work fully in the cloud; the
+(channel id `UCA6nn8aOKeBSs-iCZX7f61A`) through the **Make** connector (make.com, account olimpiu.blajut, free plan). Do NOT use the Zapier connector for this channel: Zapier is the owner's Hera account and has no YouTube. Work fully in the cloud; the
 owner's computer is off. The owner reads Romanian; write the final report in Romanian.
 
 ## 0. Hard rules
@@ -84,29 +84,38 @@ Short = two 9:16 ranges: A = kara2..animal2 (the science dialogue, ~25-30 s), B 
 nohup ./kids-chars/render_song.sh <key> <A0> <A1> <B0> <B1> > /tmp/r_<key>.log 2>&1 &
 ```
 Run ONE render at a time (duplicates corrupt files). Wait for `RENDERED <key>` in the log.
-Outputs in /home/claude: `Kara_<key>_FullSong_hq.mp4` (long) and `Kara_<key>_Short_hq.mp4` (Short).
+Outputs in /home/claude: `Kara_<key>_FullSong_up.mp4` (long, 1280x720) and `Kara_<key>_Short_up2.mp4` (Short, 720x1280).
+These are the upload files: Make's free plan only handles files up to 5 MB, so each must be < 4.9 MB (`ls -l`).
+If one is bigger, re-encode it two-pass at a lower bitrate. (`_hq` files are kept for the weekly branch only.)
 Pull 4 frames from each encoded file with ffmpeg and look at them.
 
 Thumbnail (1280x720 jpg, < 2 MB): render a night frame in an instrumental gap (`--at` ~131), then
 `node thumbs/shot.mjs '[{"f":"<still.png>","t":[["Line one","#FFFFFF"],["Line two","#FFD54F"]],"x":640,"y":120,"s":78,"out":"thumbs/thumb_<key>.jpg"}]'`
 Place the text where it does not cover Kara, the animal or the sky object.
 
-## 6. Publish (Zapier)
+## 6. Publish (Make)
 1. Put today's files on the `media` branch (single commit, force-pushed, so old videos don't pile up):
 ```bash
 cd /home/claude && rm -rf media && mkdir media && cd media && git init -q && git checkout -q -b media
-cp ../Kara_<key>_FullSong_hq.mp4 long.mp4 && cp ../Kara_<key>_Short_hq.mp4 short.mp4 && cp ../thumbs/thumb_<key>.jpg thumb.jpg
+cp ../Kara_<key>_FullSong_up.mp4 long.mp4 && cp ../Kara_<key>_Short_up2.mp4 short.mp4 && cp ../thumbs/thumb_<key>.jpg thumb.jpg
 git add . && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "media <key>"
 git push -f https://github.com/olimpiublajut/kara-starry-songs media
 ```
    Public URLs: `https://raw.githubusercontent.com/olimpiublajut/kara-starry-songs/media/long.mp4` (and short.mp4, thumb.jpg).
-   Check with `curl -sI` that each returns 200 and the right content-length.
-2. Zapier YouTube `upload_video` (tool_name `youtube_upload_video`) for the long video:
-   title = meta.long_title, description (story, chapters from the section times, lyrics, fact, credit, hashtags),
-   video = long.mp4 URL, privacy_status `public`, made_for_kids `true`, notify_subscribers `true`, default_language `en`.
-3. `youtube_update_video_thumbnail` with the new video id and thumb.jpg URL.
-4. Short: `upload_video` with title = meta.short_title (contains #shorts), short description (summary, chorus,
-   "Full song on the channel: Kara's Starry Songs", credit, hashtags), video = short.mp4 URL, public, made_for_kids true.
+   Check with `curl -sI` that each returns 200 and the right content-length (each video < 5,000,000 bytes).
+2. Long video: Make tool `scenarios_run` on scenario **9120035** ("Kara - upload YouTube video", team 3962892,
+   already active) with `responsive: true` and data:
+   `{"video_url": <long.mp4 URL>, "title": meta.long_title, "description": <story, chapters from the section times,
+   lyrics, fun fact, "Music: Made with ElevenMusic.", hashtags>, "thumb_url": <thumb.jpg URL>, "privacy": "public"}`.
+   The scenario downloads the file, uploads it (category Music, made for kids = yes, notify subscribers) and sets
+   the thumbnail. Titles/descriptions must not contain `<` or `>`; title max 100 characters.
+3. Short: same scenario, data `{"video_url": <short.mp4 URL>, "title": meta.short_title (contains #shorts),
+   "description": <summary, chorus, "Full song on the channel: Kara's Starry Songs", credit, hashtags>, "privacy": "public"}`
+   (no thumb_url).
+4. Get the video ids: Make tool `rpc_execute` app `youtube` version 4, rpcName `searchVideos`,
+   data `{"__IMTCONN__": 13871701, "channelId": "me", "q": "<the exact title>"}` -> `value` is the video id.
+   If a run fails, call `executions_get-detail` with its executionId, fix and retry ONCE; check with searchVideos
+   first that the video was not uploaded already (no duplicates).
 5. Playlists are NOT done daily (the weekly run does them, see section 9).
 6. Keep the long video for the weekly compilation: add it to the `week` branch (it accumulates the week's videos):
 ```bash
@@ -138,15 +147,18 @@ say the owner should leave the computer on one evening so the song top-up task c
      audio crossfades are not needed (each episode starts and ends quietly). Encode crf 22, aac 160k, +faststart.
    - Chapters: one per episode (start times from the clip durations).
    - Thumbnail: a 2x2 or 3-up mosaic of the week's thumbnails/frames with the text "Bedtime Songs" + "Kara & Friends".
-   - Put compilation.mp4 + thumb.jpg on the `media` branch (force-push as in section 6) and upload with Zapier:
+   - Make's free plan limits files to 5 MB, too small for a good compilation. So: SKIP the compilation upload for now
+     (note it in the report) unless the owner has upgraded Make. If upgraded, put compilation.mp4 + thumb.jpg on the
+     `media` branch and upload with Make scenario 9120035 as in section 6:
      title like "Bedtime Songs with Kara & Friends 🌙 <N> Lullabies for Kids (<minutes> min) | Kara's Starry Songs",
      description = intro line, chapters, list of the songs with their facts, credit `Music: Made with ElevenMusic.`,
      public, made_for_kids true. Then set the thumbnail.
    - Delete the `week` branch afterwards (`git push https://github.com/olimpiublajut/kara-starry-songs --delete week`).
 3. Playlists: for every `published/*/links.json` with `"playlists_done": false`, add the long and the Short to each
-   playlist in its meta.playlists (Zapier `youtube_add_video_to_playlist`; Learn the Sky = `PLAFv7V4tOlX4`,
-   Bedtime = `PLMYzYLcWSKF4`, All Songs = `PLdAX4DkClzfc`; if an id is rejected, list the choices with
-   inspect_zapier_actions enum_property `playlist_id`). Add the compilation to Bedtime + All Songs.
+   playlist in its meta.playlists (Make `scenarios_run` on scenario **9120065** "Kara - add video to playlist", data
+   `{"video_id": ..., "playlist_id": ...}`, responsive true; Learn the Sky = `PLAFv7V4tOlX4`,
+   Bedtime = `PLMYzYLcWSKF4`, All Songs = `PLdAX4DkClzfc`; if an id is rejected, list the playlists with Make
+   `rpc_execute` youtube v4 `listPlaylists` data `{"__IMTCONN__": 13871701, "mine": true}`). Add the compilation to Bedtime + All Songs.
    A song whose topic is not about the sky goes to All Songs (+ Bedtime when its mood is lullaby), not Learn the Sky.
    Set `"playlists_done": true`, commit and push main.
 4. Report in Romanian: compilation link, how many videos were added to playlists, songs left in queue.
