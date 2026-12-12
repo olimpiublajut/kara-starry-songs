@@ -78,6 +78,67 @@ const CFGS = {
       if (sl && t < a2 + 1) { ctx.save(); ctx.globalAlpha = 1 - prog(t, a2, a2 + 1); label(ctx, u, U(sl.t0) + 0.4, P ? 540 : 970, P ? 900 : 500, 'SOUTHERN LIGHTS', P ? 66 : 58, '#8FF5C8', 'tiny sparks from the Sun make the sky glow'); ctx.restore(); }
     },
   },
+  bee: {
+    animal: 'bee', tag: 'LITTLE BEE', color: '#FFCF3F', title: [['Little', 'Bee'], ['and the', 'Honey']],
+    pos16: [1330, 880], s16: 1.05, pos9: [770, 1620], s9: 0.92, bye: 'Buzz, buzz, goodnight!',
+    animate(st, t, u, sc, env) {
+      st.wave = Math.max(hopOn(allWords(/^(buzz|fan|shake)/i), t, 0.7), sc === 'animal' || sc === 'all' ? 0.45 : 0.2);
+      st.hop = 0.3 * hopOn(allWords(/^(flower|hive)/i), t, 0.45);
+    },
+    lookAt(t, u) { const P = M.FORMAT.portrait; return T.kara2 && t > T.kara2.t0 - 1 && t < T.kara2.t1 + 2 ? (P ? [870, 1000] : [1690, 400]) : (P ? [770, 1350] : [1330, 640]); },
+    sky(ctx, t, u, pan) {
+      const P = M.FORMAT.portrait, dy = pan * H * 0.9, n = nightK(t);
+      const pc = (c) => c[0] === '#' ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : c.match(/\d+/g).map(Number);
+      const mx = (a, b, k) => { const A = pc(a), B = pc(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
+      const dim = (col) => mx(col, '#3B3560', n * 0.5);
+      const [hx, hy] = P ? [870, 1000] : [1690, 400];
+      const gy = P ? 1520 : 880;
+      const nw = wordsIn('kara2', /^nectar/i)[0], hw = wordsIn('kara2', /^honey/i)[0];
+      const tN = nw ? nw.t0 : 1e9, tH = hw ? hw.t0 : 1e9;
+      ctx.save(); ctx.translate(0, dy);
+      // branch from the right edge + the hive hanging from it
+      ctx.strokeStyle = dim('#7A5236'); ctx.lineWidth = 26; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(W + 40, hy - 150); ctx.quadraticCurveTo(hx + 120, hy - 170, hx - 120, hy - 140); ctx.stroke();
+      ctx.strokeStyle = A_INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(hx, hy - 150); ctx.lineTo(hx, hy - 110); ctx.stroke();
+      const R = P ? 110 : 120;
+      const hive = () => { ctx.moveTo(hx - R * 0.35, hy - R); ctx.quadraticCurveTo(hx - R * 1.05, hy - R * 0.6, hx - R * 0.9, hy + R * 0.3); ctx.quadraticCurveTo(hx - R * 0.7, hy + R * 1.0, hx, hy + R * 1.05); ctx.quadraticCurveTo(hx + R * 0.7, hy + R * 1.0, hx + R * 0.9, hy + R * 0.3); ctx.quadraticCurveTo(hx + R * 1.05, hy - R * 0.6, hx + R * 0.35, hy - R); ctx.closePath(); };
+      aShape(ctx, hive, dim('#E9B44C'), 6);
+      ctx.save(); ctx.beginPath(); hive(); ctx.clip();
+      ctx.strokeStyle = dim('#B9822E'); ctx.lineWidth = 5;
+      for (let k = -2; k <= 3; k++) { ctx.beginPath(); ctx.ellipse(hx, hy - R + k * R * 0.42 + R * 0.4, R * 1.2, R * 0.16, 0, 0, Math.PI); ctx.stroke(); }
+      // honey glow inside once Kara sings "honey"
+      const g = prog(t, tH - 0.2, tH + 2.5);
+      if (g > 0) { ctx.globalAlpha = g * (0.8 + 0.15 * Math.sin(t * 3)); const gr = ctx.createRadialGradient(hx, hy + R * 0.3, 4, hx, hy + R * 0.3, R * 1.1); gr.addColorStop(0, '#FFF3A0'); gr.addColorStop(1, 'rgba(255,200,60,0)'); ctx.fillStyle = gr; ctx.fillRect(hx - R * 1.2, hy - R * 1.2, R * 2.4, R * 2.4); }
+      ctx.restore();
+      aShape(ctx, () => ctx.ellipse(hx, hy + R * 0.5, R * 0.2, R * 0.16, 0, 0, ATAU), dim('#4A3328'), 4);   // door
+      // flowers on the ground
+      const fl = P ? [[380, gy - 95], [490, gy - 70], [600, gy - 100]] : [[860, gy - 100], [980, gy - 75], [1100, gy - 105]];
+      const FC = ['#FF8FB8', '#B79CFF', '#FF9A5C'];
+      fl.forEach(([fx, fy], i) => {
+        ctx.strokeStyle = dim('#4E9A4A'); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(fx, fy + 120); ctx.lineTo(fx, fy); ctx.stroke();
+        for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + 0.1 * Math.sin(t * 1.5 + i); aShape(ctx, () => ctx.ellipse(fx + Math.cos(a) * 22, fy + Math.sin(a) * 22, 16, 12, a, 0, ATAU), dim(FC[i]), 4); }
+        aShape(ctx, () => ctx.arc(fx, fy, 13, 0, ATAU), dim('#FFD84A'), 4);
+      });
+      // nectar drops travel from the flowers up to the hive after "nectar"
+      if (t > tN - 0.2) for (let i = 0; i < 3; i++) {
+        const per = 3.2, ph = ((t - tN) / per + i / 3) % 1, [fx, fy] = fl[i];
+        const qx = (fx + hx) / 2, qy = Math.min(fy, hy) - 160;
+        const x = (1 - ph) * (1 - ph) * fx + 2 * (1 - ph) * ph * qx + ph * ph * hx, y = (1 - ph) * (1 - ph) * fy + 2 * (1 - ph) * ph * qy + ph * ph * (hy + R * 0.5);
+        ctx.save(); ctx.globalAlpha = Math.min(1, ph * 6, (1 - ph) * 6) * (1 - 0.5 * n); ctx.translate(x, y);
+        ctx.scale(1.7, 1.7); aShape(ctx, () => { ctx.moveTo(0, -14); ctx.quadraticCurveTo(12, 4, 0, 10); ctx.quadraticCurveTo(-12, 4, 0, -14); }, '#FFE066', 3);
+        ctx.restore();
+      }
+      ctx.restore();
+      // labels
+      const a2 = (LINES.find((L) => L.section === 'all2') || T.outro).t0;
+      if (nw && t < a2) {
+        ctx.save(); ctx.globalAlpha = 1 - prog(t, a2 - 1, a2);
+        label(ctx, u, U(nw.t0) + 0.2, P ? 540 : 860, P ? 720 : 520, 'NECTAR', P ? 74 : 66, '#FFB8D2', 'sweet juice from flowers');
+        if (hw) { const q = t < hw.t0 ? 0 : bump(t, hw.t0 + 0.2, 7); if (q > 0.02) { ctx.globalAlpha *= q; otext(ctx, 'fan, fan... it turns into HONEY!', P ? 540 : 860, P ? 850 : 650, P ? 46 : 42, '#FFF2A8'); } }
+        ctx.restore();
+      }
+    },
+  },
   hedgehog: {
     animal: 'hedgehog', tag: 'LITTLE HEDGEHOG', color: '#F2A33A', title: [['Little', 'Hedgehog'], ['and the', 'Autumn Leaves']],
     pos16: [1330, 880], s16: 1.1, pos9: [770, 1620], s9: 0.95, bye: 'Snuffle, snuffle, goodnight!',

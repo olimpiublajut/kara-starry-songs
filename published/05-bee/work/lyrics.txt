@@ -1,0 +1,27 @@
+# Little Bee and the Honey
+@ 18.3 27.4 kara1
+Little Bee, so busy and bright,
+how do you make your honey just right?
+@ 27.2 37.0 animal1
+I think I squeeze a yellow flower,
+buzz it and shake it every hour!
+@ 54.2 64.0 kara2
+You bring sweet nectar to the hive,
+you fan your wings and honey comes alive!
+@ 63.6 82.2 animal2
+Buzz, buzz, my work is done,
+sweet honey dreams for everyone!
+Buzz, buzz, my work is done,
+sweet honey dreams for everyone!
+@ 82.2 99.6 all
+Buzz, buzz, flower to flower,
+busy bees in the golden hour,
+nectar sweet and honey gold,
+that's the story bees have told!
+@ 109.0 127.0 all2
+Buzz, buzz, flower to flower,
+busy bees in the golden hour,
+nectar sweet and honey gold,
+that's the story bees have told!
+@ 132.4 138.0 outro
+Buzz, buzz, night, goodnight!

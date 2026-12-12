@@ -299,4 +299,41 @@ function hedgehog(ctx, x, y, s, st = {}) {   // round brown hedgehog seen from t
   aMouth(ctx, 0, -98, 6, st.open || 0);
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog };
+function bee(ctx, x, y, s, st = {}) {   // round fuzzy bumblebee hovering: striped body, fluttering wings, antennae, front-facing face
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0;
+  const bob = 14 * Math.sin(t * 2.2);
+  ctx.save(); ctx.translate(x, y - 40 - bob - hop * 40 * s); ctx.scale(s, s);
+  const yel = aMix('#FFCF3F', '#D9B85C', n * 0.45), blk = aMix('#3A2E3A', '#2E2840', n * 0.4), face = aMix('#FFE08A', '#E3CF9A', n * 0.4);
+  // soft shadow on the ground
+  ctx.save(); ctx.globalAlpha = 0.18; ctx.fillStyle = '#2E2A4F'; ctx.beginPath(); ctx.ellipse(0, 40 + bob, 70 - bob * 0.8, 12, 0, 0, ATAU); ctx.fill(); ctx.restore();
+  // wings behind, fluttering fast
+  const fl = Math.sin(t * 38) * (0.25 + 0.35 * w);
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.translate(d * 50, -150); ctx.rotate(d * (0.5 + fl));
+    ctx.globalAlpha = 0.85; aShape(ctx, () => ctx.ellipse(d * 40, -30, 52, 34, d * 0.5, 0, ATAU), 'rgba(225,245,255,0.9)', 5);
+    ctx.restore();
+  }
+  // round body with stripes
+  const body = () => ctx.ellipse(0, -80, 92, 84, 0, 0, ATAU);
+  aShape(ctx, body, yel);
+  ctx.save(); ctx.beginPath(); body(); ctx.clip(); ctx.fillStyle = blk;
+  for (const yy of [-58, -10]) { ctx.beginPath(); ctx.ellipse(0, yy, 110, 15, 0, 0, ATAU); ctx.fill(); }
+  ctx.restore();
+  ctx.beginPath(); body(); ctx.lineWidth = 6; ctx.strokeStyle = A_INK; ctx.stroke();
+  // little stinger-free round bottom + feet
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 34, 2, 16, 9, 0, 0, ATAU), blk, 4);
+  // head on top
+  aShape(ctx, () => ctx.ellipse(0, -186, 74, 64, 0, 0, ATAU), face);
+  // antennae
+  for (const d of [-1, 1]) {
+    const sw = 0.12 * Math.sin(t * 3 + d) + 0.2 * w * Math.sin(t * 12 + d);
+    ctx.save(); ctx.translate(d * 26, -244); ctx.rotate(d * (0.35 + sw));
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(d * 8, -30, d * 4, -52); ctx.stroke();
+    aShape(ctx, () => ctx.arc(d * 4, -56, 11, 0, ATAU), blk, 4); ctx.restore();
+  }
+  aEyes(ctx, 28, -192, 13, st);
+  aCheeks(ctx, 46, -164, 11);
+  aMouth(ctx, 0, -158, 8, st.open || 0);
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee };
