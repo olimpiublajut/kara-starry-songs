@@ -1,0 +1,50 @@
+{
+ "key": "turtle",
+ "animal": "turtle (little green turtle with a round patterned shell)",
+ "topic": "slow and steady",
+ "tag": "LITTLE TURTLE",
+ "title": "Little Turtle, Slow and Steady",
+ "long_title": "Little Turtle, Slow and Steady 🐢🌼 Why Are Turtles Slow? Song for Kids | Kara's Starry Songs",
+ "short_title": "Why Are Turtles Slow? 🐢🌼 Little Turtle and Kara #shorts",
+ "mood": "bouncy",
+ "playlists": [
+  "All Songs"
+ ],
+ "fact": "A turtle carries its shell everywhere. The strong shell keeps it safe, so a turtle does not need to run fast, and it can take its time.",
+ "scene_idea": "A pond path with flowers: the turtle walks step by step while little things appear along the way (a ladybug, a flower opening, a dragonfly); when danger-free hiding is mentioned the turtle pops into its shell and out again; night by the pond with stars and fireflies.",
+ "lyrics": {
+  "kara1": [
+   "Little Turtle, nice and slow,",
+   "why don't you hurry when you go?"
+  ],
+  "animal1": [
+   "Maybe my shell is a heavy house,",
+   "heavier than a tiny mouse!"
+  ],
+  "kara2": [
+   "Your strong shell keeps you safe and sound,",
+   "so you can take your time walking around!"
+  ],
+  "animal2": [
+   "Slow and steady, one, two, three,",
+   "I see the flowers, the bugs, the tree!"
+  ],
+  "all": [
+   "Slow and steady, that's the way",
+   "step by step through the sunny day,",
+   "take your time, there's lots to see,",
+   "slow and steady, just like me!"
+  ],
+  "all2": [
+   "Slow and steady, that's the way",
+   "step by step through the sunny day,",
+   "take your time, there's lots to see,",
+   "slow and steady, just like me!"
+  ],
+  "outro": [
+   "Step by step, goodnight!"
+  ]
+ },
+ "note": "Sung as written; after the outro (~131-139 s) the last two chorus lines are sung once more (~139-149 s).",
+ "added": "2026-12-12"
+}

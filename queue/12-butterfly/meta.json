@@ -1,0 +1,51 @@
+{
+ "key": "butterfly",
+ "animal": "butterfly (orange-and-blue butterfly with a small round body and big friendly eyes)",
+ "topic": "caterpillars",
+ "tag": "LITTLE BUTTERFLY",
+ "title": "Little Butterfly and the Caterpillar",
+ "long_title": "Little Butterfly and the Caterpillar 🦋🐛 How Does a Caterpillar Become a Butterfly? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "How Does a Caterpillar Become a Butterfly? 🐛🦋 #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "Bedtime",
+  "All Songs"
+ ],
+ "fact": "A butterfly starts as a tiny egg. A caterpillar hatches and eats lots of leaves, then it rests inside a chrysalis, and comes out as a butterfly.",
+ "scene_idea": "A garden branch showing the life cycle as Kara sings: egg on a leaf, caterpillar munching, chrysalis hanging, then the butterfly opening its wings; at night the butterfly rests on a flower under the stars.",
+ "lyrics": {
+  "kara1": [
+   "Little Butterfly, light and free,",
+   "were you always the way I see?"
+  ],
+  "animal1": [
+   "Maybe I hatched with wings so new,",
+   "painted with orange, yellow and blue!"
+  ],
+  "kara2": [
+   "You were a caterpillar, munching leaves,",
+   "then you slept in a chrysalis hanging from the trees!"
+  ],
+  "animal2": [
+   "Now I flutter, now I fly,",
+   "thank you, leaves, and hello, sky!"
+  ],
+  "all": [
+   "Flutter, flutter, wings so bright,",
+   "from a tiny egg to a butterfly in flight,",
+   "munch and sleep and then you'll see",
+   "how beautiful a change can be!"
+  ],
+  "all2": [
+   "Flutter, flutter, wings so bright,",
+   "from a tiny egg to a butterfly in flight,",
+   "munch and sleep and then you'll see",
+   "how beautiful a change can be!"
+  ],
+  "outro": [
+   "Flutter, flutter, goodnight!"
+  ]
+ },
+ "note": "Sung mostly as written (\"hanging from the tree\", \"butterfly and fly\"); the first chorus may stop after \"munch and sleep\" - build lyrics.txt from the transcript.",
+ "added": "2026-12-12"
+}
