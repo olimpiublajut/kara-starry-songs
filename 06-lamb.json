@@ -1,0 +1,51 @@
+{
+ "key": "lamb",
+ "animal": "lamb (fluffy white lamb with a soft cloud-like fleece)",
+ "topic": "rain",
+ "tag": "LITTLE LAMB",
+ "title": "Little Lamb and the Rain",
+ "long_title": "Little Lamb and the Rain 🐑🌧️ Where Does Rain Come From? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "Where Does Rain Come From? 🌧️🐑 Little Lamb and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "Bedtime",
+  "All Songs"
+ ],
+ "fact": "The sun warms water in seas and puddles and it rises up into the sky. It makes clouds, and when the clouds get heavy the water falls back down as rain.",
+ "scene_idea": "The water cycle as a gentle loop: little water drops float up from a pond, gather into a soft cloud, and fall as rain; then the cloud drifts away and the stars come out.",
+ "lyrics": {
+  "kara1": [
+   "Little Lamb, so soft and white,",
+   "where does the rain come from tonight?"
+  ],
+  "animal1": [
+   "Maybe a giant in the sky",
+   "is watering flowers way up high!"
+  ],
+  "kara2": [
+   "The sun warms water, up it goes,",
+   "it makes a cloud, then down the rain flows!"
+  ],
+  "animal2": [
+   "Pitter, patter, drip and drop,",
+   "I'll fall asleep before the rain can stop!"
+  ],
+  "all": [
+   "Pitter, patter, gentle rain,",
+   "tapping on the window pane,",
+   "up to the clouds and down again,",
+   "pitter, patter, gentle rain!"
+  ],
+  "all2": [
+   "Pitter, patter, gentle rain,",
+   "tapping on the window pane,",
+   "up to the clouds and down again,",
+   "pitter, patter, gentle rain!"
+  ],
+  "outro": [
+   "Baa, baa, goodnight!"
+  ]
+ },
+ "note": "Long slow intro (first words ~20 s). Second chorus repeats \"Tapping on the window pane\" three times; outro sung as \"Pitter patter... goodnight\". Build lyrics.txt from the transcript.",
+ "added": "2026-12-11"
+}
