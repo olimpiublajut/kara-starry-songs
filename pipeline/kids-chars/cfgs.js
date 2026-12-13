@@ -23,6 +23,123 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  lamb: {
+    animal: 'lamb', tag: 'LITTLE LAMB', color: '#B8E0FF', title: [['Little', 'Lamb'], ['and the', 'Rain']],
+    pos16: [1290, 885], s16: 1.08, pos9: [860, 1700], s9: 0.9, bye: 'Baa, baa, goodnight!',
+    groundExtra(ctx, t, n) {   // the pond: rain ripples while it rains, stars reflected at night
+      const [px, py, rx, ry] = LAMB_POND();
+      ctx.save(); ctx.beginPath(); ctx.ellipse(px, py, rx, ry, 0, 0, TAU); ctx.fillStyle = mixh('#5CC2EA', '#1A2466', n); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.ink; ctx.stroke(); ctx.clip();
+      ctx.fillStyle = `rgba(255,255,255,${0.25 * (1 - n)})`; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(px - rx * 0.55 + i * rx * 0.36, py - ry * 0.4 + (i % 2) * ry * 0.5, 34, 5, 0, 0, TAU); ctx.fill(); }
+      for (let i = 0; i < 12; i++) { ctx.globalAlpha = n * (0.4 + 0.5 * Math.sin(t * 2 + i)); star5(ctx, px - rx + hash01(i, 141) * rx * 2, py - ry + hash01(i, 142) * ry * 2, 4 + 3 * hash01(i, 143), '#FFF4C7', t * 0.3 + i); }
+      ctx.globalAlpha = 1;
+      // ripples where raindrops land
+      const ra = LAMB_RAIN(t);
+      if (ra > 0.01) for (let i = 0; i < 9; i++) {
+        const per = 1.1 + 0.5 * hash01(i, 151), ph = ((t + hash01(i, 152) * per) / per) % 1, cyc = Math.floor((t + hash01(i, 152) * per) / per);
+        const x = px + (hash01(i * 31 + cyc, 153) - 0.5) * rx * 1.4, y = py + (hash01(i * 17 + cyc, 154) - 0.5) * ry * 1.1;
+        ctx.globalAlpha = ra * (1 - ph) * 0.9; ctx.strokeStyle = mixh('#FFFFFF', '#CFE0FF', n); ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(x, y, 6 + 34 * ph, 2 + 8 * ph, 0, 0, TAU); ctx.stroke();
+      }
+      ctx.restore();
+    },
+    animate(st, t, u, sc, env) {
+      st.wave = Math.max(hopOn(allWords(/^(pitter|patter|drip|tapping)/i), t, 0.6), sc === 'animal' || sc === 'all' ? 0.35 : 0.08);
+      st.hop = 0.35 * hopOn(allWords(/^(drop|baa|flowers)/i), t, 0.45);
+    },
+    lookAt(t, u) { const P = M.FORMAT.portrait; return T.kara2 && t > T.kara2.t0 - 1 && t < T.kara2.t1 + 2 ? LAMB_CLOUD() : (P ? [860, 1400] : [1290, 640]); },
+    sky(ctx, t, u, pan) {
+      if (!T.kara2) return;
+      const P = M.FORMAT.portrait, dy = pan * H * 0.9, n = nightK(t);
+      const [px, py, rx, ry] = LAMB_POND(), [cx, cy] = LAMB_CLOUD();
+      const a2 = (LINES.find((L) => L.section === 'all2') || T.outro).t0;
+      const sw = wordsIn('kara2', /^sun/i)[0], cw = wordsIn('kara2', /^cloud/i)[0], rw = wordsIn('kara2', /^(rain|down)/i)[0];
+      const tS = sw ? sw.t0 : T.kara2.t0, tC = cw ? cw.t0 : tS + 3, tR = rw ? rw.t0 : tC + 1.5;
+      ctx.save(); ctx.translate(0, dy);
+      // the guess: a giant watering can sprinkling flowers in the sky (thought bubble)
+      if (T.animal1) {
+        const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+        if (q > 0.01) {
+          const [bx, by] = P ? [640, 1130] : [1640, 450], r = (P ? 130 : 120) * q;
+          ctx.save(); ctx.globalAlpha = Math.min(1, q);
+          for (const [qx, qy, rr] of (P ? [[800, 1430, 13], [740, 1340, 20]] : [[1380, 620, 12], [1470, 560, 18]])) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+          ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+          ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+          ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.95), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+          // three little flowers at the bottom of the bubble
+          for (let j = 0; j < 3; j++) { const fx = bx + (j - 1) * r * 0.45, fy = by + r * 0.42, sc2 = r / 120;
+            ctx.strokeStyle = '#4E9A4A'; ctx.lineWidth = 5 * sc2; ctx.beginPath(); ctx.moveTo(fx, fy + 26 * sc2); ctx.lineTo(fx, fy); ctx.stroke();
+            for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + t; ctx.fillStyle = ['#FF8FB8', '#B79CFF', '#FF9A5C'][j]; ctx.beginPath(); ctx.arc(fx + Math.cos(a) * 9 * sc2, fy + Math.sin(a) * 9 * sc2, 7 * sc2, 0, TAU); ctx.fill(); }
+            ctx.fillStyle = '#FFD84A'; ctx.beginPath(); ctx.arc(fx, fy, 5 * sc2, 0, TAU); ctx.fill(); }
+          // the watering can, tipping and pouring
+          const tip = 0.35 + 0.15 * Math.sin(t * 3), cs = r / 120;
+          ctx.save(); ctx.translate(bx - r * 0.25, by - r * 0.22); ctx.scale(cs, cs); ctx.rotate(tip);
+          aShape(ctx, () => { ctx.moveTo(30, -10); ctx.lineTo(92, -44); ctx.lineTo(98, -34); ctx.lineTo(34, 10); ctx.closePath(); }, '#7FC8F8', 4);   // spout
+          aShape(ctx, () => ctx.ellipse(100, -40, 9, 12, -0.5, 0, TAU), '#7FC8F8', 4);
+          ctx.beginPath(); ctx.arc(-14, -40, 26, Math.PI, TAU); ctx.lineWidth = 8; ctx.strokeStyle = C.ink; ctx.stroke(); ctx.lineWidth = 4; ctx.strokeStyle = '#5DAEEA'; ctx.stroke();   // handle
+          aShape(ctx, () => ctx.roundRect(-50, -36, 82, 66, 14), '#5DAEEA', 5);   // can
+          ctx.save(); ctx.translate(-9, -3); cuteFace(ctx, 30, { happy: 1 }); ctx.restore();
+          ctx.restore();
+          // drops pouring from the spout onto the flowers
+          for (let j = 0; j < 6; j++) { const ph = (t * 1.6 + j / 6) % 1, sx = bx - r * 0.25 + r * 0.62, sy = by - r * 0.2;
+            const x = sx + (j % 3 - 1) * r * 0.1 + ph * r * 0.08, y = sy + ph * r * 0.55; ctx.globalAlpha = Math.min(1, q) * Math.sin(ph * Math.PI);
+            ctx.fillStyle = '#5DAEEA'; ctx.beginPath(); ctx.ellipse(x, y, 4 * cs, 7 * cs, 0, 0, TAU); ctx.fill(); }
+          ctx.restore();
+        }
+      }
+      // warm air shimmering over the pond after "sun", little drops floating up to the cloud
+      const up = prog(t, tS - 0.3, tS + 1.2) * (1 - prog(t, a2 - 1, a2 + 1));
+      if (up > 0.01) {
+        ctx.save(); ctx.strokeStyle = `rgba(255,190,110,${0.55 * up * (1 - n * 0.6)})`; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        for (let k = -1; k <= 1; k++) { ctx.beginPath(); for (let j = 0; j <= 10; j++) { const yy = py - 30 - j * 9, xx = px + k * rx * 0.45 + 8 * Math.sin(j * 0.9 - t * 4 + k); j ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
+        ctx.restore();
+        for (let i = 0; i < 9; i++) {
+          const per = 3.6, ph = ((t - tS) / per + i / 9) % 1; if (t < tS - 0.3 + ph * 0) {}
+          const x0 = px + (hash01(i, 161) - 0.5) * rx * 1.5, x = lerp(x0, cx + (hash01(i, 162) - 0.5) * 140, E.inOutSine(ph)) + 14 * Math.sin(ph * 9 + i);
+          const y = lerp(py - 20, cy + 40, ph), rr = (P ? 11 : 12) * (1 - 0.45 * ph);
+          ctx.save(); ctx.globalAlpha = up * Math.min(1, ph * 5, (1 - ph) * 4) * (1 - 0.4 * n);
+          aShape(ctx, () => ctx.arc(x, y, rr, 0, TAU), mixh('#BFE6FF', '#9FB7F0', n), 3);
+          ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(x - rr * 0.35, y - rr * 0.35, rr * 0.3, 0, TAU); ctx.fill();
+          ctx.restore();
+        }
+      }
+      // the cloud gathers, gets heavy and grey-blue, then rains; drifts away during the last chorus
+      const k = springU(u, U(tS + 0.6), SPRING.gentle) * (1 - prog(t, a2 + 2, a2 + 6));
+      if (k > 0.01) {
+        const grow = 0.45 + 0.55 * E.inOutSine(prog(t, tS + 0.6, tC + 0.5)), heavy = prog(t, tC, tR) * (1 - 0.6 * prog(t, tR + 2, tR + 8));
+        const drift = E.inOutSine(prog(t, a2 + 1, a2 + 6)) * (P ? 500 : 520);
+        const R = (P ? 100 : 105) * grow * Math.min(1.05, k), x = cx + drift, y = cy + 4 * Math.sin(t * 1.4);
+        const h2 = (v) => Math.round(v).toString(16).padStart(2, '0'), base = hexA('#FFFFFF').map((v, i) => v + (hexA('#AFC0E6')[i] - v) * heavy);
+        const col = mixh('#' + base.map(h2).join(''), '#8C8FC9', n * 0.55);
+        // rain first (behind the cloud)
+        const ra = LAMB_RAIN(t);
+        if (ra > 0.01) for (let i = 0; i < 16; i++) {
+          const per = 0.9 + 0.3 * hash01(i, 171), ph = ((t + hash01(i, 172) * per) / per) % 1, cyc = Math.floor((t + hash01(i, 172) * per) / per);
+          const dxr = (hash01(i * 13 + cyc, 173) - 0.5) * R * 2.4, xx = x + dxr - drift * 0, yy = lerp(y + R * 0.4, py - 4, ph);
+          ctx.save(); ctx.globalAlpha = ra * Math.min(1, ph * 6, (1 - ph) * 10) * (1 - prog(t, a2 + 1, a2 + 3)); ctx.translate(xx, yy); ctx.scale(P ? 1.15 : 1.25, P ? 1.15 : 1.25);
+          aShape(ctx, () => { ctx.moveTo(0, -11); ctx.quadraticCurveTo(8, 3, 0, 8); ctx.quadraticCurveTo(-8, 3, 0, -11); }, mixh('#7FC8F8', '#9FB7F0', n), 2.5);
+          ctx.restore();
+        }
+        ctx.save(); ctx.globalAlpha *= Math.min(1, k * 1.4);
+        const puffs = [[-1.05, 0.22, 0.52], [-0.55, -0.18, 0.66], [0.1, -0.38, 0.78], [0.72, -0.1, 0.64], [1.12, 0.25, 0.48], [0, 0.25, 0.7]];
+        ctx.fillStyle = C.ink; for (const [a, b, c] of puffs) { ctx.beginPath(); ctx.arc(x + a * R, y + b * R, Math.max(0.5, c * R + 3.5), 0, TAU); ctx.fill(); }
+        ctx.fillStyle = col; for (const [a, b, c] of puffs) { ctx.beginPath(); ctx.arc(x + a * R, y + b * R, Math.max(0.5, c * R - 3.5), 0, TAU); ctx.fill(); }
+        ctx.save(); ctx.translate(x, y + R * 0.05); cuteFace(ctx, R * 0.8, { happy: heavy < 0.5 && t < tR ? 0 : 1, open: sectionAt(t) === 'all' ? 0.4 * P_ENV(t) : 0, blink: ((t + 0.7) % 3.9) < 0.13 ? 1 : 0, look: 0.4 }); ctx.restore();
+        ctx.restore();
+      }
+      ctx.restore();
+      // words that explain it, in the clear space between Kara and the lamb; gone before the last chorus
+      if (t < a2) {
+        const [lx, ly] = P ? [540, 720] : [850, 540], l2 = P ? 850 : 660, fs = P ? 44 : 40;
+        ctx.save(); ctx.globalAlpha = 1 - prog(t, a2 - 1, a2);
+        const qa = t < tS ? 0 : bump(t, tS + 1.6, 2.4);
+        if (qa > 0.02) { ctx.save(); ctx.globalAlpha *= qa; otext(ctx, 'the sun warms the water... up it goes!', lx, l2, fs, '#FFE3A3'); ctx.restore(); }
+        if (cw) label(ctx, u, U(cw.t0) + 0.2, lx, ly, 'CLOUD', P ? 74 : 66, '#B8E0FF', 'lots of tiny water drops');
+        const qr = t < tR ? 0 : bump(t, tR + 3, 4.6);
+        if (qr > 0.02) { ctx.save(); ctx.globalAlpha *= qr; otext(ctx, 'too heavy... down comes the RAIN!', lx, l2, fs, '#FFF2A8'); ctx.restore(); }
+        ctx.restore();
+      }
+    },
+  },
   penguin: {
     animal: 'penguin', tag: 'LITTLE PENGUIN', color: '#8FF5C8', title: [['Little', 'Penguin'], ['and', 'the', 'Dancing', 'Lights']],
     pos16: [1390, 880], pos9: [800, 1620], s16: 1.15, s9: 0.95, bye: 'Waddle, waddle, goodnight!', noFlowers: true,
@@ -533,6 +650,13 @@ const CFGS = {
     },
   },
 };
+const LAMB_POND = () => (M.FORMAT.portrait ? [560, 1556, 185, 38] : [1690, 948, 205, 48]);
+const LAMB_CLOUD = () => (M.FORMAT.portrait ? [560, 1040] : [1690, 400]);
+function LAMB_RAIN(t) {   // rain from Kara's "rain" until the last chorus begins
+  if (!T.kara2 || KEY !== 'lamb') return 0;
+  const rw = wordsIn('kara2', /^(rain|down)/i)[0], tR = rw ? rw.t0 : T.kara2.t1 - 1, a2 = (LINES.find((L) => L.section === 'all2') || T.outro).t0;
+  return prog(t, tR - 0.2, tR + 0.8) * (1 - prog(t, a2, a2 + 2.5)) * (1 - 0.4 * prog(t, T.kara2.t1 + 1, T.kara2.t1 + 3));
+}
 let DUCK_LOOPS = []; const DUCK_D = 3.2;
 const DUCK_R = () => (M.FORMAT.portrait ? [150, 34] : [175, 38]);
 const SAT_POS = () => (M.FORMAT.portrait ? [560, 760] : [990, 390]);

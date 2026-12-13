@@ -336,4 +336,44 @@ function bee(ctx, x, y, s, st = {}) {   // round fuzzy bumblebee hovering: strip
   aMouth(ctx, 0, -158, 8, st.open || 0);
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee };
+function lamb(ctx, x, y, s, st = {}) {   // fluffy white lamb standing, seen from the front: cloud-puff fleece, cream face, floppy ears, fleece tuft
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0;
+  ctx.save(); ctx.translate(x, y - hop * 44 * s); ctx.scale(s, s);
+  const squash = 1 + 0.05 * Math.sin(hop * Math.PI); ctx.scale(1 / squash, squash);
+  const wool = aMix('#FFFFFF', '#DCDDF0', n * 0.55), woolS = aMix('#E9ECF7', '#C3C6E2', n * 0.5);
+  const face = aMix('#FBE6D6', '#E2D3E0', n * 0.4), leg = aMix('#5B5068', '#43395A', n * 0.4), pink = '#FFA9C4';
+  const puffs = (list, fill, lw) => {   // outlined union of round puffs: ink pass, then fill pass
+    ctx.fillStyle = A_INK; for (const [px, py, r] of list) { ctx.beginPath(); ctx.arc(px, py, r + lw / 2, 0, ATAU); ctx.fill(); }
+    ctx.fillStyle = fill; for (const [px, py, r] of list) { ctx.beginPath(); ctx.arc(px, py, r - lw / 2, 0, ATAU); ctx.fill(); }
+  };
+  // four little legs with dark hooves (back pair peeks out between the front pair)
+  for (const [dx, h, sh] of [[-14, 46, 0.85], [14, 46, 0.85], [-40, 52, 1], [40, 52, 1]]) {
+    aShape(ctx, () => { ctx.roundRect(dx - 11, -h, 22, h - 4, 9); }, aMix('#FBE6D6', '#D8CADA', n * 0.4), 5);
+    aShape(ctx, () => ctx.ellipse(dx, -6, 14, 9, 0, 0, ATAU), leg, 4);
+  }
+  // fleece body: a soft cloud of puffs that breathes a little
+  const br = 1 + 0.02 * Math.sin(t * 2.2);
+  const body = [];
+  for (let i = 0; i < 14; i++) { const a = i / 14 * ATAU; body.push([Math.cos(a) * 80 * br, -116 + Math.sin(a) * 44, 32 + 6 * ((i * 7) % 3) / 2]); }
+  body.push([0, -116, 66]);
+  puffs(body, wool, 12);
+  ctx.fillStyle = woolS; for (const [px, py] of [[-50, -92], [30, -84], [62, -118], [-70, -126], [0, -80]]) { ctx.beginPath(); ctx.arc(px, py, 10, 0.2, Math.PI - 0.2); ctx.lineWidth = 4; ctx.strokeStyle = woolS; ctx.stroke(); }
+  // floppy ears that flap on wave
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.translate(d * 50, -192); ctx.rotate(-d * (1.05 + 0.08 * Math.sin(t * 2.6 + d) + 0.35 * w * Math.sin(t * 10 + d)));
+    aShape(ctx, () => ctx.ellipse(0, 30, 17, 36, 0, 0, ATAU), face, 5);
+    ctx.fillStyle = pink; ctx.beginPath(); ctx.ellipse(0, 34, 8, 22, 0, 0, ATAU); ctx.fill(); ctx.restore();
+  }
+  // head
+  aShape(ctx, () => ctx.ellipse(0, -166, 62, 56, 0, 0, ATAU), face);
+  // fleece tuft on top of the head, bouncing
+  const tb = 3 * Math.sin(t * 3) + 8 * w * Math.max(0, Math.sin(t * 9)) + 10 * hop;
+  puffs([[-30, -214 - tb * 0.6, 22], [0, -226 - tb, 26], [30, -214 - tb * 0.6, 22], [-14, -204, 18], [16, -204, 18]], wool, 10);
+  aEyes(ctx, 26, -170, 13, st);
+  aCheeks(ctx, 42, -146, 11);
+  // little pink nose + mouth
+  aShape(ctx, () => { ctx.moveTo(-10, -150); ctx.quadraticCurveTo(0, -156, 10, -150); ctx.quadraticCurveTo(4, -140, 0, -139); ctx.quadraticCurveTo(-4, -140, -10, -150); }, '#FF8FAE', 3);
+  aMouth(ctx, 0, -124, 7, st.open || 0);
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb };

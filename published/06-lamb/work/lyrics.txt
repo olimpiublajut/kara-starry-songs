@@ -1,0 +1,25 @@
+# Little Lamb and the Rain
+@ 19.6 31.2 kara1
+Little Lamb, so soft and white,
+where does the rain come from tonight?
+@ 42.9 54.8 animal1
+Maybe a giant in the sky
+is watering flowers way up high!
+@ 60.6 73.3 kara2
+The sun warms water, up it goes,
+it makes a cloud, then down the rain flows!
+@ 84.4 96.3 animal2
+Pitter, patter, drip and drop,
+I'll fall asleep before the rain can stop!
+@ 101.7 125.0 all
+Pitter, patter, gentle rain,
+tapping on the window pane,
+up to the clouds and down again,
+pitter, patter, gentle rain!
+@ 125.6 148.6 all2
+Pitter, patter, gentle rain,
+tapping on the window pane,
+up to the clouds and down again,
+pitter, patter, gentle rain!
+@ 151.0 157.0 outro
+Baa, baa, goodnight!
