@@ -1,0 +1,50 @@
+{
+ "key": "mole",
+ "animal": "mole (small dark-grey velvety mole with a pink nose and big pink digging paws)",
+ "topic": "under the ground",
+ "tag": "LITTLE MOLE",
+ "title": "Little Mole and the World Underground",
+ "long_title": "Little Mole and the World Underground 🐾🌱 What Lives Under the Ground? Song for Kids | Kara's Starry Songs",
+ "short_title": "What Lives Under the Ground? 🌱🐛 Little Mole and Kara #shorts",
+ "mood": "bouncy",
+ "playlists": [
+  "All Songs"
+ ],
+ "fact": "Under the ground there are roots, seeds, worms and beetles. Earthworms dig little tunnels that let air and water into the soil and help plants grow.",
+ "scene_idea": "A cut-away of the ground: tunnels, roots, a sleeping seed, wiggly worms and a beetle appear as Kara names them; above ground the flowers grow; night with stars above and a cosy burrow below.",
+ "lyrics": {
+  "kara1": [
+   "Little Mole, deep in the ground,",
+   "what lives down where no light is found?"
+  ],
+  "animal1": [
+   "Maybe a dragon, big and strong,",
+   "is snoring down there all night long!"
+  ],
+  "kara2": [
+   "Worms and roots and seeds that sleep,",
+   "tiny tunnels, dark and deep!"
+  ],
+  "animal2": [
+   "Wiggly worms help plants to grow,",
+   "they're my friends down here below!"
+  ],
+  "all": [
+   "Dig, dig, underground,",
+   "so many friends down here we found,",
+   "roots and worms and beetles too,",
+   "a busy world beneath your shoe!"
+  ],
+  "all2": [
+   "Dig, dig, underground,",
+   "so many friends down here we found,",
+   "roots and worms and beetles too,",
+   "a busy world beneath your shoe!"
+  ],
+  "outro": [
+   "Down below, goodnight!"
+  ]
+ },
+ "note": "Verse 4 sung twice; the second chorus is interrupted by \"Down below, goodnight\" (~127 s) and the outro repeats at the end (~141 s). Build lyrics.txt from the transcript.",
+ "added": "2026-12-14"
+}

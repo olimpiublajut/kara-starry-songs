@@ -1,0 +1,51 @@
+{
+ "key": "kitten2",
+ "animal": "kitten (the existing kitten character; can reuse animal \"kitten\")",
+ "topic": "dreams",
+ "tag": "LITTLE KITTY",
+ "title": "Little Kitty and the Dreams",
+ "long_title": "Little Kitty and the Dreams 🐱💭 What Are Dreams? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "What Are Dreams? 💭🐱 Little Kitty and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "Bedtime",
+  "All Songs"
+ ],
+ "fact": "Dreams are pictures and little stories that our brain makes while we sleep.",
+ "scene_idea": "A cosy night scene: as the kitten falls asleep, soft dream bubbles float up showing a ball of string, a warm sun and a singing bird; the sky turns into a calm starry night.",
+ "lyrics": {
+  "kara1": [
+   "Little Kitty, curled up tight,",
+   "what are dreams that come at night?"
+  ],
+  "animal1": [
+   "Maybe a fairy paints a show",
+   "inside my head when the lights are low!"
+  ],
+  "kara2": [
+   "Dreams are pictures your mind will make,",
+   "stories you see while you're not awake!"
+  ],
+  "animal2": [
+   "Then I'll dream of a ball of string,",
+   "a big warm sun and a bird that sings!"
+  ],
+  "all": [
+   "Close your eyes, little one,",
+   "dream of stars and dream of sun,",
+   "pictures dancing in your head,",
+   "sweet dreams waiting in your bed!"
+  ],
+  "all2": [
+   "Close your eyes, little one,",
+   "dream of stars and dream of sun,",
+   "pictures dancing in your head,",
+   "sweet dreams waiting in your bed!"
+  ],
+  "outro": [
+   "Purr, purr, goodnight!"
+  ]
+ },
+ "note": "Sung as written; long intro (first words ~22 s) and a long outro after 152 s (song is 170 s).",
+ "added": "2026-12-14"
+}
