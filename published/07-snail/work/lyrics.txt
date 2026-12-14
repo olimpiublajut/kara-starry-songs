@@ -1,0 +1,25 @@
+# Little Snail and the Tiny Seed
+@ 19.0 28.2 kara1
+Little Snail, so slow and small,
+how does a seed grow big and tall?
+@ 30.9 41.7 animal1
+Maybe it stretches every day,
+like me when I wake up and say hooray!
+@ 49.3 60.8 kara2
+With sun and water, soil and time,
+a root goes down, a sprout begins to climb!
+@ 69.9 79.8 animal2
+Grow, little seed, I'll wait right here,
+slow and steady, I'll see your flower appear!
+@ 88.0 106.9 all
+Tiny seed in the ground,
+roots go down without a sound,
+up, up, up, a leaf so green,
+the prettiest flower you've ever seen!
+@ 106.9 126.2 all2
+Tiny seed in the ground,
+roots go down without a sound,
+up, up, up, a leaf so green,
+the prettiest flower you've ever seen!
+@ 131.7 135.5 outro
+Slow and steady, goodnight!

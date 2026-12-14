@@ -23,6 +23,64 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  snail: {
+    animal: 'snail', tag: 'LITTLE SNAIL', color: '#B6F08A', title: [['Little', 'Snail'], ['and the', 'Tiny Seed']],
+    pos16: [1575, 900], s16: 1.0, pos9: [860, 1660], s9: 0.82, bye: 'Slow, slow, goodnight!',
+    groundExtra(ctx, t, n) { snailGarden(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      st.stretch = Math.max(hopOn(allWords(/^(stretch|up)/i), t, 1.0), 0.25 * hopOn(allWords(/^(tall|climb)/i), t, 0.8));
+      st.hop = 0.5 * hopOn(allWords(/^(hooray|steady)/i), t, 0.5);
+      st.wave = sc === 'animal' || sc === 'all' ? 0.4 : 0.1;
+      st.sleep = prog(t, T.end + 0.2, T.end + 1.4); if (st.sleep > 0.5) st.blink = 1;
+    },
+    lookAt(t, u) {
+      const P = M.FORMAT.portrait, [bx, gy] = SNAIL_BED(), ph = SNAIL_PLANT(t);
+      if (T.kara2 && t > T.kara2.t0 - 1 && t < (T.animal2 ? T.animal2.t1 : T.kara2.t1) + 2) return [bx, gy - ph.stemH * 0.8];
+      return P ? [860, 1400] : [1575, 640];
+    },
+    sky(ctx, t, u, pan) {
+      if (!T.kara2) return;
+      const P = M.FORMAT.portrait, dy = pan * H * 0.9;
+      const a2 = (LINES.find((L) => L.section === 'all2') || T.outro).t0;
+      // the guess: a little seed stretching and cheering "hooray" (thought bubble)
+      if (T.animal1) {
+        const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+        if (q > 0.01) {
+          const [bx, by] = P ? [700, 1150] : [1600, 430], r = (P ? 130 : 120) * q;
+          ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+          for (const [qx, qy, rr] of (P ? [[780, 1420, 13], [745, 1320, 20]] : [[1480, 640, 12], [1530, 560, 18]])) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+          ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+          ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+          ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.95), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+          // the seed, arms up, stretching taller and taller
+          const cs = r / 120, st2 = 0.5 + 0.5 * Math.sin(t * 4);
+          ctx.save(); ctx.translate(bx, by + 18 * cs); ctx.scale(cs, cs * (1 + 0.12 * st2));
+          for (const d of [-1, 1]) { ctx.strokeStyle = C.ink; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(d * 30, -6); ctx.quadraticCurveTo(d * 56, -40, d * (44 + 10 * st2), -78 - 10 * st2); ctx.stroke(); ctx.strokeStyle = '#C98A52'; ctx.lineWidth = 6; ctx.stroke(); }
+          aShape(ctx, () => ctx.ellipse(0, 0, 40, 52, 0, 0, TAU), '#D9995C', 5);
+          ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(-14, -22, 10, 16, -0.4, 0, TAU); ctx.fill();
+          cuteFace(ctx, 34, { happy: 1, open: 0.5 + 0.3 * st2 });
+          ctx.restore();
+          for (let j = 0; j < 4; j++) star5(ctx, bx + (j < 2 ? -1 : 1) * r * (0.62 + 0.12 * (j % 2)), by - r * (0.25 - 0.3 * (j % 2)), 9 * cs * (0.8 + 0.3 * Math.sin(t * 5 + j)), '#FFD84A', t + j);
+          ctx.restore();
+        }
+      }
+      // words that explain it, in the clear space between Kara and the garden; gone before the last chorus
+      if (t < a2) {
+        const ph = SNAIL_PLANT(t), [lx, ly] = P ? [540, 700] : [800, 520], l2 = P ? 860 : 680, fs = P ? 50 : 46;
+        ctx.save(); ctx.globalAlpha = 1 - prog(t, a2 - 1, a2);
+        const swap = 1 - prog(t, ph.tFl - 0.6, ph.tFl);
+        if (swap > 0.01 && ph.tR < 1e8) {
+          ctx.save(); ctx.globalAlpha *= swap;
+          label(ctx, u, U(ph.tR) + 0.1, lx, ly, 'ROOT', P ? 74 : 66, '#F7D7A8', 'it grows DOWN to drink water');
+          if (ph.tSp < 1e8) label(ctx, u, U(ph.tSp) + 0.1, lx, l2, 'SPROUT', P ? 74 : 66, '#B6F08A', 'it grows UP to the light');
+          ctx.restore();
+        }
+        const qf = prog(t, ph.tFl + 0.1, ph.tFl + 0.7) * (1 - prog(t, (T.all ? T.all.t0 : ph.tFl + 9) + 4, (T.all ? T.all.t0 : ph.tFl + 9) + 5));
+        if (qf > 0.02) { ctx.save(); ctx.globalAlpha *= qf; otext(ctx, 'sun + water + soil + time...', lx, ly, fs, '#FFE3A3'); otext(ctx, 'a FLOWER!', lx, ly + (P ? 110 : 100), P ? 74 : 66, '#FFD84A'); ctx.restore(); }
+        ctx.restore();
+      }
+    },
+  },
   lamb: {
     animal: 'lamb', tag: 'LITTLE LAMB', color: '#B8E0FF', title: [['Little', 'Lamb'], ['and the', 'Rain']],
     pos16: [1290, 885], s16: 1.08, pos9: [860, 1700], s9: 0.9, bye: 'Baa, baa, goodnight!',
@@ -724,5 +782,107 @@ function MW_CANVAS() {   // the Milky Way: soft blurred glow + a dense river of 
     x2.globalAlpha = 0.35 + 0.65 * hash01(i, 82); x2.beginPath(); x2.arc(x, y, r, 0, TAU); x2.fill();
   }
   x2.globalAlpha = 1; _mw = c; return c;
+}
+const SNAIL_BED = () => (M.FORMAT.portrait ? [560, 1512, 128, 112, 300] : [1185, 884, 140, 150, 270]);   // x, soil top, half width, depth, full stem height
+function SNAIL_PLANT(t) {   // growth state of the seed, driven by the words
+  const out = { tS: 1e9, tW: 1e9, tR: 1e9, tSp: 1e9, tFl: 1e9, rootK: 0, stemH: 0, leafK: 0, leaf2K: 0, budK: 0, openK: 0, awake: 0 };
+  if (!T.kara2 || KEY !== 'snail') return out;
+  const f = (sec, re) => { const w = wordsIn(sec, re)[0]; return w ? w.t0 : 1e9; };
+  out.tS = f('kara2', /^sun/i); out.tW = f('kara2', /^water/i); out.tR = f('kara2', /^root/i); out.tSp = f('kara2', /^sprout/i);
+  if (out.tR > 1e8) out.tR = T.kara2.t1 - 3; if (out.tSp > 1e8) out.tSp = T.kara2.t1 - 1.5;
+  const A2 = T.animal2 || { t0: T.kara2.t1 + 1, t1: T.kara2.t1 + 10 };
+  out.tFl = Math.min(f('animal2', /^flower/i), f('animal2', /^appear/i)); if (out.tFl > 1e8) out.tFl = A2.t1 - 1.5;
+  const [, , , , SM] = SNAIL_BED();
+  out.awake = prog(t, Math.min(out.tS, out.tW) - 0.3, Math.min(out.tS, out.tW) + 0.5);
+  out.rootK = E.outCubic(prog(t, out.tR - 0.2, out.tR + 2.4)) * 0.7 + 0.3 * prog(t, A2.t0, A2.t1);
+  const sp = prog(t, out.tSp - 0.2, out.tSp + 2.2), gr = prog(t, A2.t0 + 0.5, out.tFl + 0.4);
+  out.stemH = SM * (0.26 * E.outBack(sp) + 0.74 * E.inOutSine(gr));
+  out.leafK = clamp(E.outBack(prog(t, out.tSp + 0.8, out.tSp + 2.4)));
+  out.leaf2K = clamp(E.outBack(prog(t, A2.t0 + 2, A2.t0 + 4.5)));
+  out.budK = prog(t, A2.t0 + 3, A2.t0 + 4.5);
+  const close = T.outro ? E.inOutSine(prog(t, T.outro.t0 - 1.5, T.end + 1.5)) : 0;
+  out.openK = clamp(E.outBack(prog(t, out.tFl - 0.2, out.tFl + 1.4))) * (1 - close);
+  out.close = close;
+  return out;
+}
+function snailGarden(ctx, t, n) {   // a cut-away of the soil: the seed sends a root down and a sprout up; the flower opens, then closes for the night
+  if (KEY !== 'snail') return;
+  const [bx, gy, bw, bh] = SNAIL_BED(), ph = SNAIL_PLANT(t), P = M.FORMAT.portrait, sc = P ? 1.05 : 1;
+  const soil = mixh('#A8724A', '#4A3B5E', n * 0.7), soilD = mixh('#8A5A38', '#3B2F50', n * 0.7), soilL = mixh('#C48C5E', '#5A4A70', n * 0.7);
+  const sy = gy + bh * 0.42;
+  // the cut-away window
+  const win = () => { ctx.moveTo(bx - bw, gy); ctx.lineTo(bx + bw, gy); ctx.lineTo(bx + bw, gy + bh - 34); ctx.quadraticCurveTo(bx + bw, gy + bh, bx + bw - 34, gy + bh); ctx.lineTo(bx - bw + 34, gy + bh); ctx.quadraticCurveTo(bx - bw, gy + bh, bx - bw, gy + bh - 34); ctx.closePath(); };
+  aShape(ctx, win, soil, 6);
+  ctx.save(); ctx.beginPath(); win(); ctx.clip();
+  ctx.fillStyle = soilD; ctx.beginPath(); ctx.moveTo(bx - bw, gy + bh * 0.72); for (let x = -bw; x <= bw; x += 20) ctx.lineTo(bx + x, gy + bh * 0.72 + 8 * Math.sin(x * 0.05)); ctx.lineTo(bx + bw, gy + bh); ctx.lineTo(bx - bw, gy + bh); ctx.fill();
+  for (let i = 0; i < 14; i++) { ctx.fillStyle = i % 2 ? soilL : soilD; ctx.beginPath(); ctx.ellipse(bx + (hash01(i, 401) - 0.5) * bw * 1.8, gy + 14 + hash01(i, 402) * (bh - 24), 5 + 6 * hash01(i, 403), 4 + 3 * hash01(i, 404), hash01(i, 405) * 3, 0, TAU); ctx.fill(); }
+  // grass lip on top
+  ctx.fillStyle = mixh('#6DBB68', '#243270', n); ctx.fillRect(bx - bw, gy, bw * 2, 12);
+  // warm glow on "sun"
+  const sg = bump(t, ph.tS + 0.6, 2.6);
+  if (sg > 0.01) { const g = ctx.createRadialGradient(bx, sy, 4, bx, sy, bw); g.addColorStop(0, `rgba(255,220,120,${0.55 * sg})`); g.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = g; ctx.fillRect(bx - bw, gy, bw * 2, bh); }
+  // the root grows down, with little side roots
+  if (ph.rootK > 0.01) {
+    const L = (bh - 0.42 * bh - 14) * ph.rootK;
+    const pts = []; for (let i = 0; i <= 12; i++) { const k = i / 12; pts.push([bx + 8 * Math.sin(k * 7), sy + 14 + k * L]); }
+    const strokeP = (list, w) => { ctx.beginPath(); list.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = w + 6; ctx.strokeStyle = A_INK; ctx.stroke(); ctx.lineWidth = w; ctx.strokeStyle = mixh('#F6E6C4', '#CFC6DA', n * 0.5); ctx.stroke(); };
+    strokeP(pts, 7);
+    for (const [k0, d] of [[0.35, -1], [0.55, 1], [0.75, -1]]) {
+      const kk = clamp((ph.rootK - k0) / 0.3); if (kk <= 0) continue;
+      const [x0, y0] = pts[Math.round(k0 * 12)]; strokeP([[x0, y0], [x0 + d * 22 * kk, y0 + 10 * kk], [x0 + d * 40 * kk, y0 + 24 * kk]], 4);
+    }
+  }
+  ctx.restore();
+  // the seed
+  ctx.save(); ctx.translate(bx, sy); ctx.scale(sc, sc); ctx.rotate(0.05 * Math.sin(t * 2));
+  aShape(ctx, () => ctx.ellipse(0, 0, 26, 19, 0, 0, TAU), mixh('#E2A264', '#B08AA0', n * 0.5), 4);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(-9, -8, 7, 4, -0.4, 0, TAU); ctx.fill();
+  const sleepy = ph.awake < 0.5 || ph.close > 0.6;
+  cuteFace(ctx, 18, { happy: !sleepy && ph.openK > 0.5 ? 1 : 0, blink: sleepy ? 1 : (((t + 0.9) % 3.7) < 0.13 ? 1 : 0) });
+  ctx.restore();
+  // the stem, leaves and flower above ground
+  if (ph.stemH > 1) {
+    const top = gy - ph.stemH, sway = (ph.stemH / 270) * (10 * Math.sin(t * 1.6) + 6 * hopOn(allWords(/^(up|grow)/i), t, 0.9) * Math.sin(t * 9));
+    const fx = bx + sway, x0 = bx, y0 = sy - 16;
+    const stem = () => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0 - 10, lerp(y0, top, 0.45), fx + 10, lerp(y0, top, 0.7), fx, top); };
+    ctx.lineCap = 'round'; stem(); ctx.lineWidth = 17; ctx.strokeStyle = A_INK; ctx.stroke(); stem(); ctx.lineWidth = 9; ctx.strokeStyle = mixh('#5DBB55', '#3E7A6E', n * 0.6); ctx.stroke();
+    const leafCol = mixh('#7AD36A', '#4A8A78', n * 0.6);
+    const leaf = (x, y, ang, k, L) => { if (k <= 0.01) return; ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(k, k);
+      aShape(ctx, () => { ctx.moveTo(0, 0); ctx.quadraticCurveTo(L * 0.5, -L * 0.42, L, 0); ctx.quadraticCurveTo(L * 0.5, L * 0.42, 0, 0); }, leafCol, 4);
+      ctx.strokeStyle = 'rgba(46,51,96,0.4)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(L * 0.8, 0); ctx.stroke(); ctx.restore(); };
+    // two baby leaves near the top of the sprout, then two big leaves halfway up
+    const ly = lerp(y0, top, 0.5), lx = lerp(x0, fx, 0.5), Lb = (P ? 78 : 70) * sc;
+    leaf(lx, ly, -0.35 + 0.08 * Math.sin(t * 1.8), ph.leaf2K, Lb); leaf(lx, ly + 18, Math.PI + 0.35 - 0.08 * Math.sin(t * 1.8 + 1), ph.leaf2K, Lb);
+    const bud = ph.budK, op = ph.openK;
+    if (bud < 0.5 || ph.leafK < 1) { const k = ph.leafK * (1 - bud); leaf(fx, top + 4, -0.7, k, 34 * sc); leaf(fx, top + 4, Math.PI + 0.7, k, 34 * sc); }
+    // the flower: green bud that opens into a sunny flower with a face; closes again at night
+    if (bud > 0.01) {
+      const R = (P ? 50 : 46) * sc;
+      ctx.save(); ctx.translate(fx, top);
+      const petalCol = mixh('#FF8FB8', '#C98FC0', n * 0.5), petalL = mixh('#FFC1D8', '#E3BDE0', n * 0.5);
+      if (op > 0.02) {
+        for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + 0.06 * Math.sin(t * 1.5); const d = R * (0.35 + 0.55 * op);
+          aShape(ctx, () => ctx.ellipse(Math.cos(a) * d, Math.sin(a) * d - R * 0.25 * (1 - op), R * 0.42 * (0.5 + 0.5 * op), R * 0.3 * (0.6 + 0.4 * op), a, 0, TAU), k % 2 ? petalCol : petalL, 4); }
+        aShape(ctx, () => ctx.arc(0, 0, R * 0.5 * (0.6 + 0.4 * op), 0, TAU), mixh('#FFD84A', '#D9B85C', n * 0.4), 4);
+        if (op > 0.5) cuteFace(ctx, R * 0.48, { happy: sectionAt(t) === 'all' ? 1 : 0, blink: ((t + 2.1) % 4.3) < 0.13 ? 1 : 0, open: sectionAt(t) === 'all' ? 0.3 * P_ENV(t) : 0 });
+      }
+      if (op < 0.98) {   // the closed bud (on top while the flower is closed)
+        const k = Math.min(1, bud) * (1 - op);
+        ctx.save(); ctx.globalAlpha *= Math.min(1, (1 - op) * 1.6); ctx.scale(k, k);
+        aShape(ctx, () => { ctx.moveTo(0, -R * 1.05); ctx.quadraticCurveTo(R * 0.62, -R * 0.4, R * 0.36, R * 0.1); ctx.quadraticCurveTo(0, R * 0.3, -R * 0.36, R * 0.1); ctx.quadraticCurveTo(-R * 0.62, -R * 0.4, 0, -R * 1.05); }, petalCol, 4);
+        aShape(ctx, () => { ctx.moveTo(-R * 0.42, -R * 0.1); ctx.quadraticCurveTo(0, R * 0.05, R * 0.42, -R * 0.1); ctx.quadraticCurveTo(R * 0.3, R * 0.3, 0, R * 0.32); ctx.quadraticCurveTo(-R * 0.3, R * 0.3, -R * 0.42, -R * 0.1); }, leafCol, 4);
+        if (ph.close > 0.6) { ctx.save(); ctx.translate(0, -R * 0.38); cuteFace(ctx, R * 0.34, { blink: 1 }); ctx.restore(); }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+  // water drops falling into the soil on "water"
+  const wa = bump(t, ph.tW + 1.2, 3.2);
+  if (wa > 0.01) for (let i = 0; i < 8; i++) {
+    const ph2 = ((t - ph.tW) * 0.9 + i / 8) % 1, x = bx + (hash01(i, 411) - 0.5) * bw * 1.4, y = lerp(gy - (P ? 330 : 300), sy - 10, ph2);
+    ctx.save(); ctx.globalAlpha = wa * Math.min(1, ph2 * 6, (1 - ph2) * 8); ctx.translate(x, y); ctx.scale(1.5, 1.5);
+    aShape(ctx, () => { ctx.moveTo(0, -11); ctx.quadraticCurveTo(8, 3, 0, 8); ctx.quadraticCurveTo(-8, 3, 0, -11); }, '#7FC8F8', 2.5); ctx.restore();
+  }
 }
 const CFG = CFGS[KEY];

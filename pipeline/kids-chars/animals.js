@@ -376,4 +376,50 @@ function lamb(ctx, x, y, s, st = {}) {   // fluffy white lamb standing, seen fro
   aMouth(ctx, 0, -124, 7, st.open || 0);
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb };
+function snail(ctx, x, y, s, st = {}) {   // little green-and-cream snail facing left: long soft foot, swirly pink shell, head on a stretchy neck, eye-stalk feelers
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0, str = st.stretch || 0, sleep = st.sleep || 0;
+  ctx.save(); ctx.translate(x, y - hop * 22 * s); ctx.scale(s, s);
+  const skin = aMix('#A3DB7C', '#6FA08F', n * 0.45), skinD = aMix('#7FC266', '#5A8A80', n * 0.45), cream = aMix('#FFF5D2', '#E2DCE8', n * 0.4);
+  const shell = aMix('#FF9EC6', '#C890BC', n * 0.45), shellD = aMix('#E2649C', '#9C679C', n * 0.45), shellL = aMix('#FFD3E6', '#E3C2E0', n * 0.45);
+  const neckH = 128 + 42 * str + 5 * Math.sin(t * 2.2) - 26 * sleep;
+  const hx = -82 - 10 * str, hy = -neckH - 26;
+  // foot: a long low body, tail tapering off to the right
+  const foot = () => { ctx.moveTo(186, -4); ctx.quadraticCurveTo(120, 4, 0, 2); ctx.lineTo(-110, 2); ctx.quadraticCurveTo(-144, 0, -140, -26); ctx.quadraticCurveTo(-134, -50, -100, -50); ctx.lineTo(60, -50); ctx.quadraticCurveTo(150, -42, 186, -4); ctx.closePath(); };
+  // neck rising at the front (drawn first; the foot covers its base and the seam is painted over)
+  aShape(ctx, () => ctx.roundRect(hx - 36, hy + 8, 80, -hy - 30, 38), skin, 6);
+  aShape(ctx, foot, skin);
+  ctx.save(); ctx.beginPath(); foot(); ctx.clip(); ctx.fillStyle = cream; ctx.beginPath(); ctx.ellipse(10, 2, 170, 13, 0, 0, ATAU); ctx.fill(); ctx.restore();
+  ctx.beginPath(); foot(); ctx.lineWidth = 6; ctx.strokeStyle = A_INK; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.fillStyle = skin; ctx.fillRect(hx - 33, -62, 74, 22);
+  // the swirly shell on the back, wobbling a little
+  const sx = 48, sy = -118, R = 90, wob = 0.05 * Math.sin(t * 2) + 0.12 * w * Math.sin(t * 9);
+  ctx.save(); ctx.translate(sx, sy); ctx.rotate(wob);
+  aShape(ctx, () => ctx.arc(0, 0, R, 0, ATAU), shell, 6);
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R - 3, 0, ATAU); ctx.clip();
+  ctx.fillStyle = shellL; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.ellipse(-30, -42, 38, 22, -0.6, 0, ATAU); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.restore();
+  ctx.beginPath();
+  for (let i = 0; i <= 80; i++) { const th = i / 80 * Math.PI * 3.3, r = R * 0.86 * (1 - th / (Math.PI * 3.6)); const px = Math.cos(th + 2.6) * r, py = Math.sin(th + 2.6) * r; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+  ctx.lineWidth = 9; ctx.strokeStyle = shellD; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.lineWidth = 3; ctx.strokeStyle = A_INK; ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.restore();
+  // head
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.1 * str + 0.12 * sleep);
+  // feelers with eye-dots on top, wiggling
+  for (const d of [-1, 1]) {
+    const sw = 0.1 * Math.sin(t * 2.6 + d) + 0.28 * w * Math.sin(t * 11 + d), len = 62 * (1 - 0.45 * sleep);
+    ctx.save(); ctx.translate(d * 22, -40); ctx.rotate(d * (0.32 + sw));
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(d * 6, -len * 0.5, 0, -len); ctx.stroke();
+    ctx.strokeStyle = skin; ctx.lineWidth = 7; ctx.stroke();
+    aShape(ctx, () => ctx.arc(0, -len - 4, 11, 0, ATAU), skinD, 4);
+    ctx.restore();
+  }
+  aShape(ctx, () => ctx.ellipse(0, 0, 60, 52, 0, 0, ATAU), skin);
+  aShape(ctx, () => ctx.ellipse(-4, 22, 34, 20, 0, 0, ATAU), cream, 0.01);
+  aEyes(ctx, 24, -8, 13, st);
+  aCheeks(ctx, 40, 16, 10);
+  aMouth(ctx, -4, 30, 8, st.open || 0);
+  ctx.restore();
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail };
