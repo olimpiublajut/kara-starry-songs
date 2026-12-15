@@ -1,0 +1,25 @@
+# Little Koala and the Sleepy Night
+@ 19.4 30.6 kara1
+Little Koala, yawning wide,
+why do we sleep when it's dark outside?
+@ 33.9 47.0 animal1
+Maybe my eyes get tired of light
+and want to play hide and seek all night!
+@ 53.3 65.6 kara2
+When we sleep, our bodies grow,
+our minds tidy up all the things we know!
+@ 72.6 85.8 animal2
+Then I'll hug my branch and close my eyes,
+and dream until the sun will rise!
+@ 88.3 112.9 all
+Hush, hush, sleepy tree,
+rest your head and dream with me,
+grow and rest the whole night through,
+sweet dreams waiting just for you!
+@ 114.4 137.6 all2
+Hush, hush, sleepy tree,
+rest your head and dream with me,
+grow and rest the whole night through,
+sweet dreams waiting just for you!
+@ 143.5 150.0 outro
+Hush, hush, goodnight!

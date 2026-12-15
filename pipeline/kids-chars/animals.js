@@ -422,4 +422,60 @@ function snail(ctx, x, y, s, st = {}) {   // little green-and-cream snail facing
   ctx.restore();
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail };
+function koala(ctx, x, y, s, st = {}) {   // grey koala cub sitting at the foot of a eucalyptus trunk, right arm hugging it; big fluffy ears, big dark nose
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0, sleep = st.sleep || 0;
+  ctx.save(); ctx.translate(x, y - hop * 36 * s); ctx.scale(s, s);
+  const fur = aMix('#A7ADBE', '#8C90B4', n * 0.5), furD = aMix('#8A90A6', '#6F7399', n * 0.5), light = aMix('#F4F1EC', '#D8D6E8', n * 0.4);
+  const bark = aMix('#C9B79A', '#7E7A9A', n * 0.5), barkD = aMix('#A8957A', '#625E82', n * 0.5), leaf = aMix('#7FBFA0', '#3E6A78', n * 0.55), leafD = aMix('#5E9E84', '#2F5466', n * 0.55);
+  // eucalyptus trunk on the right (it does not hop with the koala)
+  ctx.save(); ctx.translate(0, hop * 36);
+  if (!st.noTree) {
+    const sway = 0.02 * Math.sin(t * 1.3);
+    aShape(ctx, () => { ctx.moveTo(78, 40); ctx.bezierCurveTo(70, -120, 96, -260, 84, -400); ctx.lineTo(132, -400); ctx.bezierCurveTo(142, -260, 124, -120, 140, 40); ctx.closePath(); }, bark, 6);
+    ctx.strokeStyle = barkD; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for (const [yy, dx] of [[-40, 0], [-150, 6], [-250, -4], [-340, 4]]) { ctx.beginPath(); ctx.moveTo(96 + dx, yy); ctx.quadraticCurveTo(108 + dx, yy - 18, 102 + dx, yy - 36); ctx.stroke(); }
+    // a side branch with long eucalyptus leaves, swaying
+    ctx.save(); ctx.translate(110, -330); ctx.rotate(sway);
+    aShape(ctx, () => { ctx.moveTo(0, -6); ctx.quadraticCurveTo(70, -40, 130, -30); ctx.lineTo(128, -18); ctx.quadraticCurveTo(70, -26, 0, 10); ctx.closePath(); }, bark, 5);
+    for (const [lx, ly, a, L] of [[40, -24, 0.9, 52], [70, -34, -0.6, 56], [96, -30, 1.1, 50], [124, -26, -0.3, 58], [130, -22, 0.6, 50], [20, -8, 1.6, 46]]) {
+      ctx.save(); ctx.translate(lx, ly); ctx.rotate(a + 0.06 * Math.sin(t * 2 + lx)); aShape(ctx, () => ctx.ellipse(0, L * 0.5, 12, L * 0.55, 0, 0, ATAU), leaf, 4);
+      ctx.strokeStyle = leafD; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0, L * 0.9); ctx.stroke(); ctx.restore();
+    }
+    ctx.restore();
+    // a few leaves at the top of the trunk
+    for (const [lx, ly, a] of [[86, -392, -0.5], [110, -404, 0.1], [130, -394, 0.6]]) { ctx.save(); ctx.translate(lx, ly); ctx.rotate(Math.PI + a + 0.05 * Math.sin(t * 1.8 + lx)); aShape(ctx, () => ctx.ellipse(0, 26, 11, 30, 0, 0, ATAU), leaf, 4); ctx.restore(); }
+  }
+  ctx.restore();
+  // back feet
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 32, -8, 28, 15, 0, 0, ATAU), furD, 5);
+  // body
+  aShape(ctx, () => ctx.ellipse(-6, -72, 72, 74, 0, 0, ATAU), fur);
+  aShape(ctx, () => ctx.ellipse(-8, -58, 42, 50, 0, 0, ATAU), light, 0.01);
+  // left arm: rests on the tummy, lifts to wave
+  ctx.save(); ctx.translate(-56, -112); ctx.rotate(-0.55 + w * (2.9 + 0.3 * Math.sin(t * 8)) * (1 - sleep));
+  aShape(ctx, () => ctx.ellipse(0, 34, 22, 40, 0, 0, ATAU), fur, 5); aShape(ctx, () => ctx.ellipse(0, 66, 16, 12, 0, 0, ATAU), furD, 4); ctx.restore();
+  // right arm wraps round the trunk (in front of it), paw with little claws
+  ctx.save(); ctx.translate(46, -120); ctx.rotate(-1.15 - 0.05 * Math.sin(t * 2) + 0.1 * sleep);
+  aShape(ctx, () => ctx.ellipse(0, 40, 23, 50, 0, 0, ATAU), fur, 5);
+  aShape(ctx, () => ctx.ellipse(0, 86, 18, 14, 0, 0, ATAU), furD, 4);
+  ctx.restore();
+  // head (tilts and leans on the trunk when sleepy)
+  ctx.save(); ctx.translate(-4, -150); ctx.rotate(0.03 * Math.sin(t * 1.6) + 0.2 * sleep); ctx.translate(0, -28);
+  for (const d of [-1, 1]) {   // big fluffy round ears
+    ctx.save(); ctx.translate(d * 80, -46); ctx.rotate(d * (0.08 * Math.sin(t * 2.4 + d) + 0.2 * w * Math.sin(t * 9 + d)));
+    aShape(ctx, () => ctx.arc(0, 0, 46, 0, ATAU), fur, 6);
+    ctx.fillStyle = light; for (const [fx, fy, fr] of [[d * -4, 4, 26], [d * 10, -10, 16], [d * 12, 14, 16], [d * -10, 20, 14]]) { ctx.beginPath(); ctx.arc(fx, fy, fr, 0, ATAU); ctx.fill(); }
+    ctx.restore();
+  }
+  aShape(ctx, () => ctx.ellipse(0, 0, 86, 70, 0, 0, ATAU), fur);
+  aShape(ctx, () => ctx.ellipse(0, 26, 46, 30, 0, 0, ATAU), light, 0.01);   // pale muzzle
+  const sl = Math.max(sleep > 0.5 ? 1 : 0, st.blink || 0);
+  aEyes(ctx, 40, -10, 12, { ...st, blink: sl });
+  aCheeks(ctx, 58, 22, 12);
+  aShape(ctx, () => ctx.ellipse(0, 6, 20, 25, 0, 0, ATAU), aMix('#3B3550', '#2C2742', n * 0.4), 4);   // the big nose
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(-7, -4, 5, 8, -0.3, 0, ATAU); ctx.fill();
+  aMouth(ctx, 0, 48, 8, st.open || 0);
+  ctx.restore();
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala };

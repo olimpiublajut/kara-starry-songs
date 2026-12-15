@@ -23,6 +23,108 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  koala: {
+    animal: 'koala', tag: 'LITTLE KOALA', color: '#C8D3E8', title: [['Little', 'Koala'], ['and the', 'Sleepy', 'Night']],
+    pos16: [1440, 900], s16: 1.05, pos9: [790, 1690], s9: 0.88, bye: 'Hush, hush, goodnight!',
+    animate(st, t, u, sc, env) {
+      st.wave = Math.max(0.9 * hopOn(allWords(/^(hug|wide)/i), t, 1.2), sc === 'animal' ? 0.12 : 0);
+      st.hop = 0.3 * hopOn(allWords(/^(play|seek|rise)/i), t, 0.45);
+      const ce = wordsIn('animal2', /^(close|eyes)/i), dr = wordsIn('animal2', /^(dream|until)/i)[0];
+      if (ce.length && t > ce[0].t0 && t < (dr ? dr.t0 : ce[0].t0 + 1.6) - 0.05) st.blink = 1;
+      st.sleep = T.outro ? prog(t, T.outro.t0 + 1.5, T.end + 0.4) : prog(t, T.end + 0.2, T.end + 1.4); if (st.sleep > 0.5) st.blink = 1;
+    },
+    lookAt(t, u) {
+      const P = M.FORMAT.portrait;
+      if (T.kara2 && t > T.kara2.t0 - 1 && t < T.kara2.t1 + 2) { const [sx, sy] = KOALA_SHELF(), [rx, ry0, ry1] = KOALA_RULER(), g = KOALA_T(); return t < g.tTidy ? [rx, (ry0 + ry1) / 2] : [sx, sy]; }
+      return P ? [790, 1420] : [1440, 640];
+    },
+    sky(ctx, t, u, pan) {
+      if (!T.kara2) return;
+      const P = M.FORMAT.portrait, n = nightK(t), dy = pan * H * 0.9;
+      const a2 = (LINES.find((L) => L.section === 'all2') || T.outro).t0, g = KOALA_T();
+      // a sleepy crescent moon rises as night comes; stays for the end card
+      const mk = prog(t, NIGHT0 + 4, NIGHT1);
+      if (mk > 0.01) { const [mx, my] = P ? [880, 600] : [1760, 380]; moon(ctx, mx, skyY(my + 60 * (1 - E.outCubic(mk)), pan), P ? 70 : 64, 0.2, { alpha: mk * mk, happy: 1, rot: -0.25 }); }
+      ctx.save(); ctx.translate(0, dy);
+      // the guess: two sleepy eyes playing hide and seek behind a little blanket (thought bubble)
+      if (T.animal1) {
+        const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+        if (q > 0.01) {
+          const [bx, by] = P ? [560, 1110] : [1130, 470], r = (P ? 130 : 120) * q;
+          ctx.save(); ctx.globalAlpha = Math.min(1, q);
+          for (const [qx, qy, rr] of (P ? [[720, 1400, 13], [660, 1300, 20]] : [[1340, 640, 12], [1270, 580, 18]])) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+          ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+          ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+          ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.95), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+          const cs = r / 120, peek = 0.5 + 0.5 * Math.sin(t * 3.2);
+          ctx.save(); ctx.translate(bx, by); ctx.scale(cs, cs);
+          ctx.save(); ctx.beginPath(); ctx.rect(-110, -100, 220, 118); ctx.clip();
+          for (const d of [-1, 1]) { const ex = d * 30 + 8 * Math.sin(t * 1.6), ey = 20 - 52 * peek;   // two big eyes peeking up
+            aShape(ctx, () => ctx.ellipse(ex, ey, 24, 28, 0, 0, TAU), '#FFFFFF', 5);
+            ctx.fillStyle = '#16121C'; ctx.beginPath(); ctx.arc(ex + 4 * Math.sin(t * 2), ey + 4, 12, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(ex + 4 * Math.sin(t * 2) - 4, ey, 4, 0, TAU); ctx.fill(); }
+          ctx.restore();
+          aShape(ctx, () => ctx.roundRect(-92, 10, 184, 56, 22), '#B79CFF', 5);   // the blanket they hide behind
+          ctx.fillStyle = '#FFE36B'; for (let j = 0; j < 5; j++) star5(ctx, -64 + j * 32, 36 + (j % 2) * 10, 8, '#FFE36B', j);
+          ctx.restore();
+          ctx.restore();
+        }
+      }
+      // GROW: a glowing height chart; a little star marker climbs it on "grow"
+      const al = (1 - prog(t, a2 - 1.2, a2));
+      const kr = springU(u, U(g.tGrow) - 0.4, SPRING.bouncy) * al;
+      if (kr > 0.01) {
+        const [rx, ry0, ry1] = KOALA_RULER(), hgt = ry1 - ry0, up = E.outCubic(prog(t, g.tGrow, g.tGrow + 2.2));
+        ctx.save(); ctx.globalAlpha = Math.min(1, kr); ctx.translate(rx, ry1); ctx.scale(1, Math.min(1.05, kr)); ctx.translate(-rx, -ry1);
+        aShape(ctx, () => ctx.roundRect(rx - 34, ry0, 68, hgt, 14), mixh('#FFE6A3', '#BFC8F0', n * 0.6), 5);
+        ctx.strokeStyle = C.ink; ctx.lineCap = 'round';
+        for (let i = 1; i < 10; i++) { const yy = ry1 - hgt * i / 10; ctx.lineWidth = i % 5 ? 3 : 5; ctx.beginPath(); ctx.moveTo(rx - 34, yy); ctx.lineTo(rx - 34 + (i % 5 ? 18 : 30), yy); ctx.stroke(); }
+        // the marker: a little koala-grey heart-star that climbs higher
+        const my = ry1 - hgt * (0.35 + 0.45 * up);
+        ctx.save(); ctx.translate(rx + 6, my); haloGlow(ctx, 26, '255,230,140', 0.5 * up); ctx.restore();
+        ctx.strokeStyle = '#FF8FB1'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(rx - 40, my); ctx.lineTo(rx + 40, my); ctx.stroke();
+        star5(ctx, rx + 6, my - 2, 22 + 3 * Math.sin(t * 4), '#FFD84A', 0);
+        // little up arrows while it grows
+        if (up > 0.02 && up < 0.99) for (let j = 0; j < 2; j++) { const ph = (t * 1.4 + j / 2) % 1; ctx.globalAlpha = Math.min(1, kr) * Math.sin(ph * Math.PI); otext(ctx, '^', rx + 62, my + 30 - ph * 60, 44, '#FFE36B'); }
+        ctx.restore();
+      }
+      // TIDY UP: jumbled memories (star, ABC block, heart, ball) float onto a little shelf, one by one; at the last chorus they drift up and become stars
+      const ks = springU(u, U(g.tTidy) - 0.5, SPRING.gentle);
+      if (ks > 0.01 && t < a2 + 4) {
+        const [sx, sy] = KOALA_SHELF(), sw = P ? 330 : 300;
+        const shelfA = Math.min(1, ks) * al;
+        if (shelfA > 0.01) { ctx.save(); ctx.globalAlpha = shelfA;
+          aShape(ctx, () => ctx.roundRect(sx - sw / 2, sy, sw, 18, 8), mixh('#C98A52', '#8C7AA8', n * 0.6), 5);
+          for (const d of [-1, 1]) aShape(ctx, () => ctx.roundRect(sx + d * (sw / 2 - 30) - 7, sy + 16, 14, 26, 5), mixh('#A8703E', '#6E5E90', n * 0.6), 4);
+          ctx.restore(); }
+        for (let i = 0; i < 4; i++) {
+          const t0 = g.tTidy + 0.2 + i * 0.55, p = E.inOutCubic(prog(t, t0, t0 + 1.0));
+          const jx = sx + (i % 2 ? 1 : -1) * (sw * 0.6 + hash01(i, 401) * 50), jy = sy - 70 + hash01(i, 402) * 110;
+          const fx = sx - sw * 0.36 + i * sw * 0.24, fy = sy - 34;
+          const rise = E.inCubic(prog(t, a2 - 1 + i * 0.25, a2 + 3 + i * 0.25));
+          let x = lerp(jx, fx, p) + 10 * Math.sin(t * 2 + i) * (1 - p) + rise * (P ? 200 : 260), y = lerp(jy, fy, p) - rise * (P ? 220 : 260) + 6 * Math.sin(t * 2.3 + i) * (1 - p);
+          ctx.save(); ctx.globalAlpha = Math.min(1, ks) * (1 - prog(t, a2 + 2 + i * 0.25, a2 + 3.5 + i * 0.25)); ctx.translate(x, y); ctx.rotate((1 - p) * 0.5 * Math.sin(t * 1.7 + i * 2));
+          haloGlow(ctx, 30, '255,236,170', 0.35 + 0.3 * rise);
+          if (rise > 0.5) star5(ctx, 0, 0, 20, '#FFF6D5', t);
+          else if (i === 0) star5(ctx, 0, 0, 30, '#FFD84A', 0);
+          else if (i === 1) { aShape(ctx, () => ctx.roundRect(-26, -26, 52, 52, 8), '#7FD3FF', 4); text(ctx, 'ABC', 0, 9, font(22, 800, UI), C.ink, 'center'); }
+          else if (i === 2) aShape(ctx, () => { ctx.moveTo(0, 22); ctx.bezierCurveTo(-36, -4, -22, -34, 0, -14); ctx.bezierCurveTo(22, -34, 36, -4, 0, 22); }, '#FF8FB1', 4);
+          else { aShape(ctx, () => ctx.arc(0, 0, 24, 0, TAU), '#FFB347', 4); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, 16, -0.6, 1.2); ctx.stroke(); }
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+      // words that explain it, in the clear space; gone before the last chorus
+      if (t < a2) {
+        const [lx, ly] = KOALA_LABEL(), fs = P ? 70 : 62;
+        ctx.save(); ctx.globalAlpha = 1 - prog(t, a2 - 1.2, a2);
+        const sw1 = 1 - prog(t, g.tTidy - 0.4, g.tTidy + 0.1);
+        if (sw1 > 0.01) { ctx.save(); ctx.globalAlpha *= sw1; label(ctx, u, U(g.tGrow) + 0.1, lx, ly, 'GROW!', fs, '#FFD84A', 'your body grows while you sleep'); ctx.restore(); }
+        if (t > g.tTidy - 0.2) label(ctx, u, U(g.tTidy) + 0.3, lx, ly, 'TIDY UP!', fs, '#9BE7FF', 'your brain keeps what you learned');
+        ctx.restore();
+      }
+    },
+  },
   snail: {
     animal: 'snail', tag: 'LITTLE SNAIL', color: '#B6F08A', title: [['Little', 'Snail'], ['and the', 'Tiny Seed']],
     pos16: [1575, 900], s16: 1.0, pos9: [860, 1660], s9: 0.82, bye: 'Slow, slow, goodnight!',
@@ -884,5 +986,15 @@ function snailGarden(ctx, t, n) {   // a cut-away of the soil: the seed sends a 
     ctx.save(); ctx.globalAlpha = wa * Math.min(1, ph2 * 6, (1 - ph2) * 8); ctx.translate(x, y); ctx.scale(1.5, 1.5);
     aShape(ctx, () => { ctx.moveTo(0, -11); ctx.quadraticCurveTo(8, 3, 0, 8); ctx.quadraticCurveTo(-8, 3, 0, -11); }, '#7FC8F8', 2.5); ctx.restore();
   }
+}
+const KOALA_RULER = () => (M.FORMAT.portrait ? [950, 720, 1160] : [1235, 500, 840]);   // x, top, bottom
+const KOALA_SHELF = () => (M.FORMAT.portrait ? [470, 720] : [800, 520]);
+const KOALA_LABEL = () => (M.FORMAT.portrait ? [520, 930] : [850, 700]);
+let _kt = null;
+function KOALA_T() {   // when "grow" and "tidy" are sung in Kara's explanation
+  if (_kt) return _kt;
+  const gw = wordsIn('kara2', /^grow/i)[0], tw = wordsIn('kara2', /^(tidy|minds)/i)[0];
+  const tGrow = gw ? gw.t0 : T.kara2.t0 + 1.5, tTidy = tw ? tw.t0 : Math.max(tGrow + 3, (T.kara2.lines[1] || T.kara2.lines[0]).t0);
+  return (_kt = { tGrow, tTidy });
 }
 const CFG = CFGS[KEY];
