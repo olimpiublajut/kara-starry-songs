@@ -23,6 +23,109 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  polarbear: {
+    animal: 'polarbear', tag: 'LITTLE POLAR BEAR', color: '#BFE9FF', title: [['Little', 'Polar', 'Bear'], ['and the', 'Snowflakes']],
+    pos16: [1400, 890], s16: 1.05, pos9: [790, 1690], s9: 0.9, bye: 'Soft and slow, goodnight!', noFlowers: true, noButterflies: true,
+    ground: '#EAF4FF', ground2: '#D3E4F8',
+    groundExtra(ctx, t, n) {   // snow sparkles and two little snowy pine trees
+      for (let i = 0; i < 16; i++) { const x = hash01(i, 51) * W, y = pick(900, 1540) + 60 + hash01(i, 52) * pick(160, 330); ctx.globalAlpha = (0.5 + 0.5 * Math.sin(t * 2.5 + i * 1.7)) * (1 - 0.5 * n); star5(ctx, x, y, 5 + 4 * hash01(i, 53), '#FFFFFF', i); }
+      ctx.globalAlpha = 1;
+      for (const [x, y, s] of (M.FORMAT.portrait ? [[1010, 1530, 0.85]] : [[1720, 880, 0.95], [1850, 900, 0.75]])) pbTree(ctx, x, y, s, n, t);
+    },
+    animate(st, t, u, sc, env) {
+      const g = PB_T();
+      st.wave = Math.max(0.9 * hopOn(allWords(/^(dancing|twinkle)/i), t, 1.0), sc === 'animal' ? 0.25 : 0.05);
+      st.hop = 0.35 * hopOn(allWords(/^(sugar|pretty|hills)/i), t, 0.45);
+      st.catchK = E.inOutSine(prog(t, g.tCatch - 1.4, g.tCatch - 0.6)) * (1 - E.inOutSine(prog(t, g.tCatch + 0.9, g.tCatch + 1.8)));
+      const fall = prog(t, g.tCatch - 1.3, g.tCatch + 0.2);
+      st.flake = fall > 0 ? 1 - prog(t, (T.all ? T.all.t0 : g.tCatch + 6) + 1, (T.all ? T.all.t0 : g.tCatch + 6) + 2.5) : 0; st.flakeFall = fall;
+      if (t > g.tCatch + 0.2 && t < g.tCatch + 0.9) st.hop = Math.max(st.hop, 0.4 * Math.sin(Math.PI * prog(t, g.tCatch + 0.2, g.tCatch + 0.9)));
+      st.sleep = T.outro ? prog(t, T.outro.t0 + 1.5, T.end + 0.4) : prog(t, T.end + 0.2, T.end + 1.4); if (st.sleep > 0.5) st.blink = 1;
+    },
+    lookAt(t, u) {
+      const P = M.FORMAT.portrait, g = PB_T(), [fx, fy] = PB_FLAKE();
+      if (t > g.tIce - 1 && t < g.tCatch - 1.3) return [fx, fy];
+      if (T.all && t > T.all.t0 + 0.5 && t < g.tStar + 3) { const [sx, sy] = PB_STAR(); return [sx, sy]; }
+      return P ? [790, 1420] : [1400, 640];
+    },
+    sky(ctx, t, u, pan) {
+      if (!T.kara2) return;
+      const P = M.FORMAT.portrait, g = PB_T(), dy = pan * H * 0.9;
+      const a2 = (LINES.find((L) => L.section === 'all2') || T.outro).t0;
+      // the guess: a smiling cloud sprinkling sugar into a sugar bowl (thought bubble)
+      if (T.animal1) {
+        const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+        if (q > 0.01) {
+          const [bx, by] = P ? [700, 1130] : [1640, 440], r = (P ? 130 : 120) * q;
+          ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+          for (const [qx, qy, rr] of (P ? [[780, 1420, 13], [745, 1320, 20]] : [[1460, 630, 12], [1520, 560, 18]])) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+          ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+          ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+          ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.95), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+          const cs = r / 120;
+          ctx.save(); ctx.translate(bx, by); ctx.scale(cs, cs);
+          // sugar grains falling from the little cloud into the bowl
+          for (let j = 0; j < 12; j++) { const ph = (t * 0.9 + j / 12) % 1, x = -34 + (j % 6) * 14 + 6 * Math.sin(ph * 6 + j), y = -28 + ph * 74;
+            ctx.save(); ctx.globalAlpha *= Math.sin(ph * Math.PI); ctx.translate(x, y); ctx.rotate(j + t); ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.fillRect(-4, -4, 8, 8); ctx.strokeRect(-4, -4, 8, 8); ctx.restore(); }
+          // the cloud
+          const cp = [[-38, -52, 22], [-12, -64, 28], [18, -60, 25], [42, -48, 18], [0, -44, 26]];
+          ctx.fillStyle = C.ink; for (const [px, py, pr] of cp) { ctx.beginPath(); ctx.arc(px, py + 3 * Math.sin(t * 2), pr + 3, 0, TAU); ctx.fill(); }
+          ctx.fillStyle = '#E8F1FF'; for (const [px, py, pr] of cp) { ctx.beginPath(); ctx.arc(px, py + 3 * Math.sin(t * 2), pr - 2, 0, TAU); ctx.fill(); }
+          ctx.save(); ctx.translate(2, -52 + 3 * Math.sin(t * 2)); cuteFace(ctx, 26, { happy: 1 }); ctx.restore();
+          // the sugar bowl with a spoon
+          ctx.save(); ctx.translate(0, 62); ctx.rotate(0.05 * Math.sin(t * 3));
+          ctx.strokeStyle = C.ink; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(14, -6); ctx.lineTo(44, -40); ctx.stroke(); ctx.strokeStyle = '#C9CED8'; ctx.lineWidth = 4; ctx.stroke();
+          ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(0, -6, 38, 10, 0, 0, TAU); ctx.fill();
+          aShape(ctx, () => { ctx.moveTo(-42, -8); ctx.quadraticCurveTo(-40, 30, 0, 30); ctx.quadraticCurveTo(40, 30, 42, -8); ctx.closePath(); }, '#FF9EC6', 4);
+          ctx.fillStyle = '#FFFFFF'; for (const xx of [-20, 0, 20]) { ctx.beginPath(); ctx.arc(xx, 12, 4, 0, TAU); ctx.fill(); }
+          ctx.restore();
+          ctx.restore();
+          for (let j = 0; j < 4; j++) star5(ctx, bx + (j < 2 ? -1 : 1) * r * (0.62 + 0.12 * (j % 2)), by - r * (0.25 - 0.3 * (j % 2)), 9 * cs * (0.8 + 0.3 * Math.sin(t * 5 + j)), '#FFD84A', t + j);
+          ctx.restore();
+        }
+      }
+      // the BIG snowflake: drifts in on "ice", zooms in on "six", its six arms light up one by one, then it rises and becomes a star
+      const [fx, fy, fr] = PB_FLAKE(), k = springU(u, U(g.tIce) - 0.3, SPRING.gentle);
+      if (k > 0.01 && t < g.tStar + 1) {
+        const zoom = 0.42 + 0.58 * E.outBack(prog(t, g.tSix - 0.2, g.tSix + 1.0), 1.4);
+        const up = T.all ? E.inOutSine(prog(t, T.all.t0 + 0.5, g.tStar)) : 0;
+        const [sx, sy] = PB_STAR(), x = lerp(fx, sx, up) + 10 * Math.sin(t * 0.9) * (1 - up), y = lerp(fy + 50 * (1 - E.outCubic(prog(t, g.tIce - 0.3, g.tIce + 1.6))), skyY(sy, pan), up) + 6 * Math.sin(t * 1.3);
+        const r = fr * Math.min(1.05, k) * zoom * (1 - 0.6 * up), fade = 1 - prog(t, g.tStar - 0.3, g.tStar + 0.5);
+        const dt = Math.max(0.3, (g.tWhite - g.tSix - 0.4) / 6), hi = [];
+        for (let i = 0; i < 6; i++) { const h = prog(t, g.tSix + 0.4 + i * dt, g.tSix + 0.65 + i * dt); hi.push(h * (1 - 0.6 * prog(t, g.tWhite + 1.5, g.tWhite + 3))); }
+        ctx.save(); ctx.globalAlpha = Math.min(1, k) * fade; ctx.translate(x, y);
+        haloGlow(ctx, r * 0.9, '200,235,255', 0.55);
+        pbFlake(ctx, 0, 0, r, 0.22 * t, '#FFFFFF', hi);
+        // count the arms: 1..6 pop up at the tips
+        const na = (1 - prog(t, T.animal2 ? T.animal2.t1 : g.tWhite + 6, (T.animal2 ? T.animal2.t1 : g.tWhite + 6) + 1)) * (1 - up);
+        if (na > 0.01) for (let i = 0; i < 6; i++) {
+          const kk = springU(u, U(g.tSix + 0.4 + i * dt), SPRING.bouncy); if (kk <= 0.01) continue;
+          const a = i * Math.PI / 3 - Math.PI / 2 + 0.22 * t;
+          ctx.save(); ctx.globalAlpha *= na; ctx.translate(Math.cos(a) * (r + 40), Math.sin(a) * (r + 40)); ctx.scale(kk, kk); otext(ctx, String(i + 1), 0, 16, P ? 50 : 46, '#FFD84A'); ctx.restore();
+        }
+        ctx.restore();
+      }
+      // words that explain it, in the clear space; gone before the last chorus
+      if (t < a2) {
+        const [lx, ly] = PB_LABEL(), fs = P ? 72 : 62;
+        ctx.save(); ctx.globalAlpha = 1 - prog(t, a2 - 1.2, a2);
+        const sw1 = 1 - prog(t, g.tSix - 0.4, g.tSix + 0.1);
+        if (sw1 > 0.01) { ctx.save(); ctx.globalAlpha *= sw1; label(ctx, u, U(g.tIce) + 0.1, lx, ly, 'TINY ICE', fs, '#BFE9FF', 'snowflakes are made of tiny bits of ice'); ctx.restore(); }
+        const sw2 = T.all ? 1 - prog(t, T.all.t0 + 0.2, T.all.t0 + 0.8) : 1;
+        if (t > g.tSix - 0.2 && sw2 > 0.01) { ctx.save(); ctx.globalAlpha *= sw2; label(ctx, u, U(g.tSix) + 0.3, lx, ly, 'SIX ARMS!', fs, '#FFD84A', 'most snowflakes have six arms'); ctx.restore(); }
+        if (T.all && t > T.all.t0 + 0.6) { const q = prog(t, T.all.t0 + 0.6, T.all.t0 + 1.2); ctx.save(); ctx.globalAlpha *= q; otext(ctx, 'no two look the same!', lx, ly, P ? 56 : 50, '#E8F4FF'); ctx.restore(); }
+        ctx.restore();
+      }
+    },
+    fore(ctx, t, u, pan) {
+      const g = PB_T(), ch = T.all ? prog(t, T.all.t0 - 1, T.all.t0 + 1) * (1 - prog(t, T.end, T.end + 3)) : 0;
+      const amt = (0.55 + 0.45 * ch) * (1 - 0.55 * prog(t, PAN0 + 2, PAN0 + 4));
+      pbSnow(ctx, t, amt);
+      // the snowflake that became a star stays in the night sky
+      const sk = prog(t, g.tStar - 0.4, g.tStar + 0.6);
+      if (sk > 0.01) { const [sx, sy] = PB_STAR(); bigStar(ctx, sx, skyY(sy, pan), M.FORMAT.portrait ? 34 : 30, sk * (1 - 0.3 * prog(t, PAN0 + 2.6, PAN0 + 3.6)), t); }
+    },
+  },
   koala: {
     animal: 'koala', tag: 'LITTLE KOALA', color: '#C8D3E8', title: [['Little', 'Koala'], ['and the', 'Sleepy', 'Night']],
     pos16: [1440, 900], s16: 1.05, pos9: [790, 1690], s9: 0.88, bye: 'Hush, hush, goodnight!',
@@ -996,5 +1099,43 @@ function KOALA_T() {   // when "grow" and "tidy" are sung in Kara's explanation
   const gw = wordsIn('kara2', /^grow/i)[0], tw = wordsIn('kara2', /^(tidy|minds)/i)[0];
   const tGrow = gw ? gw.t0 : T.kara2.t0 + 1.5, tTidy = tw ? tw.t0 : Math.max(tGrow + 3, (T.kara2.lines[1] || T.kara2.lines[0]).t0);
   return (_kt = { tGrow, tTidy });
+}
+const PB_FLAKE = () => (M.FORMAT.portrait ? [540, 840, 165] : [1010, 450, 145]);   // big snowflake x, y, radius
+const PB_LABEL = () => (M.FORMAT.portrait ? [540, 1150] : [990, 730]);
+const PB_STAR = () => (M.FORMAT.portrait ? [860, 600] : [1580, 250]);
+const a2T = () => (LINES.find((L) => L.section === 'all2') || T.outro || T.all).t0;
+let _pbt = null;
+function PB_T() {   // when "ice", "six", "white" (Kara) and "catch" (polar bear) are sung, and "star" in the first chorus
+  if (_pbt) return _pbt;
+  const iw = wordsIn('kara2', /^ice/i)[0], sw = wordsIn('kara2', /^six/i)[0], ww = wordsIn('kara2', /^white/i)[0], cw = wordsIn('animal2', /^catch/i)[0];
+  const tIce = iw ? iw.t0 : T.kara2.t0 + 1;
+  const tSix = sw ? sw.t0 : Math.max(tIce + 2.5, (T.kara2.lines[1] || T.kara2.lines[0]).t0);
+  const tWhite = ww ? ww.t1 : tSix + 3;
+  const tCatch = cw ? cw.t0 : (T.animal2 ? T.animal2.t0 + 6 : tSix + 10);
+  const stw = T.all ? T.all.lines.flatMap((L) => L.words).find((w) => /^star/i.test(w.w)) : null;
+  const tStar = stw ? stw.t0 : (T.all ? T.all.t0 + 9 : tCatch + 12);
+  return (_pbt = { tIce, tSix, tWhite, tCatch, tStar });
+}
+const PB_SNOW = Array.from({ length: 90 }, (_, i) => [hash01(i, 501), 0.55 + 0.6 * hash01(i, 502), hash01(i, 503), hash01(i, 504), i % 4 === 0]);
+function pbSnow(ctx, t, amt) {   // gentle snowfall in front of the scene; amt 0..1 brings in more flakes
+  const P = M.FORMAT.portrait;
+  PB_SNOW.forEach(([x0, sp, ph, sz, isFlake], i) => {
+    const a = i < 45 ? 1 : clamp((amt - 0.55) / 0.45 * 2 - (i - 45) / 45); if (a <= 0.01) return;
+    const y = ((t * sp * H * 0.085 + ph * (H + 80)) % (H + 80)) - 40, x = x0 * W + 28 * Math.sin(t * 0.8 + ph * 7);
+    ctx.save(); ctx.globalAlpha = a * Math.min(1, amt * 1.4) * 0.9;
+    if (isFlake) pbFlake(ctx, x, y, (P ? 12 : 11) + 7 * sz, t * 0.6 + i, '#FFFFFF', null, true);
+    else { ctx.beginPath(); ctx.arc(x, y, 3 + 4.5 * sz, 0, TAU); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(110,130,200,0.45)'; ctx.stroke(); }
+    ctx.restore();
+  });
+}
+function pbTree(ctx, x, y, s, n, t) {   // a little pine tree with snow on its branches
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  aShape(ctx, () => ctx.roundRect(-12, -40, 24, 44, 5), mixh('#8A5A3A', '#4A3E6A', n * 0.7), 5);
+  const gr = mixh('#3E9A72', '#24476A', n * 0.7), sn = mixh('#FFFFFF', '#C9D0F0', n * 0.6);
+  for (const [w0, y0, h0] of [[90, -30, 90], [72, -90, 80], [52, -145, 70]]) {
+    aShape(ctx, () => { ctx.moveTo(-w0, y0); ctx.lineTo(0, y0 - h0); ctx.lineTo(w0, y0); ctx.closePath(); }, gr, 5);
+    aShape(ctx, () => { ctx.moveTo(-w0 * 0.45, y0 - h0 * 0.55); ctx.lineTo(0, y0 - h0); ctx.lineTo(w0 * 0.45, y0 - h0 * 0.55); ctx.quadraticCurveTo(w0 * 0.2, y0 - h0 * 0.42, 0, y0 - h0 * 0.52); ctx.quadraticCurveTo(-w0 * 0.2, y0 - h0 * 0.42, -w0 * 0.45, y0 - h0 * 0.55); ctx.closePath(); }, sn, 4);
+  }
+  ctx.restore();
 }
 const CFG = CFGS[KEY];

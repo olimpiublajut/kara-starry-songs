@@ -28,7 +28,7 @@ const panK = (t) => E.inOutCubic(prog(t, PAN0, PAN0 + 4.5));
 
 const BFLY = [[0.2, 0.3, '#FF8FB1'], [0.55, 0.22, '#FFD166'], [0.8, 0.35, '#9BE7FF']];
 function dayLife(ctx, t) {   // butterflies and bobbing flowers while it is still day
-  const a = 1 - nightK(t + 8); if (a <= 0.01) return;
+  const a = 1 - nightK(t + 8); if (a <= 0.01 || CFG.noButterflies) return;
   BFLY.forEach(([x, y, c], i) => {
     const bx = (x * W + 140 * Math.sin(t * 0.5 + i * 2)) % W, by = y * H + 60 * Math.sin(t * 0.9 + i), flap = Math.abs(Math.sin(t * 10 + i));
     ctx.save(); ctx.globalAlpha = a; ctx.translate(bx, by); ctx.fillStyle = c; ctx.strokeStyle = C.ink; ctx.lineWidth = 3;

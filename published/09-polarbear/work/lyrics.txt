@@ -1,0 +1,25 @@
+# Little Polar Bear and the Snowflakes
+@ 24.4 34.0 kara1
+Little Polar Bear, white as snow,
+what is a snowflake? I'd love to know!
+@ 35.4 45.7 animal1
+Maybe it's sugar from the sky,
+sprinkled by clouds as they float by!
+@ 59.1 70.9 kara2
+It's tiny ice, so cold and bright,
+six little arms of sparkly white!
+@ 82.1 92.8 animal2
+Six little arms, so pretty and small,
+I'll catch one now before they fall!
+@ 94.9 117.6 all
+Snowflakes falling, soft and slow,
+dancing down on the hills below,
+every one is a frozen star,
+snowflakes twinkle where you are!
+@ 117.6 141.1 all2
+Snowflakes falling, soft and slow,
+dancing down on the hills below,
+every one is a frozen star,
+snowflakes twinkle where you are!
+@ 144.0 149.0 outro
+Soft and slow, goodnight!
