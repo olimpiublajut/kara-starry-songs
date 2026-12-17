@@ -1,7 +1,7 @@
 # Song top-up (runs only when the owner's computer is on)
 
 ElevenMusic (free plan) is only reachable through the owner's Chrome (Claude in Chrome extension) and its downloads land
-in `D:\KARA` on his computer (remote-devices tools: device_list_dir / device_stage_files). This task fills `queue/`
+in `C:\Users\Olimpiu\Downloads\KARA` on his laptop (Chrome "Browser 2", deviceId b8d6bf13-3b41-42b2-a7b7-f22606735872) (remote-devices tools: device_list_dir / device_stage_files). This task fills `queue/`
 so the cloud-only daily run always has songs. Free plan limits: **5 downloads per day**, and a limited number of
 generations (the Create button shows "N left"). Never subscribe, never enter payment or passwords.
 
@@ -36,7 +36,7 @@ generations (the Create button shows "N left"). Never subscribe, never enter pay
    type one space and press BackSpace (so the page registers the change), zoom to verify, then click Create.
    Several songs can be queued one after another.
 5. When a song is ready (title appears with takes A and B), open "More options" of take A -> Download.
-   The file appears in `D:\KARA` named after the auto title. Stage it with device_stage_files.
+   The file appears in `C:\Users\Olimpiu\Downloads\KARA` named after the auto title. Stage it with device_stage_files.
 6. Check it in the cloud: transcribe with faster-whisper large-v3-turbo (see pipeline/songs5/pipe.sh for the code).
    If a verse is missing or badly garbled, download take B instead (counts as one more download).
 7. Store it: `queue/NN-<key>/song.flac` (ffmpeg -c:a flac) + `meta.json` with keys
