@@ -23,6 +23,82 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  dolphin: {
+    animal: 'dolphin', tag: 'LITTLE DOLPHIN', color: '#9FE0FF', title: [['Little', 'Dolphin'], ['and the', 'Salty', 'Sea']],
+    pos16: [1420, 910], s16: 1.12, pos9: [800, 1665], s9: 0.92, bye: 'Splash, splash, goodnight!', noFlowers: true, noButterflies: true,
+    ground: '#5EC0EA', ground2: '#3E9FD6',
+    groundExtra(ctx, t, n) { dolSea(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = DOL_T();
+      st.wave = Math.max(0.9 * hopOn(allWords(/^(swish|play)/i), t, 0.9), sc === 'animal' ? 0.3 : 0.06);
+      st.hop = 0.5 * hopOn(allWords(/^(splash|splashing)/i), t, 0.5);
+      st.jump = Math.max(0, ...allWords(/^away/i).map((w) => Math.sin(Math.PI * clamp((t - w.t0 + 0.1) / 1.2))));
+      st.spout = bump(t, g.tSea + 0.6, 1.1) + (T.all ? bump(t, T.all.t0 + 0.4, 0.9) : 0);
+      st.sleep = T.outro ? prog(t, T.outro.t0 + 1.2, T.end + 0.6) : prog(t, T.end + 0.2, T.end + 1.4);
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.jump = 0; }
+    },
+    lookAt(t, u) {
+      const g = DOL_T(), [ox, oy, sc] = DOL_HILL();
+      if (T.kara2 && t > g.tRiver - 0.8 && t < g.tSea) return [ox - 20 * sc, oy - 250 * sc];
+      if (T.kara2 && t >= g.tSea && t < T.kara2.t1 + 1) return [ox + 150 * sc, oy + 60];
+      if (T.animal2 && t > T.animal2.t0 && t < T.animal2.t1 + 0.5) { const [cx, cy] = DOL_CLOUD(); return [cx, cy]; }
+      return M.FORMAT.portrait ? [800, 1450] : [1400, 700];
+    },
+    sky(ctx, t, u, pan) {
+      const P = M.FORMAT.portrait, dy = pan * H * 0.9, n = nightK(t);
+      dolHill(ctx, t, n, dy);
+      if (!T.kara2) return;
+      const g = DOL_T(), a2 = a2T();
+      // the dolphin's guess: a giant bag of chips salting the waves (thought bubble)
+      if (T.animal1) {
+        const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+        if (q > 0.01) {
+          const [bx, by] = P ? [700, 1090] : [1665, 430], r = (P ? 130 : 120) * q;
+          ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+          for (const [qx, qy, rr] of (P ? [[760, 1400, 13], [735, 1300, 20]] : [[1460, 650, 12], [1530, 570, 18]])) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+          ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+          ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+          ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.95), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+          const cs = r / 120;
+          ctx.save(); ctx.translate(bx, by); ctx.scale(cs, cs);
+          ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 112, 84, 0, 0, TAU); ctx.clip();
+          // little waves at the bottom of the bubble
+          ctx.fillStyle = '#5EC0EA'; ctx.beginPath(); ctx.moveTo(-130, 90); ctx.lineTo(-130, 36); for (let i = 0; i < 7; i++) { const xx = -130 + i * 40; ctx.quadraticCurveTo(xx + 20, 22 + 6 * Math.sin(t * 4 + i), xx + 40, 36); } ctx.lineTo(150, 90); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.stroke();
+          // salt grains and chips tumbling out of the bag into the waves
+          for (let j = 0; j < 14; j++) { const ph = (t * 0.8 + j / 14) % 1, x = -6 + (j % 7) * 12 + 18 * ph + 5 * Math.sin(ph * 7 + j), y = -24 + ph * 66;
+            ctx.save(); ctx.globalAlpha *= Math.sin(ph * Math.PI); ctx.translate(x, y); ctx.rotate(j + t * 2);
+            if (j % 4 === 0) aShape(ctx, () => ctx.ellipse(0, 0, 9, 6, 0, 0, TAU), '#FFD45A', 2.5); else { ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.fillRect(-4, -4, 8, 8); ctx.strokeRect(-4, -4, 8, 8); }
+            ctx.restore(); }
+          ctx.restore();
+          // the chip bag, tipped over, shaking
+          ctx.save(); ctx.translate(-34, -34); ctx.rotate(-2.2 + 0.12 * Math.sin(t * 9));
+          aShape(ctx, () => { ctx.moveTo(-30, -40); ctx.lineTo(30, -40); ctx.lineTo(36, 40); ctx.lineTo(-36, 40); ctx.closePath(); }, '#FF6F7F', 4);
+          ctx.fillStyle = '#FFD45A'; ctx.beginPath(); ctx.ellipse(0, 4, 20, 14, 0.3, 0, TAU); ctx.fill();
+          ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-30, -30); ctx.lineTo(30, -30); ctx.stroke();
+          ctx.restore();
+          ctx.restore();
+          for (let j = 0; j < 4; j++) star5(ctx, bx + (j < 2 ? -1 : 1) * r * (0.62 + 0.12 * (j % 2)), by - r * (0.25 - 0.3 * (j % 2)), 9 * cs * (0.8 + 0.3 * Math.sin(t * 5 + j)), '#FFD84A', t + j);
+          ctx.restore();
+        }
+      }
+      // the sun lifts water up into a little cloud; the salt stays in the sea
+      dolCloud(ctx, t, u, dy);
+      // words that explain it, above the hill; gone before the last chorus
+      if (t < a2) {
+        const [lx, ly] = DOL_LABEL(), fs = P ? 68 : 62;
+        ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = 1 - prog(t, a2 - 1.2, a2);
+        const A2 = T.animal2 || { t0: T.kara2.t1 + 2, t1: T.kara2.t1 + 10 };
+        const s1 = 1 - prog(t, g.tSea - 0.4, g.tSea + 0.1);
+        if (s1 > 0.01) { ctx.save(); ctx.globalAlpha *= s1; label(ctx, u, U(g.tRiver) + 0.1, lx, ly, 'RIVERS', fs, '#9FE0FF', 'carry tiny bits of salt from rocks'); ctx.restore(); }
+        const s2 = 1 - prog(t, A2.t0 - 0.2, A2.t0 + 0.4);
+        if (t > g.tSea - 0.2 && s2 > 0.01) { ctx.save(); ctx.globalAlpha *= s2; label(ctx, u, U(g.tSea) + 0.2, lx, ly, 'INTO THE SEA!', fs, '#FFD84A', 'the salt stays in the sea'); ctx.restore(); }
+        const s3 = T.all ? 1 - prog(t, T.all.t0 - 0.2, T.all.t0 + 0.4) : 1;
+        if (t > A2.t0 - 0.2 && s3 > 0.01) { ctx.save(); ctx.globalAlpha *= s3; label(ctx, u, U(A2.t0) + 0.2, lx, ly, 'WATER GOES UP', fs, '#FFFFFF', 'the sun lifts water, the salt stays'); ctx.restore(); }
+        ctx.restore();
+      }
+    },
+  },
   polarbear: {
     animal: 'polarbear', tag: 'LITTLE POLAR BEAR', color: '#BFE9FF', title: [['Little', 'Polar', 'Bear'], ['and the', 'Snowflakes']],
     pos16: [1400, 890], s16: 1.05, pos9: [790, 1690], s9: 0.9, bye: 'Soft and slow, goodnight!', noFlowers: true, noButterflies: true,
@@ -1136,6 +1212,151 @@ function pbTree(ctx, x, y, s, n, t) {   // a little pine tree with snow on its b
     aShape(ctx, () => { ctx.moveTo(-w0, y0); ctx.lineTo(0, y0 - h0); ctx.lineTo(w0, y0); ctx.closePath(); }, gr, 5);
     aShape(ctx, () => { ctx.moveTo(-w0 * 0.45, y0 - h0 * 0.55); ctx.lineTo(0, y0 - h0); ctx.lineTo(w0 * 0.45, y0 - h0 * 0.55); ctx.quadraticCurveTo(w0 * 0.2, y0 - h0 * 0.42, 0, y0 - h0 * 0.52); ctx.quadraticCurveTo(-w0 * 0.2, y0 - h0 * 0.42, -w0 * 0.45, y0 - h0 * 0.55); ctx.closePath(); }, sn, 4);
   }
+  ctx.restore();
+}
+// ---- dolphin: the salty sea. A hill with a river on the horizon, salt specks ride the river into the sea, the sun lifts water into a cloud
+const DOL_HZ = () => (M.FORMAT.portrait ? 1400 : 800);                       // the sea's horizon
+const DOL_HILL = () => (M.FORMAT.portrait ? [470, 1400, 0.8] : [850, 800, 1.0]);   // hill base centre x, y, scale
+const DOL_CLOUD = () => (M.FORMAT.portrait ? [830, 700] : [1215, 360]);
+const DOL_LABEL = () => (M.FORMAT.portrait ? [540, 1010] : [830, 410]);
+let _dolt = null;
+function DOL_T() {   // when "rivers", "rocks" and "sea" are sung in Kara's explanation
+  if (_dolt) return _dolt;
+  const f = (re) => { const w = wordsIn('kara2', re)[0]; return w ? w.t0 : null; };
+  const tRiver = f(/^river/i) ?? T.kara2.t0 + 0.3, tRocks = f(/^rock/i) ?? tRiver + 1.5;
+  const tSea = f(/^sea/i) ?? Math.max(tRiver + 3, (T.kara2.lines[1] || T.kara2.lines[0]).t0 + 0.6);
+  return (_dolt = { tRiver, tRocks, tSea });
+}
+let _dolRiver = null;
+function DOL_RIVER() {   // river centre line in hill-local units, sampled, with width
+  if (_dolRiver) return _dolRiver;
+  const c = [[-10, -258], [-62, -206], [12, -152], [-44, -98], [34, -48], [4, 0]], out = [];
+  for (let i = 0; i < c.length - 1; i++) {
+    const p0 = c[Math.max(0, i - 1)], p1 = c[i], p2 = c[i + 1], p3 = c[Math.min(c.length - 1, i + 2)];
+    for (let k = 0; k < 12; k++) { const s = k / 12, s2 = s * s, s3 = s2 * s;
+      const cr = (a, b, cc, d) => 0.5 * (2 * b + (-a + cc) * s + (2 * a - 5 * b + 4 * cc - d) * s2 + (-a + 3 * b - 3 * cc + d) * s3);
+      out.push([cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])]); }
+  }
+  out.push(c[c.length - 1]);
+  return (_dolRiver = out.map(([x, y], i) => [x, y, 7 + 20 * i / (out.length - 1)]));
+}
+function dolRiverAt(p) { const R = DOL_RIVER(), f = clamp(p) * (R.length - 1), i = Math.min(R.length - 2, Math.floor(f)), k = f - i; return [lerp(R[i][0], R[i + 1][0], k), lerp(R[i][1], R[i + 1][1], k)]; }
+const DOL_N = 24;
+function dolSpeck(i, t) {   // where salt speck i is: on the river, out in the sea, or not yet
+  if (!T.kara2) return null;
+  const g = DOL_T(), t0 = g.tRiver + 0.5 + i * 0.32, tr = 3.0, ts = 2.6;
+  if (t < t0) return null;
+  const [ox, oy, sc] = DOL_HILL(), h1 = hash01(i, 611), h2 = hash01(i, 612);
+  if (t < t0 + tr) { const [lx, ly] = dolRiverAt((t - t0) / tr); return { river: true, x: ox + lx * sc + 4 * Math.sin(t * 6 + i), y: oy + ly * sc, r: (4 + 3 * (t - t0) / tr) * (M.FORMAT.portrait ? 1.1 : 1), a: Math.min(1, (t - t0) * 4) }; }
+  const k = E.outCubic(clamp((t - t0 - tr) / ts)), P = M.FORMAT.portrait;
+  const tx = ox + (P ? (h1 - 0.35) * 760 : (h1 - 0.3) * 900), ty = DOL_HZ() + (P ? 40 + h2 * 330 : 30 + h2 * 200);
+  const x = lerp(ox + 4 * sc, tx, k) + 6 * Math.sin(t * 1.3 + i), y = lerp(oy + 6, ty, k) + 3 * Math.sin(t * 1.7 + i * 2);
+  const depth = clamp((y - DOL_HZ()) / (P ? 370 : 230));
+  return { river: false, x, y, r: 4 + 6 * depth, a: 1, settle: k };
+}
+function saltSpeck(ctx, x, y, r, a, t, i) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(i + 0.5 * Math.sin(t + i));
+  ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = C.ink; ctx.lineWidth = Math.max(1.5, r * 0.3); ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.strokeRect(-r, -r, 2 * r, 2 * r);
+  ctx.restore();
+  const tw = 0.5 + 0.5 * Math.sin(t * 5 + i * 1.9);
+  if (tw > 0.6) { ctx.save(); ctx.globalAlpha *= a * (tw - 0.6) * 2.5; star5(ctx, x + r * 1.2, y - r * 1.2, r * 1.1, '#FFF6C0', t + i); ctx.restore(); }
+}
+function dolHill(ctx, t, n, dy) {   // the green hill on the horizon with rocks, little trees and the river running down to the sea
+  const [ox, oy, sc] = DOL_HILL(), g = T.kara2 ? DOL_T() : null;
+  ctx.save(); ctx.translate(ox, oy + dy); ctx.scale(sc, sc);
+  const hill = () => { ctx.moveTo(-400, 30); ctx.lineTo(-380, 0); ctx.bezierCurveTo(-260, -120, -150, -300, -20, -300); ctx.bezierCurveTo(90, -300, 120, -170, 200, -170); ctx.bezierCurveTo(280, -180, 330, -80, 410, 0); ctx.lineTo(420, 30); ctx.closePath(); };
+  aShape(ctx, hill, mixh('#8BD17A', '#2A3F72', n * 0.9), 6);
+  ctx.save(); ctx.beginPath(); hill(); ctx.clip();
+  ctx.fillStyle = mixh('#A6DE8E', '#34508A', n * 0.9); ctx.beginPath(); ctx.ellipse(-80, -270, 150, 50, -0.15, 0, TAU); ctx.fill();
+  ctx.fillStyle = mixh('#6FBF63', '#22366A', n * 0.9); ctx.beginPath(); ctx.ellipse(120, -20, 320, 60, 0, 0, TAU); ctx.fill();
+  ctx.restore();
+  // little round trees
+  for (const [tx, ty, ts] of [[-230, -110, 1], [-160, -175, 0.85], [150, -150, 0.8], [290, -120, 1], [240, -150, 0.7]]) {
+    ctx.save(); ctx.translate(tx, ty); ctx.scale(ts, ts);
+    aShape(ctx, () => ctx.roundRect(-6, -10, 12, 26, 4), mixh('#8A5A3A', '#3A3360', n * 0.8), 4);
+    aShape(ctx, () => ctx.arc(0, -30, 26, 0, TAU), mixh('#4FAF5C', '#24406A', n * 0.85), 4); ctx.restore();
+  }
+  // the river (wider as it nears the sea), with flowing highlights
+  const R = DOL_RIVER(), glow = g ? bump(t, g.tRiver + 0.8, 1.6) : 0;
+  const strokeR = (w0, col) => { for (let i = 0; i < R.length - 1; i++) { ctx.beginPath(); ctx.moveTo(R[i][0], R[i][1]); ctx.lineTo(R[i + 1][0], R[i + 1][1]); ctx.lineWidth = R[i][2] + w0; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.stroke(); } };
+  if (glow > 0.01) strokeR(26 * glow, `rgba(255,236,140,${0.55 * glow})`);
+  strokeR(10, C.ink); strokeR(0, mixh('#74D2F7', '#3B55A2', n * 0.85));
+  ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - 0.6 * n)})`; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let k = 0; k < 6; k++) { const p = ((t * 0.12 + k / 6) % 1); const [x1, y1] = dolRiverAt(p), [x2, y2] = dolRiverAt(Math.min(1, p + 0.04)); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  // grey rocks at the spring; they sparkle on "rocks"
+  const rg = g ? bump(t, g.tRocks + 0.5, 1.4) : 0;
+  for (const [rx, ry, rr] of [[-58, -262, 22], [30, -274, 26], [54, -246, 18], [-84, -236, 16], [-120, -190, 14]]) {
+    aShape(ctx, () => ctx.ellipse(rx, ry, rr * 1.25, rr, 0, 0, TAU), mixh('#B8BCCB', '#4B4F7E', n * 0.8), 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(rx - rr * 0.35, ry - rr * 0.35, rr * 0.4, rr * 0.22, -0.4, 0, TAU); ctx.fill();
+    if (rg > 0.01) { ctx.save(); ctx.globalAlpha = rg; star5(ctx, rx + rr, ry - rr, 9, '#FFF6C0', t * 3 + rx); ctx.restore(); }
+  }
+  ctx.restore();
+  // salt specks riding down the river
+  if (T.kara2) { ctx.save(); ctx.translate(0, dy); for (let i = 0; i < DOL_N; i++) { const s = dolSpeck(i, t); if (s && s.river) saltSpeck(ctx, s.x, s.y, s.r, s.a, t, i); } ctx.restore(); }
+}
+function dolSea(ctx, t, n) {   // the sea from the horizon down (inside ground's pan translate), sun glitter by day, star sparkles at night
+  const P = M.FORMAT.portrait, hz = DOL_HZ();
+  const gr = ctx.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, mixh('#8FDBF6', '#2B3D8A', n)); gr.addColorStop(1, mixh('#2E8ED0', '#141D58', n));
+  ctx.fillStyle = gr; ctx.fillRect(0, hz, W, H + 400 - hz);
+  ctx.fillStyle = `rgba(255,255,255,${0.55 - 0.35 * n})`; ctx.fillRect(0, hz - 2, W, 5);
+  // golden glitter under the setting sun
+  const sy = lerp(pick(420, 880), pick(1150, 1900), E.inOutSine(prog(t, NIGHT0 - 15, NIGHT0 + 25))), sx = pick(1500, 820);
+  const sa = (1 - n) * clamp((hz + 60 - sy) / 200 + 0.6) * clamp((hz + 120 - sy) / 120);
+  if (sa > 0.01) for (let i = 0; i < 16; i++) { const yy = hz + 12 + i * (P ? 22 : 13), wd = (30 + i * 9) * (0.6 + 0.4 * Math.sin(t * 2 + i * 1.7)); ctx.fillStyle = `rgba(255,220,130,${sa * (0.75 - i * 0.035)})`; ctx.fillRect(sx - wd / 2 + 12 * Math.sin(t * 1.3 + i), yy, wd, 4); }
+  // gentle wave lines
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 22; i++) {
+    const y = hz + 24 + hash01(i, 621) * (H - hz - 30), x = ((hash01(i, 622) * W + t * (8 + 10 * hash01(i, 623))) % (W + 200)) - 100, w = 22 + 40 * (y - hz) / (H - hz);
+    ctx.strokeStyle = `rgba(255,255,255,${(0.35 + 0.25 * Math.sin(t * 1.6 + i)) * (1 - 0.6 * n)})`; ctx.lineWidth = 3 + 3 * (y - hz) / (H - hz);
+    ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x, y - 8, x + w, y); ctx.stroke();
+  }
+  // stars reflected in the sea at night
+  if (n > 0.01) for (let i = 0; i < 26; i++) { ctx.globalAlpha = n * (0.35 + 0.45 * Math.sin(t * 2 + i * 1.3)); star5(ctx, hash01(i, 631) * W, hz + 18 + hash01(i, 632) * (H - hz - 20), 3 + 3 * hash01(i, 633), '#FFF4C7', t * 0.3 + i); }
+  ctx.globalAlpha = 1;
+  // salt specks spread out in the sea and keep twinkling
+  if (T.kara2) for (let i = 0; i < DOL_N; i++) { const s = dolSpeck(i, t); if (s && !s.river) saltSpeck(ctx, s.x, s.y, s.r, 1 - 0.45 * n, t, i); }
+  // a sandy shore along the bottom with a shell and a starfish
+  const sand = mixh('#F4D9A0', '#4A4A7E', n * 0.85);
+  ctx.fillStyle = sand; ctx.beginPath();
+  if (P) { ctx.moveTo(0, 1838); ctx.bezierCurveTo(360, 1808, 720, 1860, 1080, 1832); ctx.lineTo(1080, H + 400); ctx.lineTo(0, H + 400); }
+  else { ctx.moveTo(0, 1000); ctx.bezierCurveTo(400, 980, 800, 1040, 1180, 1080); ctx.lineTo(1180, H + 400); ctx.lineTo(0, H + 400); }
+  ctx.closePath(); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.ink; ctx.stroke();
+  const [fx, fy] = P ? [960, 1878] : [950, 1052];
+  ctx.save(); ctx.translate(fx, fy); ctx.rotate(0.2 + 0.05 * Math.sin(t * 1.4));
+  aShape(ctx, () => { for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 9 : 22; k ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); }, mixh('#FF9E7A', '#9A6A9A', n * 0.7), 3.5);
+  ctx.restore();
+}
+function dolCloud(ctx, t, u, dy) {   // during the dolphin's second verse little drops rise from the sea into a cloud (the salt stays below)
+  if (!T.animal2) return;
+  const A2 = T.animal2, [cx0, cy0] = DOL_CLOUD(), a2 = a2T(), hz = DOL_HZ(), P = M.FORMAT.portrait;
+  const k = springU(u, U(A2.t0) - 0.3, SPRING.gentle) * (1 - prog(t, a2 - 1.5, a2));
+  if (k <= 0.01) return;
+  const [hx, hy, hs] = DOL_HILL();
+  const mv = T.all ? E.inOutSine(prog(t, T.all.t0 + 1, T.all.t0 + 4)) : 0;
+  const cx = lerp(cx0, hx - 10 * hs, mv), cy = lerp(cy0, hy - 300 * hs - (P ? 120 : 110), mv) + 6 * Math.sin(t * 1.4);
+  ctx.save(); ctx.translate(0, dy);
+  // rising drops
+  const rise = prog(t, A2.t0 - 0.2, A2.t0 + 0.6) * (1 - prog(t, A2.t1, A2.t1 + 1.5));
+  if (rise > 0.01) for (let i = 0; i < 12; i++) {
+    const ph = (t * 0.55 + i / 12) % 1, x = cx0 - (P ? 120 : 150) + hash01(i, 641) * (P ? 220 : 230) + 10 * Math.sin(t * 2 + i), y = lerp(hz + 10, cy0 + 50, Math.sin(ph * Math.PI / 2));
+    ctx.save(); ctx.globalAlpha = rise * Math.min(1, ph * 5, (1 - ph) * 4); ctx.translate(x, y); ctx.scale(1.3, 1.3);
+    aShape(ctx, () => { ctx.moveTo(0, -11); ctx.quadraticCurveTo(8, 3, 0, 8); ctx.quadraticCurveTo(-8, 3, 0, -11); }, '#BFEAFF', 2.5); ctx.restore();
+  }
+  // rain on the hill in the chorus line about the rivers
+  const rl = T.all ? (T.all.lines[2] || T.all.lines[0]) : null, rain = rl ? prog(t, rl.t0 - 0.5, rl.t0) * (1 - prog(t, rl.t1, rl.t1 + 1)) : 0;
+  if (rain > 0.01) for (let i = 0; i < 10; i++) {
+    const ph = (t * 1.3 + i / 10) % 1, x = cx - 70 + hash01(i, 651) * 140, y = cy + 40 + ph * 110 * hs;
+    ctx.save(); ctx.globalAlpha = rain * Math.min(1, ph * 6, (1 - ph) * 5); ctx.translate(x, y);
+    aShape(ctx, () => { ctx.moveTo(0, -9); ctx.quadraticCurveTo(6, 2, 0, 6); ctx.quadraticCurveTo(-6, 2, 0, -9); }, '#9FDCFF', 2); ctx.restore();
+  }
+  // the cloud with a happy face
+  const s = Math.min(1.08, k) * (P ? 1.1 : 1);
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); ctx.globalAlpha = Math.min(1, k);
+  const cp = [[-56, 6, 34], [-24, -18, 42], [20, -22, 40], [56, 2, 32], [0, 10, 40]];
+  ctx.fillStyle = C.ink; for (const [px, py, pr] of cp) { ctx.beginPath(); ctx.arc(px, py, pr + 4, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#FFFFFF'; for (const [px, py, pr] of cp) { ctx.beginPath(); ctx.arc(px, py, pr - 1, 0, TAU); ctx.fill(); }
+  ctx.translate(0, -2); cuteFace(ctx, 30, { happy: 1, blink: ((t + 0.7) % 3.9) < 0.13 ? 1 : 0 });
+  ctx.restore();
   ctx.restore();
 }
 const CFG = CFGS[KEY];

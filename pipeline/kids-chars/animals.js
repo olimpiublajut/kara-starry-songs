@@ -542,4 +542,65 @@ function polarbear(ctx, x, y, s, st = {}) {   // fluffy white polar bear cub sit
   ctx.restore();
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear };
+function dolphin(ctx, x, y, s, st = {}) {   // smiling light-blue dolphin rising out of small waves, facing left: y = water line; st.jump lifts it right out, st.spout = water spout from the blowhole
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0, jump = st.jump || 0, sleep = st.sleep || 0;
+  const skin = aMix('#7CC8F2', '#6A8FD0', n * 0.5), skinD = aMix('#56A9DE', '#4E6FB4', n * 0.5), belly = aMix('#EAF8FF', '#CBD5F0', n * 0.45);
+  const lift = hop * 40 + jump * 56, sway = 0.05 * Math.sin(t * 2.1) - 0.18 * jump * Math.sin(Math.PI * Math.min(1, jump)) + 0.06 * sleep;
+  const water = aMix('#3FA9DD', '#22357A', n * 0.75), waterL = aMix('#8FD6F5', '#4A5FA8', n * 0.7);
+  // a darker ring of water behind it
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.restore();
+  ctx.save(); ctx.translate(x, y - lift * s); ctx.scale(s, s); ctx.rotate(sway);
+  // back flipper (behind the body)
+  ctx.save(); ctx.translate(46, -84); ctx.rotate(0.5 + 0.12 * Math.sin(t * 3)); aShape(ctx, () => ctx.ellipse(18, 22, 18, 40, -0.6, 0, ATAU), skinD, 5); ctx.restore();
+  // dorsal fin on the back
+  aShape(ctx, () => { ctx.moveTo(60, -150); ctx.quadraticCurveTo(104, -168, 130, -150); ctx.quadraticCurveTo(100, -132, 92, -96); ctx.lineTo(70, -100); ctx.closePath(); }, skinD, 5);
+  // the long smiley snout (drawn before the head so the head covers its base)
+  aShape(ctx, () => { ctx.moveTo(-50, -176); ctx.quadraticCurveTo(-96, -172, -118, -152); ctx.quadraticCurveTo(-120, -136, -100, -134); ctx.quadraticCurveTo(-72, -130, -46, -126); ctx.closePath(); }, skin, 5);
+  // body: a plump bean leaning back, head round at the top
+  const body = () => { ctx.moveTo(-64, 40); ctx.bezierCurveTo(-82, -50, -84, -150, -36, -202); ctx.bezierCurveTo(-4, -236, 62, -230, 78, -180); ctx.bezierCurveTo(96, -120, 88, -40, 70, 40); ctx.closePath(); };
+  aShape(ctx, body, skin);
+  ctx.save(); ctx.beginPath(); body(); ctx.clip();
+  ctx.fillStyle = belly; ctx.beginPath(); ctx.ellipse(-44, -56, 40, 92, 0.1, 0, ATAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(10, -200, 30, 12, -0.3, 0, ATAU); ctx.fill();
+  ctx.restore();
+  ctx.beginPath(); body(); ctx.lineWidth = 6; ctx.strokeStyle = A_INK; ctx.lineJoin = 'round'; ctx.stroke();
+  // paint over the seam where the snout meets the head, keep the snout's belly colour line
+  ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(-56, -152, 14, 20, 0, 0, ATAU); ctx.fill();
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-58, -178); ctx.quadraticCurveTo(-66, -164, -60, -150); ctx.stroke();
+  // blowhole
+  ctx.fillStyle = A_INK; ctx.beginPath(); ctx.ellipse(16, -222, 9, 4, -0.1, 0, ATAU); ctx.fill();
+  // face: eyes, cheeks, a big smile along the snout that opens with the voice
+  ctx.save(); ctx.translate(-14, -178); aEyes(ctx, 22, 0, 12, { ...st, blink: Math.max(st.blink || 0, sleep > 0.5 ? 1 : 0) }); aCheeks(ctx, 34, 26, 10); ctx.restore();
+  const o = st.open || 0;
+  if (o < 0.08) { ctx.beginPath(); ctx.moveTo(-112, -146); ctx.quadraticCurveTo(-80, -130, -50, -140); ctx.lineWidth = 5; ctx.strokeStyle = A_INK; ctx.lineCap = 'round'; ctx.stroke(); }
+  else aShape(ctx, () => { ctx.moveTo(-110, -146); ctx.quadraticCurveTo(-80, -142, -50, -144); ctx.quadraticCurveTo(-70, -142 + 30 * o, -96, -140 + 18 * o); ctx.closePath(); }, '#7A1F3D', 4);
+  // front flipper waves
+  ctx.save(); ctx.translate(-50, -88); ctx.rotate(0.55 - 1.1 * w * (0.55 + 0.45 * Math.sin(t * 10)) - 0.3 * jump); aShape(ctx, () => ctx.ellipse(-8, 28, 17, 40, 0.5, 0, ATAU), skinD, 5); ctx.restore();
+  // water spout from the blowhole
+  const sp = st.spout || 0;
+  if (sp > 0.01) {
+    ctx.save(); ctx.translate(16, -228); ctx.globalAlpha = Math.min(1, sp * 1.5);
+    const h = 90 * sp;
+    aShape(ctx, () => { ctx.moveTo(-8, 0); ctx.quadraticCurveTo(-4, -h * 0.6, -10, -h); ctx.lineTo(10, -h); ctx.quadraticCurveTo(4, -h * 0.6, 8, 0); ctx.closePath(); }, waterL, 3.5);
+    for (const [dx, dy, r] of [[-26, -h - 6, 14], [0, -h - 16, 17], [26, -h - 6, 14], [-40, -h + 16, 9], [40, -h + 16, 9]]) aShape(ctx, () => ctx.arc(dx * (0.6 + 0.4 * sp), dy, r * sp, 0, ATAU), waterL, 3.5);
+    ctx.restore();
+  }
+  ctx.restore();
+  // small waves in front of its tummy (they stay at the water line), splash drops when it hops
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const crest = () => { ctx.moveTo(-150, 14); for (let i = 0; i < 7; i++) { const xx = -150 + i * 300 / 7, yy = (i === 6 ? 14 : -2 + 6 * Math.sin(t * 3 + (i + 1) * 1.3)); ctx.quadraticCurveTo(xx + 150 / 7, -16 + 5 * Math.sin(t * 3 + i * 1.3), xx + 300 / 7, yy); } };
+  const wg = ctx.createLinearGradient(0, -10, 0, 70); wg.addColorStop(0, water); wg.addColorStop(0.55, water); wg.addColorStop(1, 'rgba(63,169,221,0)');
+  ctx.beginPath(); crest(); ctx.quadraticCurveTo(0, 90, -150, 14); ctx.closePath(); ctx.fillStyle = wg; ctx.fill();
+  ctx.beginPath(); crest(); ctx.lineWidth = 5; ctx.strokeStyle = A_INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.beginPath(); crest(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.stroke();
+  ctx.strokeStyle = waterL; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { const xx = -90 + i * 60 + 10 * Math.sin(t * 1.5 + i); ctx.beginPath(); ctx.moveTo(xx, 22 + (i % 2) * 8); ctx.lineTo(xx + 30, 22 + (i % 2) * 8); ctx.stroke(); }
+  const spl = Math.max(hop, jump);
+  if (spl > 0.05) for (let i = 0; i < 7; i++) {
+    const side = i % 2 ? 1 : -1, k = (i >> 1) / 3, dx = side * (105 + 30 * k + 35 * spl), dy = -10 - (20 + 50 * (1 - k)) * spl;
+    aShape(ctx, () => ctx.arc(dx, dy, 6 + 5 * (1 - k) * spl, 0, ATAU), waterL, 3);
+  }
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin };

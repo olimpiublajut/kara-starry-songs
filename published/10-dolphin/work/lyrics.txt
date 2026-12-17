@@ -1,0 +1,25 @@
+# Little Dolphin and the Salty Sea
+@ 18.8 27.8 kara1
+Little Dolphin, splash and play,
+why is the sea so salty today?
+@ 37.2 46.5 animal1
+Maybe a giant spilled his chips
+and salted the waves with his fingertips!
+@ 51.4 62.2 kara2
+Rivers carry salt from rocks and land
+into the sea, over stones and sand!
+@ 70.6 79.8 animal2
+Salty waves, I love them so,
+swish, swish, swish, away I go!
+@ 89.3 108.0 all
+Splash, splash, in the sea,
+salty waves for you and me,
+rivers bring salt from far away,
+splashing in the sea all day!
+@ 108.0 126.8 all2
+Splash, splash, in the sea,
+salty waves for you and me,
+rivers bring salt from far away,
+splashing in the sea all day!
+@ 136.1 141.0 outro
+Splash, splash, goodnight!
