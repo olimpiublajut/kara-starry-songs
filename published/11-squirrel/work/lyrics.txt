@@ -1,0 +1,25 @@
+# Little Squirrel and the Hidden Nuts
+@ 19.5 28.5 kara1
+Little Squirrel, quick and small,
+why do you hide your nuts in fall?
+@ 37.9 47.8 animal1
+Maybe I'm playing hide and seek
+with acorns for the whole long week!
+@ 55.5 66.0 kara2
+In winter, food is hard to find,
+so you store your nuts and keep them in mind!
+@ 76.2 85.0 animal2
+Dig, dig, I'll hide one here,
+I'll find it again when winter's near!
+@ 88.2 108.9 all
+Hide a nut, dig, dig, dig,
+under a leaf and under a twig,
+when the snow comes, cold and white,
+squirrel's tummy is full tonight!
+@ 112.8 131.1 all2
+Hide a nut, dig, dig, dig,
+under a leaf and under a twig,
+when the snow comes, cold and white,
+squirrel's tummy is full tonight!
+@ 137.6 141.0 outro
+Dig, dig, goodnight!

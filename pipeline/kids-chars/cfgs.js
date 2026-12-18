@@ -23,6 +23,78 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  squirrel: {
+    animal: 'squirrel', tag: 'LITTLE SQUIRREL', color: '#FFB27A', title: [['Little', 'Squirrel'], ['and the', 'Hidden Nuts']],
+    pos16: [1470, 900], s16: 1.1, pos9: [840, 1665], s9: 0.88, bye: 'Dig, dig, goodnight!', noFlowers: true,
+    ground: '#B9C76A', ground2: '#A4B45C',
+    groundExtra(ctx, t, n) { sqGround(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = SQ_T();
+      st.wave = Math.max(0.9 * hopOn(allWords(/^(quick|seek|hide|twig)/i), t, 0.9), sc === 'animal' || sc === 'all' ? 0.3 : 0.08);
+      st.hop = Math.max(0.4 * hopOn(allWords(/^(small|week|full|tummy)/i), t, 0.45), 0.5 * bump(t, g.tBack + 1.15, 0.3));
+      st.dig = Math.max(hopOn(allWords(/^dig/i), t, 0.55), bump(t, g.tHere + 0.1, 0.5), bump(t, g.tBack - 0.2, 0.6));
+      st.acorn = t < g.tHere + 0.05 ? 1 : prog(t, g.tBack + 0.85, g.tBack + 1.1);
+      st.sleep = T.outro ? prog(t, T.outro.t0 + 1.2, T.end + 0.6) : prog(t, T.end + 0.2, T.end + 1.4);
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.dig = 0; }
+    },
+    lookAt(t, u) {
+      const P = M.FORMAT.portrait, g = SQ_T(), [bx, gy] = SQ_BED();
+      if (T.kara2 && t > g.tStore - 0.6 && t < (T.animal2 ? T.animal2.t1 : g.tStore + 8) + 0.5) return [bx, gy + 40];
+      if (t > g.tBack - 1.2 && t < g.tBack + 1.2) return [bx, gy + 40];
+      if (T.kara2 && t > g.tWinter - 0.5 && t < g.tStore - 0.6) { const [tx, ty] = SQ_TREE(); return [tx, ty]; }
+      return P ? [840, 1400] : [1470, 640];
+    },
+    sky(ctx, t, u, pan) {
+      const P = M.FORMAT.portrait, dy = pan * H * 0.9, n = nightK(t), g = SQ_T(), a2 = a2T();
+      sqTree(ctx, t, n, dy);
+      if (!T.kara2) return;
+      // the squirrel's guess: acorns playing hide and seek behind a big leaf (thought bubble)
+      if (T.animal1) {
+        const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+        if (q > 0.01) {
+          const [bx, by] = P ? [470, 1130] : [1500, 430], r = (P ? 130 : 120) * q;
+          ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+          for (const [qx, qy, rr] of (P ? [[700, 1400, 13], [610, 1310, 20]] : [[1440, 640, 12], [1470, 565, 18]])) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+          ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+          ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+          ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.95), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+          const cs = r / 120;
+          ctx.save(); ctx.translate(bx, by); ctx.scale(cs, cs);
+          // the seeker: an acorn with its eyes shut, counting
+          ctx.save(); ctx.translate(-48, 8 + 3 * Math.sin(t * 3)); sqAcorn(ctx, 0, 0, 26, -0.08); ctx.translate(0, 12); cuteFace(ctx, 15, { blink: 1 }); ctx.restore();
+          // the hider: peeks out from behind a big orange leaf
+          const peek = 0.5 + 0.5 * Math.sin(t * 2.4);
+          ctx.save(); ctx.translate(40 + 14 * peek, 14); ctx.rotate(0.25 * peek); sqAcorn(ctx, 0, 0, 24, 0); ctx.translate(0, 11); cuteFace(ctx, 14, { happy: 1 }); ctx.restore();
+          ctx.save(); ctx.translate(30, 14); ctx.rotate(-0.3);
+          aShape(ctx, () => { ctx.moveTo(0, -60); ctx.quadraticCurveTo(44, -30, 0, 58); ctx.quadraticCurveTo(-44, -30, 0, -60); }, '#F2A33A', 4);
+          ctx.strokeStyle = 'rgba(46,51,96,0.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(0, 64); ctx.stroke();
+          ctx.restore();
+          otext(ctx, '1, 2, 3...', -48, -50, 26, '#FFD84A');
+          ctx.restore();
+          for (let j = 0; j < 4; j++) star5(ctx, bx + (j < 2 ? -1 : 1) * r * (0.62 + 0.12 * (j % 2)), by - r * (0.25 - 0.3 * (j % 2)), 9 * cs * (0.8 + 0.3 * Math.sin(t * 5 + j)), '#FFD84A', t + j);
+          ctx.restore();
+        }
+      }
+      // words that explain it, in the clear space between Kara and the garden; gone before the last chorus
+      if (t < a2) {
+        const [lx, ly] = SQ_LABEL(), fs = P ? 72 : 64;
+        ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = 1 - prog(t, a2 - 1.2, a2);
+        const A2 = T.animal2 || { t0: g.tStore + 4, t1: g.tStore + 12 };
+        const s1 = 1 - prog(t, g.tStore - 0.4, g.tStore + 0.1);
+        if (s1 > 0.01) { ctx.save(); ctx.globalAlpha *= s1; label(ctx, u, U(g.tWinter) + 0.1, lx, ly, 'WINTER', fs, '#BFE9FF', 'food is hard to find'); ctx.restore(); }
+        const s2 = 1 - prog(t, A2.t0 - 0.3, A2.t0 + 0.2);
+        if (t > g.tStore - 0.2 && s2 > 0.01) { ctx.save(); ctx.globalAlpha *= s2; label(ctx, u, U(g.tStore) + 0.1, lx, ly, 'STORE NUTS!', fs, '#FFD84A', 'hide them for later'); ctx.restore(); }
+        const s3 = 1 - prog(t, g.tSnow - 0.3, g.tSnow + 0.2);
+        if (t > A2.t0 - 0.3 && s3 > 0.01) { ctx.save(); ctx.globalAlpha *= s3; label(ctx, u, U(A2.t0) + 0.1, lx, ly, 'AUTUMN: HIDE', fs, '#FFB27A', 'lots of nuts in lots of places'); ctx.restore(); }
+        if (t > g.tSnow - 0.3) label(ctx, u, U(g.tSnow) + 0.1, lx, ly, 'WINTER: FIND', fs, '#FFFFFF', 'dig them up and eat them');
+        ctx.restore();
+      }
+    },
+    fore(ctx, t, u, pan) {
+      const g = SQ_T(), amt = (0.55 * prog(t, g.tNear - 0.6, g.tNear + 1.6) + 0.45 * prog(t, g.tSnow - 0.6, g.tSnow + 1)) * (1 - 0.55 * prog(t, PAN0 + 2, PAN0 + 4));
+      if (amt > 0.01) pbSnow(ctx, t, amt);
+    },
+  },
   dolphin: {
     animal: 'dolphin', tag: 'LITTLE DOLPHIN', color: '#9FE0FF', title: [['Little', 'Dolphin'], ['and the', 'Salty', 'Sea']],
     pos16: [1420, 910], s16: 1.12, pos9: [800, 1665], s9: 0.92, bye: 'Splash, splash, goodnight!', noFlowers: true, noButterflies: true,
@@ -1358,5 +1430,109 @@ function dolCloud(ctx, t, u, dy) {   // during the dolphin's second verse little
   ctx.translate(0, -2); cuteFace(ctx, 30, { happy: 1, blink: ((t + 0.7) % 3.9) < 0.13 ? 1 : 0 });
   ctx.restore();
   ctx.restore();
+}
+// ---- squirrel: autumn oak, a cut-away of the soil where acorns get hidden (X marks the spot), snow covers it all, one acorn is dug back up
+const SQ_BED = () => (M.FORMAT.portrait ? [560, 1512, 150, 112] : [1120, 884, 200, 140]);   // x, soil top, half width, depth
+const SQ_SLOTS = () => (M.FORMAT.portrait ? [-95, 0, 95] : [-125, 0, 125]);                   // hiding spots (x offsets), slot 2 is nearest the squirrel
+const SQ_TREE = () => (M.FORMAT.portrait ? [905, 1110, 145, 1520] : [1770, 400, 185, 880]);    // canopy x, y, radius, ground y
+const SQ_LABEL = () => (M.FORMAT.portrait ? [540, 780] : [860, 560]);
+let _sqt = null;
+function SQ_T() {   // when the key words are sung: winter/store/mind (Kara), dig/here/winter's (squirrel), snow/tummy (first chorus)
+  if (_sqt) return _sqt;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const K2 = T.kara2 || { t0: 60, t1: 70 }, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 10 }, AL = T.all || { t0: A2.t1 + 2, t1: A2.t1 + 18 };
+  const tWinter = f('kara2', /^winter/i) ?? K2.t0 + 0.5;
+  const tStore = f('kara2', /^store/i) ?? (K2.lines[1] || K2.lines[0]).t0 + 0.6;
+  const tMind = f('kara2', /^mind/i) ?? K2.t1 - 0.6;
+  const tDig = f('animal2', /^dig/i) ?? A2.t0;
+  const tHere = f('animal2', /^here/i) ?? tDig + 2;
+  const tNear = f('animal2', /^winter/i) ?? f('animal2', /^near/i) ?? A2.t1 - 1;
+  const tSnow = f('all', /^snow/i) ?? AL.t0 + 8;
+  const tTum = f('all', /^(tummy|full)/i) ?? AL.t1 - 2;
+  return (_sqt = { tWinter, tStore, tMind, tDig, tHere, tNear, tSnow, tBack: tTum - 0.9 });
+}
+const sqSnowK = (t) => { const g = SQ_T(); return E.inOutSine(prog(t, g.tNear, g.tSnow + 1.2)); };
+function sqTree(ctx, t, n, dy) {   // the squirrel's oak: trunk with a knot hole, autumn canopy with acorns, snow caps in winter
+  const [tx, ty, R, gy] = SQ_TREE(), sk = sqSnowK(t), dim = (c) => mixh(c, '#3B3560', n * 0.55);
+  ctx.save(); ctx.translate(0, dy);
+  aShape(ctx, () => { ctx.moveTo(tx - 44, gy + 14); ctx.quadraticCurveTo(tx - 28, ty + R * 0.6, tx - 20, ty + 10); ctx.lineTo(tx + 20, ty + 10); ctx.quadraticCurveTo(tx + 28, ty + R * 0.6, tx + 44, gy + 14); ctx.closePath(); }, dim('#8A5A3C'), 6);
+  aShape(ctx, () => ctx.ellipse(tx + 4, ty + R * 1.05, 16, 22, 0, 0, TAU), dim('#4A3328'), 4);   // knot hole: the squirrel's home
+  const AUT = ['#F7C948', '#F2A33A', '#E8603C', '#D9483B', '#F5B841', '#9CC45A'];
+  const cl = [];
+  for (let i = 0; i < 14; i++) { const a = hash01(i, 611) * TAU, r = R * (0.15 + 0.62 * Math.sqrt(hash01(i, 612))); cl.push([tx + Math.cos(a) * r * 1.15, ty + Math.sin(a) * r * 0.82 - R * 0.05, R * (0.36 + 0.14 * hash01(i, 614)) * (1 + 0.02 * Math.sin(t * 1.3 + i)), i]); }
+  cl.sort((a, b) => a[1] - b[1]);
+  for (const [cx, cy, rr, i] of cl) {
+    aShape(ctx, () => ctx.arc(cx, cy, rr, 0, TAU), dim(AUT[i % AUT.length]), 5);
+    if (sk > 0.02) { ctx.save(); ctx.globalAlpha = sk; ctx.beginPath(); ctx.arc(cx, cy, rr - 3, Math.PI * 1.08, Math.PI * 1.92); ctx.quadraticCurveTo(cx, cy - rr * 0.45, cx - rr * 0.93, cy - rr * 0.3); ctx.fillStyle = mixh('#FFFFFF', '#C9D0F0', n * 0.6); ctx.fill(); ctx.restore(); }
+  }
+  // acorns hanging in the canopy (fewer once winter comes)
+  for (let i = 0; i < 6; i++) { const a = hash01(i, 621) * TAU, r = R * 0.75 * Math.sqrt(hash01(i, 622)); const k = 1 - sk * (i % 2); if (k < 0.05) continue;
+    ctx.save(); ctx.globalAlpha = k; sqAcorn(ctx, tx + Math.cos(a) * r, ty + Math.sin(a) * r * 0.7 + 10, 11, 0.2 * Math.sin(t * 2 + i), n); ctx.restore(); }
+  // in autumn daylight an acorn drops now and then
+  const day = 1 - n;
+  if (day > 0.05) for (let i = 0; i < 2; i++) {
+    const per = 5.5, ph = ((t + i * per / 2) / per) % 1, k = clamp(ph * 1.6);
+    const x = tx - R * 0.6 + i * R * 0.9 + 14 * Math.sin(ph * 9), y = lerp(ty + R * 0.4, gy + 6, E.inQuad(k));
+    ctx.save(); ctx.globalAlpha = day * (1 - prog(ph, 0.75, 0.95)); sqAcorn(ctx, x, y, 11, ph * 5, n); ctx.restore();
+  }
+  ctx.restore();
+}
+function sqGround(ctx, t, n) {   // (inside ground's pan translate) fallen leaves, snow cover, the soil cut-away with the hidden acorns
+  const P = M.FORMAT.portrait, top = P ? 1500 : 870, g = SQ_T(), sk = sqSnowK(t);
+  // fallen autumn leaves on the grass
+  const LC = ['#F7C948', '#F2A33A', '#E8603C', '#D9483B'];
+  for (let i = 0; i < 22; i++) { const x = hash01(i, 631) * W, y = top + 60 + hash01(i, 632) * (H - top - 70);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(hash01(i, 633) * 6 + 0.1 * Math.sin(t * 1.5 + i)); ctx.scale(1.1, 0.7);
+    aShape(ctx, () => { ctx.moveTo(0, -16); ctx.quadraticCurveTo(14, 0, 0, 16); ctx.quadraticCurveTo(-14, 0, 0, -16); }, mixh(LC[i % 4], '#3B3560', n * 0.6), 3); ctx.restore(); }
+  // the snow blanket
+  if (sk > 0.01) {
+    ctx.save(); ctx.globalAlpha = sk;
+    ctx.fillStyle = mixh('#F6F9FF', '#AEB9EA', n * 0.75);
+    ctx.beginPath(); ctx.moveTo(0, H + 400); ctx.lineTo(0, top + 34); ctx.bezierCurveTo(W * 0.3, top - 76, W * 0.65, top + 4, W, top - 26); ctx.lineTo(W, H + 400); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = mixh('#DDE8FA', '#98A4DC', n * 0.75);
+    ctx.beginPath(); ctx.moveTo(0, H + 400); ctx.lineTo(0, top + 140); ctx.bezierCurveTo(W * 0.4, top + 60, W * 0.7, top + 150, W, top + 90); ctx.lineTo(W, H + 400); ctx.closePath(); ctx.fill();
+    for (let i = 0; i < 14; i++) { const x = hash01(i, 641) * W, y = top + 50 + hash01(i, 642) * (H - top - 60); ctx.globalAlpha = sk * (0.5 + 0.5 * Math.sin(t * 2.5 + i * 1.7)); star5(ctx, x, y, 4 + 4 * hash01(i, 643), '#FFFFFF', i); }
+    ctx.restore();
+  }
+  // the cut-away window into the soil
+  const [bx, gy, bw, bh] = SQ_BED(), SL = SQ_SLOTS(), sy = gy + bh * 0.55;
+  const soil = mixh('#A8724A', '#4A3B5E', n * 0.7), soilD = mixh('#8A5A38', '#3B2F50', n * 0.7), soilL = mixh('#C48C5E', '#5A4A70', n * 0.7);
+  const win = () => { ctx.moveTo(bx - bw, gy); ctx.lineTo(bx + bw, gy); ctx.lineTo(bx + bw, gy + bh - 34); ctx.quadraticCurveTo(bx + bw, gy + bh, bx + bw - 34, gy + bh); ctx.lineTo(bx - bw + 34, gy + bh); ctx.quadraticCurveTo(bx - bw, gy + bh, bx - bw, gy + bh - 34); ctx.closePath(); };
+  aShape(ctx, win, soil, 6);
+  ctx.save(); ctx.beginPath(); win(); ctx.clip();
+  ctx.fillStyle = soilD; ctx.beginPath(); ctx.moveTo(bx - bw, gy + bh * 0.8); for (let x = -bw; x <= bw; x += 20) ctx.lineTo(bx + x, gy + bh * 0.8 + 8 * Math.sin(x * 0.05)); ctx.lineTo(bx + bw, gy + bh); ctx.lineTo(bx - bw, gy + bh); ctx.fill();
+  for (let i = 0; i < 16; i++) { ctx.fillStyle = i % 2 ? soilL : soilD; ctx.beginPath(); ctx.ellipse(bx + (hash01(i, 651) - 0.5) * bw * 1.85, gy + 18 + hash01(i, 652) * (bh - 28), 5 + 6 * hash01(i, 653), 4 + 3 * hash01(i, 654), hash01(i, 655) * 3, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = mixh(mixh('#A4B45C', '#243270', n), mixh('#F6F9FF', '#AEB9EA', n * 0.75), sk); ctx.fillRect(bx - bw, gy, bw * 2, 12 + 6 * sk);   // grass lip, snowy in winter
+  ctx.restore();
+  ctx.beginPath(); win(); ctx.lineWidth = 6; ctx.strokeStyle = A_INK; ctx.stroke();
+  // the three hiding spots: when each acorn goes in, and (slot 2) when it comes back out
+  const tin = [g.tStore + 0.1, g.tStore + 0.9, g.tHere + 0.1], acR = P ? 20 : 19;
+  for (let i = 0; i < 3; i++) { const k = prog(t, tin[i] + 0.6, tin[i] + 1.0) * (i === 2 ? 1 - prog(t, g.tBack, g.tBack + 0.4) : 1); if (k > 0.01) { ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = mixh('#E8B488', '#8A7AA8', n * 0.6); ctx.beginPath(); ctx.ellipse(bx + SL[i], sy + 4, acR * 1.9, acR * 1.6, 0, 0, TAU); ctx.fill(); ctx.restore(); } }   // a little burrow pocket around each hidden acorn
+  const [ax, ay] = APOS, pawY = ay - 80 * ASC;
+  for (let i = 0; i < 3; i++) {
+    const x = bx + SL[i], k = prog(t, tin[i], tin[i] + 0.8);
+    if (k <= 0) continue;
+    let px, py, rot = 0;
+    if (i < 2) { px = x; py = lerp(gy - (P ? 260 : 240), sy, E.inQuad(k)); rot = k * 3; if (k < 0.2) { ctx.save(); ctx.globalAlpha = k / 0.2; } }
+    else { px = lerp(ax - 10, x, k); py = lerp(pawY, sy, k) - Math.sin(Math.PI * k) * (P ? 150 : 140); rot = k * 5; }
+    let out = 0;
+    if (i === 2) { out = prog(t, g.tBack, g.tBack + 0.9); if (out > 0) { px = lerp(x, ax - 10, out); py = lerp(sy, pawY, out) - Math.sin(Math.PI * out) * (P ? 170 : 160); rot = 5 - out * 5; } if (out >= 1) continue; }
+    // dirt puff as it lands
+    const puff = bump(t, tin[i] + 0.8, 0.35) + (i === 2 ? bump(t, g.tBack + 0.05, 0.35) : 0);
+    if (puff > 0.02) for (let j = 0; j < 7; j++) { const a = -Math.PI * (0.1 + 0.8 * j / 6), d = 18 + 30 * puff; ctx.fillStyle = soilL; ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, gy - 4 + Math.sin(a) * d * 0.7, 6 * puff + 2, 0, TAU); ctx.fill(); }
+    sqAcorn(ctx, px, py, acR, rot, n);
+    if (i < 2 && k < 0.2) ctx.restore();
+    // a happy little face once it is tucked in
+    if (k >= 1 && out <= 0) { ctx.save(); ctx.translate(px, py + acR * 0.5); cuteFace(ctx, acR * 0.55, { blink: n > 0.6 ? 1 : (((t + i) % 3.9) < 0.13 ? 1 : 0), happy: n > 0.6 ? 0 : 1 }); ctx.restore(); }
+  }
+  // X marks the spot: the squirrel remembers where each one is
+  for (let i = 0; i < 3; i++) {
+    const t0 = i < 2 ? g.tMind + 0.1 + i * 0.25 : g.tHere + 1.0, k = springU(U(t), U(t0), SPRING.bouncy) * (i === 2 ? 1 - prog(t, g.tBack - 0.3, g.tBack) : 1);
+    if (k <= 0.01) continue;
+    const x = bx + SL[i], y = gy - 16 + 3 * Math.sin(t * 2 + i), r = (P ? 15 : 14) * k;
+    ctx.save(); ctx.translate(x, y); ctx.lineCap = 'round';
+    for (const [w, c] of [[13, A_INK], [7, mixh('#E8403C', '#C86A9A', n * 0.4)]]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(-r, -r * 0.7); ctx.lineTo(r, r * 0.7); ctx.moveTo(r, -r * 0.7); ctx.lineTo(-r, r * 0.7); ctx.stroke(); }
+    ctx.restore();
+  }
 }
 const CFG = CFGS[KEY];
