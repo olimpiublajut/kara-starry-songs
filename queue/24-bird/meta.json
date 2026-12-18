@@ -1,0 +1,52 @@
+{
+ "key": "bird",
+ "animal": "little bird (a small round songbird with soft brown-and-cream feathers and a happy face)",
+ "topic": "the wind",
+ "tag": "LITTLE BIRD",
+ "title": "Little Bird and the Wind",
+ "long_title": "Little Bird and the Wind 🐦🍃 What Is the Wind? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "What Is the Wind? 🍃🐦 Little Bird and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "All Songs",
+  "Bedtime",
+  "Learn the Sky"
+ ],
+ "fact": "Wind is moving air: the sun warms the air, warm air rises, and cooler air rushes in to take its place.",
+ "scene_idea": "A treetop at dusk: the sun warms the air, which floats up in soft glowing swirls while cool blue air rushes in underneath; the branches sway and gently rock the little bird's nest to sleep.",
+ "lyrics": {
+  "kara1": [
+   "Little Bird, up in the tree,",
+   "what is the wind that I can't see?"
+  ],
+  "animal1": [
+   "Maybe a giant blows on the sky,",
+   "puffing his cheeks as the clouds float by!"
+  ],
+  "kara2": [
+   "The sun warms the air, it floats up high,",
+   "cool air rushes in, and the wind blows by!"
+  ],
+  "animal2": [
+   "Tweet! The wind will rock my nest,",
+   "goodnight now, it's time to rest!"
+  ],
+  "all": [
+   "Whoosh, whoosh, soft and slow,",
+   "moving air is the wind, you know,",
+   "rocking the branches to and fro,",
+   "hush now, little one, off we go!"
+  ],
+  "all2": [
+   "Whoosh, whoosh, soft and slow,",
+   "moving air is the wind, you know,",
+   "rocking the branches to and fro,",
+   "hush now, little one, off we go!"
+  ],
+  "outro": [
+   "Tweet, tweet, goodnight!"
+  ]
+ },
+ "note": "Sung as written (ElevenMusic take A, \"Meadow Lullaby Trade\"); \"Tweet\" is transcribed as \"Tweed\"; second chorus starts \"Whoosh, soft and slow\" (one whoosh may be swallowed); a repeated \"hush now... off we go\" ad-lib and soft \"tweet\" echoes after the outro (~158-174 s).",
+ "added": "2026-12-18"
+}

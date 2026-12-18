@@ -1,0 +1,51 @@
+{
+ "key": "seahorse",
+ "animal": "seahorse (a little golden-orange seahorse with a curly tail and big friendly eyes)",
+ "topic": "the ocean floor",
+ "tag": "LITTLE SEAHORSE",
+ "title": "Little Seahorse and the Ocean Floor",
+ "long_title": "Little Seahorse and the Ocean Floor 🌊🐠 Who Lives at the Bottom of the Sea? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "Who Lives at the Bottom of the Sea? 🐚🌊 Little Seahorse and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "All Songs",
+  "Bedtime"
+ ],
+ "fact": "Crabs, starfish, sea snails and coral reefs full of little fish live on the sea floor; seahorses curl their tails around seaweed to hold on.",
+ "scene_idea": "Soft blue light on the sea floor: a crab, a starfish and a snail creep past the coral reef where little fish settle down to sleep, and the seahorse curls its tail around a swaying seaweed stem.",
+ "lyrics": {
+  "kara1": [
+   "Little Seahorse, deep and blue,",
+   "who lives at the bottom of the sea with you?"
+  ],
+  "animal1": [
+   "Maybe a castle of jelly and cake,",
+   "where sleepy pirates never wake!"
+  ],
+  "kara2": [
+   "Crabs and starfish, snails that creep,",
+   "and coral reefs where little fish sleep!"
+  ],
+  "animal2": [
+   "Blub! I curl my tail on the seaweed tight,",
+   "rocking with the waves, goodnight!"
+  ],
+  "all": [
+   "Down, down, under the sea,",
+   "starfish, crab and anemone,",
+   "swaying softly, one, two, three,",
+   "sleep on the ocean floor with me!"
+  ],
+  "all2": [
+   "Down, down, under the sea,",
+   "starfish, crab and anemone,",
+   "swaying softly, one, two, three,",
+   "sleep on the ocean floor with me!"
+  ],
+  "outro": [
+   "Blub, blub, goodnight!"
+  ]
+ },
+ "note": "Sung as written (ElevenMusic take A, \"Seahorse Serenade\"); long intro with \"Little seahorse\" sung early (~0-26 s); \"Blub\" in verse 4 is transcribed as \"Blood\"; soft unclear humming after the outro (~157-170 s).",
+ "added": "2026-12-18"
+}
