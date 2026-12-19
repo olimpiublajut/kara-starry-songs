@@ -655,4 +655,68 @@ function squirrel(ctx, x, y, s, st = {}) {   // red-brown squirrel sitting up, b
   ctx.restore();
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel };
+function bflyWingU(ctx) {   // right upper wing, root at (0, 0): a big rounded sail reaching up and out
+  ctx.moveTo(4, 6); ctx.bezierCurveTo(10, -60, 60, -132, 128, -138); ctx.bezierCurveTo(176, -142, 196, -104, 182, -70);
+  ctx.bezierCurveTo(170, -36, 120, -4, 4, 6); ctx.closePath();
+}
+function bflyWingL(ctx) {   // right lower wing, root at (0, 0): a smaller round paddle below
+  ctx.moveTo(4, -4); ctx.bezierCurveTo(70, -10, 138, 14, 132, 62); ctx.bezierCurveTo(126, 104, 70, 112, 40, 86);
+  ctx.bezierCurveTo(18, 66, 6, 30, 4, -4); ctx.closePath();
+}
+function butterfly(ctx, x, y, s, st = {}) {   // orange-and-blue butterfly hovering, seen from the front: small round body, big friendly face, curly antennae; st.land (0..1) sets it down on a flower, st.sleep folds the wings up
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0, sleep = st.sleep || 0, land = Math.max(st.land || 0, sleep);
+  const bob = (1 - land) * 12 * Math.sin(t * 2.4);
+  ctx.save(); ctx.translate(x, y - ((1 - land) * 46 + bob + hop * 40) * s); ctx.scale(s, s);
+  const orange = aMix('#FFA43A', '#D99A6A', n * 0.45), orangeD = aMix('#F27A1F', '#B9785F', n * 0.45);
+  const blue = aMix('#4FA6F2', '#5A7FC8', n * 0.4), blueD = aMix('#2F7FD6', '#43609E', n * 0.4);
+  const body = aMix('#6A58B8', '#54498E', n * 0.4), head = aMix('#9583DE', '#7E72B8', n * 0.4), yel = aMix('#FFE27A', '#D9C78A', n * 0.4);
+  // soft shadow on the ground while hovering
+  if (land < 0.95) { ctx.save(); ctx.globalAlpha = 0.16 * (1 - land); ctx.fillStyle = '#2E2A4F'; ctx.beginPath(); ctx.ellipse(0, 46 + bob, 90 - bob, 12, 0, 0, ATAU); ctx.fill(); ctx.restore(); }
+  // wing flap: front view, so a flap narrows the wings; folded upright when asleep
+  const flapSpeed = 4.5 + 2 * w, amp = 0.15 + 0.25 * w;
+  const open = (1 - amp) + amp * (0.5 + 0.5 * Math.cos(t * flapSpeed));
+  const kx = lerpA(open, 0.52, sleep), lift = 0.14 * sleep;
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.translate(d * 8, -112); ctx.scale(d * kx, 1);
+    // lower wing
+    ctx.save(); ctx.rotate(-lift * 0.6);
+    aShape(ctx, () => bflyWingL(ctx), blue, 6);
+    ctx.save(); ctx.beginPath(); bflyWingL(ctx); ctx.clip();
+    ctx.fillStyle = blueD; ctx.beginPath(); ctx.ellipse(110, 80, 70, 52, 0.5, 0, ATAU); ctx.fill();
+    ctx.restore();
+    aShape(ctx, () => ctx.arc(72, 44, 15, 0, ATAU), yel, 4);
+    ctx.restore();
+    // upper wing
+    ctx.save(); ctx.rotate(-lift);
+    aShape(ctx, () => bflyWingU(ctx), orange, 6);
+    ctx.save(); ctx.beginPath(); bflyWingU(ctx); ctx.clip();
+    ctx.fillStyle = orangeD; ctx.beginPath(); ctx.ellipse(40, -20, 46, 34, -0.6, 0, ATAU); ctx.fill();
+    ctx.fillStyle = blue; ctx.beginPath(); ctx.moveTo(60, -170); ctx.bezierCurveTo(150, -175, 230, -120, 200, -40); ctx.lineTo(160, -54); ctx.bezierCurveTo(176, -100, 150, -124, 104, -128); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); bflyWingU(ctx); ctx.lineWidth = 6; ctx.strokeStyle = A_INK; ctx.stroke();
+    ctx.fillStyle = '#FFFFFF'; for (const [px, py, r] of [[138, -112, 8], [166, -86, 6.5], [112, -122, 6]]) { ctx.beginPath(); ctx.arc(px, py, r, 0, ATAU); ctx.fill(); }
+    ctx.restore();
+    ctx.restore();
+  }
+  // little legs holding on when landed
+  if (land > 0.05) { ctx.save(); ctx.globalAlpha = land; ctx.strokeStyle = A_INK; ctx.lineWidth = 5; ctx.lineCap = 'round'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * 10, -30); ctx.quadraticCurveTo(d * 22, -14, d * 20, 0); ctx.stroke(); } ctx.restore(); }
+  // small round body
+  aShape(ctx, () => ctx.ellipse(0, -72, 30, 54, 0, 0, ATAU), body);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, -72, 30, 54, 0, 0, ATAU); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 6; for (const yy of [-84, -62, -40]) { ctx.beginPath(); ctx.moveTo(-30, yy); ctx.quadraticCurveTo(0, yy + 9, 30, yy); ctx.stroke(); } ctx.restore();
+  // curly antennae
+  for (const d of [-1, 1]) {
+    const sw = 0.1 * Math.sin(t * 2.6 + d) + 0.18 * w * Math.sin(t * 11 + d) - 0.12 * sleep;
+    ctx.save(); ctx.translate(d * 20, -206); ctx.rotate(d * (0.3 + sw));
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(d * 4, -34, d * 16, -54); ctx.stroke();
+    aShape(ctx, () => ctx.arc(d * 18, -60, 10, 0, ATAU), orangeD, 4); ctx.restore();
+  }
+  // big round head
+  aShape(ctx, () => ctx.ellipse(0, -160, 56, 52, 0, 0, ATAU), head);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.ellipse(-22, -190, 14, 8, -0.4, 0, ATAU); ctx.fill();
+  aEyes(ctx, 22, -164, 12.5, st);
+  aCheeks(ctx, 38, -140, 10);
+  aMouth(ctx, 0, -134, 8, st.open || 0);
+  ctx.restore();
+}
+function lerpA(a, b, k) { return a + (b - a) * k; }
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly };

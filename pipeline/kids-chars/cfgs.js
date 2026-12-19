@@ -23,6 +23,28 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  butterfly: {
+    animal: 'butterfly', tag: 'LITTLE BUTTERFLY', color: '#FFB347', title: [['Little', 'Butterfly'], ['and the', 'Caterpillar']],
+    pos16: [1640, 790], s16: 0.82, pos9: [850, 1585], s9: 0.74, bye: 'Flutter, flutter, goodnight!', noButterflies: true,
+    groundExtra(ctx, t, n) { bfGarden(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = BF_T();
+      st.wave = Math.max(0.9 * hopOn(allWords(/^(flutter|fly|flight)/i), t, 0.9), sc === 'animal' || sc === 'all' ? 0.45 : 0.12);
+      st.hop = Math.max(0.4 * hopOn(allWords(/^(free|new|sky|bright)\b/i), t, 0.5), 0.6 * bump(t, g.tArrive + 0.15, 0.3));
+      const o0 = T.outro ? T.outro.t0 : T.end;
+      st.land = E.inOutSine(prog(t, o0 - 2.2, o0 - 0.2));
+      st.sleep = T.outro ? prog(t, T.outro.t0 + 1.2, T.end + 0.6) : prog(t, T.end + 0.2, T.end + 1.4);
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.wave = 0; }
+    },
+    lookAt(t, u) {
+      const P = M.FORMAT.portrait, g = BF_T(), G = bfGeo();
+      if (T.kara2 && t > g.tEgg - 0.5 && t < g.tChrys - 0.4) { const [x, y] = bfOnLeaf(G.leafA, 0.6, 0); return [x, y]; }
+      if (T.kara2 && t >= g.tChrys - 0.4 && t < g.tFly) return [G.hang[0], G.hang[1] + 60];
+      return P ? [850, 1400] : [1640, 600];
+    },
+    sky(ctx, t, u, pan) { bfSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { bfFore(ctx, t, u, pan); },
+  },
   squirrel: {
     animal: 'squirrel', tag: 'LITTLE SQUIRREL', color: '#FFB27A', title: [['Little', 'Squirrel'], ['and the', 'Hidden Nuts']],
     pos16: [1470, 900], s16: 1.1, pos9: [840, 1665], s9: 0.88, bye: 'Dig, dig, goodnight!', noFlowers: true,
@@ -1536,3 +1558,249 @@ function sqGround(ctx, t, n) {   // (inside ground's pan translate) fallen leave
   }
 }
 const CFG = CFGS[KEY];
+// ---------------------------------------------------------------- butterfly: the life-cycle plant (egg -> caterpillar -> chrysalis -> butterfly) and the night flower
+const BF_PLANT = () => (M.FORMAT.portrait ? [540, 1505, 390] : [1185, 885, 430]);   // stem base x, ground y, plant height
+const BF_LABEL = () => (M.FORMAT.portrait ? [540, 770] : [745, 560]);
+const BF_ROW = () => (M.FORMAT.portrait ? [540, 960, 190, 58] : [760, 430, 140, 48]);   // cycle row centre x, y, spacing, badge radius
+const BF_BUBBLE = () => (M.FORMAT.portrait ? [760, 1110, 130] : [1590, 410, 120]);
+let _bft = null;
+function BF_T() {   // when the key words are sung
+  if (_bft) return _bft;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : 1e9; };
+  const K2 = T.kara2, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 10 }, AL = T.all || { t0: A2.t1 + 2, t1: A2.t1 + 20 };
+  const g = {};
+  g.tEgg = K2.t0 - 1.2;
+  g.tCat = f('kara2', /^caterp/i); if (g.tCat > 1e8) g.tCat = K2.t0 + 0.8;
+  g.tMunch = f('kara2', /^munch/i); if (g.tMunch > 1e8) g.tMunch = g.tCat + 1.4;
+  g.tSlept = f('kara2', /^(slept|sleep)/i); if (g.tSlept > 1e8) g.tSlept = (K2.t0 + K2.t1) / 2 + 1;
+  g.tChrys = f('kara2', /^chrys/i); if (g.tChrys > 1e8 || g.tChrys < g.tSlept) g.tChrys = g.tSlept + 1.0;
+  g.tChrys = Math.max(g.tChrys, g.tSlept + 0.9);
+  g.tOpen = A2.t0 + 0.5;
+  g.tFly = f('animal2', /^fly/i); if (g.tFly > 1e8) g.tFly = A2.t0 + 2.5;
+  g.tFly = Math.max(g.tFly, g.tOpen + 1.6);
+  g.tArrive = g.tFly + 1.7;
+  // the cycle row in the first chorus: egg, munch, sleep, then the butterfly on "see"/"beautiful"/"change"
+  const r = [f('all', /^egg/i), f('all', /^munch/i), f('all', /^sleep/i), Math.min(f('all', /^see/i), f('all', /^beaut/i), f('all', /^change/i))];
+  const fb = [AL.t0 + 2, AL.t0 + 6, AL.t0 + 8, AL.t0 + 10];
+  g.row = r.map((x, i) => (x > 1e8 ? fb[i] : x));
+  for (let i = 1; i < 4; i++) g.row[i] = Math.max(g.row[i], g.row[i - 1] + 0.6);
+  _bft = g; return g;
+}
+const bfA2 = () => (LINES.find((L) => L.section === 'all2') || T.outro || T.all).t0;
+// plant geometry in world coordinates
+function bfGeo() {
+  const [bx, gy, Hh] = BF_PLANT();
+  const leafA = { x: bx, y: gy - 0.45 * Hh, a: -0.22, L: 0.42 * Hh };
+  const leafB = { x: bx, y: gy - 0.24 * Hh, a: Math.PI + 0.32, L: 0.3 * Hh };
+  const twig0 = [bx, gy - 0.8 * Hh], twig1 = [bx - 0.36 * Hh, gy - 0.87 * Hh];
+  const hang = [bx - 0.27 * Hh, gy - 0.853 * Hh];
+  return { bx, gy, Hh, leafA, leafB, twig0, twig1, hang, sc: Hh / 430 };
+}
+const bfOnLeaf = (lf, p, off) => [lf.x + Math.cos(lf.a) * p * lf.L - Math.sin(lf.a) * off, lf.y + Math.sin(lf.a) * p * lf.L + Math.cos(lf.a) * off];
+function bfLeafPath(ctx, L) { ctx.moveTo(0, 0); ctx.quadraticCurveTo(L * 0.45, -L * 0.36, L, 0); ctx.quadraticCurveTo(L * 0.45, L * 0.36, 0, 0); ctx.closePath(); }
+const BF_BITES = [[0.93, -0.05, 0.085], [0.83, -0.15, 0.08], [0.72, -0.17, 0.075], [0.62, -0.165, 0.07]];
+let _bfLeafCv = null;
+function bfLeaf(ctx, lf, col, bites) {   // a leaf; bites (0..4) are eaten out of its upper edge (drawn on a small offscreen canvas)
+  const L = lf.L;
+  if (bites <= 0.01) { ctx.save(); ctx.translate(lf.x, lf.y); ctx.rotate(lf.a); aShape(ctx, () => bfLeafPath(ctx, L), col, 5); ctx.strokeStyle = 'rgba(46,51,96,0.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(L * 0.85, 0); ctx.stroke(); ctx.restore(); return; }
+  const pad = 20, cw = Math.ceil(L + pad * 2), ch = Math.ceil(L * 0.8 + pad * 2);
+  if (!_bfLeafCv || _bfLeafCv.width !== cw || _bfLeafCv.height !== ch) { _bfLeafCv = document.createElement('canvas'); _bfLeafCv.width = cw; _bfLeafCv.height = ch; }
+  const o = _bfLeafCv.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, cw, ch); o.translate(pad, ch / 2);
+  aShape(o, () => bfLeafPath(o, L), col, 5);
+  o.strokeStyle = 'rgba(46,51,96,0.35)'; o.lineWidth = 3; o.beginPath(); o.moveTo(6, 0); o.lineTo(L * 0.85, 0); o.stroke();
+  const list = BF_BITES.map(([px, py, r], i) => [px * L, py * L, r * L * clamp(bites - i)]).filter((b) => b[2] > 0.5);
+  o.globalCompositeOperation = 'destination-out'; for (const [x, y, r] of list) { o.beginPath(); o.arc(x, y, r, 0, TAU); o.fill(); }
+  o.globalCompositeOperation = 'source-over';
+  o.save(); o.beginPath(); bfLeafPath(o, L); o.clip(); o.strokeStyle = A_INK; o.lineWidth = 5; for (const [x, y, r] of list) { o.beginPath(); o.arc(x, y, r + 1.5, 0, TAU); o.stroke(); } o.restore();
+  ctx.save(); ctx.translate(lf.x, lf.y); ctx.rotate(lf.a); ctx.drawImage(_bfLeafCv, -pad, -ch / 2); ctx.restore();
+}
+function bfEgg(ctx, x, y, r, st = {}) {   // a tiny cream egg with a sleepy face; st.crack 0..1 splits it open
+  const cr = st.crack || 0;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(st.rot || 0);
+  const col = '#FFF4D2';
+  if (cr < 0.05) {
+    aShape(ctx, () => ctx.ellipse(0, -r * 1.15, r, r * 1.2, 0, 0, TAU), col, Math.max(3, r * 0.22));
+    ctx.save(); ctx.translate(0, -r * 1.05); cuteFace(ctx, r * 0.95, { blink: st.blink ?? 1, happy: st.happy }); ctx.restore();
+  } else {   // two shell halves falling apart
+    ctx.globalAlpha *= 1 - clamp((cr - 0.4) / 0.6);
+    for (const d of [-1, 1]) { ctx.save(); ctx.translate(d * r * 0.9 * cr, r * 0.2 * cr); ctx.rotate(d * 0.7 * cr);
+      aShape(ctx, () => { ctx.moveTo(-r, -r * 0.9); ctx.lineTo(-r * 0.5, -r * 1.25); ctx.lineTo(0, -r * 0.95); ctx.lineTo(r * 0.5, -r * 1.3); ctx.lineTo(r, -r * 0.9); ctx.ellipse(0, -r * 0.9, r, r * 0.95, 0, 0, Math.PI); ctx.closePath(); }, col, Math.max(3, r * 0.22));
+      ctx.restore(); }
+  }
+  ctx.restore();
+}
+function bfCat(ctx, x, y, s, st = {}) {   // a little green caterpillar on its belly, head towards +x (st.dir -1 flips); st.munch bobs the head
+  const t = st.t || 0, n = st.night || 0;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(st.rot || 0); ctx.scale(s * (st.dir || 1), s);
+  const g = aMix('#8FD653', '#6E9A7A', n * 0.5), gL = aMix('#B8EB74', '#8FB08E', n * 0.5), dot = aMix('#FFD84A', '#CDB97A', n * 0.4);
+  const crawl = st.crawl || 0;
+  for (let i = 5; i >= 1; i--) {
+    const hx = -i * 24, hy = -18 - 9 * crawl * Math.max(0, Math.sin(t * 7 - i * 0.9));
+    aShape(ctx, () => ctx.arc(hx, hy, 17 - i * 0.6, 0, TAU), i % 2 ? g : gL, 4);
+    ctx.fillStyle = dot; ctx.beginPath(); ctx.arc(hx, hy - 6, 3.6, 0, TAU); ctx.fill();
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx, hy + 14); ctx.lineTo(hx, hy + 19); ctx.stroke();
+  }
+  const mb = (st.munch || 0) * Math.max(0, Math.sin(t * 9));
+  ctx.save(); ctx.translate(4, -24 + 5 * mb); ctx.rotate(0.12 * mb);
+  for (const d of [-1, 1]) { ctx.strokeStyle = A_INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(d * 7 - 2, -18); ctx.quadraticCurveTo(d * 10, -32, d * 14 + 2, -36); ctx.stroke(); aShape(ctx, () => ctx.arc(d * 14 + 2, -37, 4.5, 0, TAU), dot, 3); }
+  aShape(ctx, () => ctx.arc(0, 0, 22, 0, TAU), gL, 4);
+  cuteFace(ctx, 22, { blink: st.blink || 0, happy: st.happy, open: st.open || 0 });
+  ctx.restore();
+  ctx.restore();
+}
+function bfChrys(ctx, x, y, s, st = {}) {   // a green chrysalis hanging from a silk thread at (x, y); sleeps; st.shake wiggles it, st.empty fades it to a pale shell
+  const t = st.t || 0, n = st.night || 0, sh = st.shake || 0, em = st.empty || 0;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(0.07 * Math.sin(t * 1.4) + 0.22 * sh * Math.sin(t * 22));
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 14); ctx.stroke();
+  const col = aMix(em > 0.5 ? '#D8E6C4' : '#86CF6E', '#6E8A8A', n * 0.5), colL = aMix(em > 0.5 ? '#EEF4E2' : '#B5E89A', '#8EA8A2', n * 0.5);
+  const path = () => { ctx.moveTo(0, 12); ctx.bezierCurveTo(36, 22, 40, 78, 0, 104); ctx.bezierCurveTo(-40, 78, -36, 22, 0, 12); ctx.closePath(); };
+  aShape(ctx, path, col, 5);
+  ctx.save(); ctx.beginPath(); path(); ctx.clip(); ctx.fillStyle = colL; ctx.beginPath(); ctx.ellipse(-12, 50, 9, 30, 0.1, 0, TAU); ctx.fill(); ctx.restore();
+  if (em < 0.5) {
+    ctx.fillStyle = '#FFD84A'; for (const [px, py] of [[-14, 30], [0, 26], [14, 30]]) { ctx.beginPath(); ctx.arc(px, py, 3.5, 0, TAU); ctx.fill(); }
+    ctx.save(); ctx.translate(0, 62); cuteFace(ctx, 22, { blink: 1 }); ctx.restore();
+  } else {   // opened: a little split at the bottom
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-10, 100); ctx.lineTo(-4, 80); ctx.lineTo(4, 92); ctx.lineTo(10, 74); ctx.stroke();
+  }
+  ctx.restore();
+}
+function bfGarden(ctx, t, n) {   // ground layer: the plant with the life cycle on it, and the big flower the butterfly rests on at night
+  if (KEY !== 'butterfly') return;
+  const G = bfGeo(), g = BF_T(), sc = G.sc;
+  // night flower under the butterfly
+  const [ax, ay] = APOS, fs = ASC, fb = 6 * Math.sin(t * 2.2);
+  {
+    const fy = ay + 8 * fs + fb, base = ay + 190 * fs;
+    ctx.lineCap = 'round'; const stem = () => { ctx.beginPath(); ctx.moveTo(ax + 6, base); ctx.quadraticCurveTo(ax - 14, (fy + base) / 2, ax, fy + 10); };
+    stem(); ctx.lineWidth = 16 * fs + 6; ctx.strokeStyle = A_INK; ctx.stroke(); stem(); ctx.lineWidth = 16 * fs - 2; ctx.strokeStyle = mixh('#5DBB55', '#3E7A6E', n * 0.6); ctx.stroke();
+    for (const d of [-1, 1]) { ctx.save(); ctx.translate(ax + d * 4, fy + (base - fy) * 0.55); ctx.rotate(d > 0 ? -0.5 : Math.PI + 0.5); aShape(ctx, () => bfLeafPath(ctx, 70 * fs), mixh('#7AD36A', '#4A8A78', n * 0.6), 4); ctx.restore(); }
+    const pc = mixh('#FFB3D1', '#B996C8', n * 0.5), pc2 = mixh('#FFD3E4', '#D7BCE0', n * 0.5);
+    ctx.save(); ctx.translate(ax, fy);
+    for (let k = 0; k < 10; k++) { const a = Math.PI + k * Math.PI / 9; aShape(ctx, () => ctx.ellipse(Math.cos(a) * 66 * fs, Math.sin(a) * 20 * fs, 30 * fs, 14 * fs, a * 0.3, 0, TAU), k % 2 ? pc : pc2, 4); }
+    aShape(ctx, () => ctx.ellipse(0, 0, 56 * fs, 20 * fs, 0, 0, TAU), mixh('#FFD84A', '#D9B85C', n * 0.4), 4);
+    for (let k = 0; k < 9; k++) { const a = k * Math.PI / 8; aShape(ctx, () => ctx.ellipse(Math.cos(a) * 70 * fs, Math.sin(a) * 22 * fs + 4 * fs, 30 * fs, 14 * fs, a * 0.3, 0, TAU), k % 2 ? pc2 : pc, 4); }
+    ctx.restore();
+  }
+  // the plant: stem, twig, leaves; it grows up out of the ground once the title card has gone
+  const appear = T.kara1 ? E.outBack(prog(t, T.kara1.t0 - 1.6, T.kara1.t0 + 0.4)) : 1;
+  if (appear <= 0.005) return;
+  ctx.save(); ctx.translate(G.bx, G.gy); ctx.scale(Math.min(1, 0.4 + 0.6 * appear), appear); ctx.translate(-G.bx, -G.gy);
+  const stemC = mixh('#5DBB55', '#3E7A6E', n * 0.6), leafC = mixh('#7AD36A', '#4A8A78', n * 0.6), twigC = mixh('#9C7A54', '#5E527A', n * 0.6);
+  const sway = 4 * Math.sin(t * 1.3);
+  const topX = G.bx + sway, topY = G.gy - G.Hh;
+  const stemP = () => { ctx.beginPath(); ctx.moveTo(G.bx, G.gy + 6); ctx.bezierCurveTo(G.bx - 12, G.gy - G.Hh * 0.4, G.bx + 12, G.gy - G.Hh * 0.7, topX, topY); };
+  ctx.lineCap = 'round'; stemP(); ctx.lineWidth = 19 * sc; ctx.strokeStyle = A_INK; ctx.stroke(); stemP(); ctx.lineWidth = 19 * sc - 8; ctx.strokeStyle = stemC; ctx.stroke();
+  const twP = () => { ctx.beginPath(); ctx.moveTo(G.twig0[0], G.twig0[1]); ctx.quadraticCurveTo((G.twig0[0] + G.twig1[0]) / 2, G.twig0[1] - 26 * sc, G.twig1[0], G.twig1[1]); };
+  twP(); ctx.lineWidth = 14 * sc + 2; ctx.strokeStyle = A_INK; ctx.stroke(); twP(); ctx.lineWidth = 14 * sc - 6; ctx.strokeStyle = twigC; ctx.stroke();
+  // little leaf at the twig tip and two at the top
+  const small = (x, y, a, L) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); aShape(ctx, () => bfLeafPath(ctx, L), leafC, 4); ctx.restore(); };
+  small(G.twig1[0], G.twig1[1], Math.PI + 0.5, 46 * sc);
+  small(topX, topY + 4, -0.8, 60 * sc); small(topX, topY + 4, Math.PI + 0.8, 60 * sc);
+  bfLeaf(ctx, G.leafB, leafC, 0);
+  const bites = 4 * E.inOutSine(prog(t, g.tMunch - 0.2, g.tSlept - 0.4));
+  bfLeaf(ctx, G.leafA, leafC, bites);
+  // egg on leaf A, from Kara's explanation
+  const eggIn = springU(U(t), U(g.tEgg), SPRING.bouncy), crack = prog(t, g.tCat - 0.1, g.tCat + 0.7);
+  if (t > g.tEgg && crack < 1) {
+    const [ex, ey] = bfOnLeaf(G.leafA, 0.64, -6 * sc);
+    const wig = bump(t, g.tCat - 0.45, 0.35) * Math.sin(t * 30) * 0.3;
+    ctx.save(); ctx.translate(ex, ey); ctx.scale(eggIn, eggIn); bfEgg(ctx, 0, 0, 19 * sc, { crack, rot: G.leafA.a + wig }); ctx.restore();
+  }
+  // caterpillar: hatches, munches the leaf and grows, then crawls up to the twig
+  const tMove0 = g.tSlept - 0.5, tMove1 = g.tChrys - 0.45, tTurn1 = g.tChrys + 0.1;
+  if (t > g.tCat && t < tTurn1) {
+    const grow = lerp(0.7, 1.3, E.inOutSine(prog(t, g.tCat, g.tSlept))) * sc;
+    const hatch = springU(U(t), U(g.tCat), SPRING.bouncy);
+    const p = lerp(0.42, 0.6, E.inOutSine(prog(t, g.tMunch - 0.3, g.tSlept - 0.6)));
+    let [cx, cy] = bfOnLeaf(G.leafA, p, -3 * sc), rot = G.leafA.a, dir = 1;
+    const mv = E.inOutSine(prog(t, tMove0, tMove1));
+    if (mv > 0) {   // leaf -> up the stem -> along the twig
+      const pts = [[cx, cy], [G.bx + 14 * sc, G.gy - 0.6 * G.Hh], [G.twig0[0] - 6 * sc, G.twig0[1] - 16 * sc], [G.hang[0], G.hang[1] - 22 * sc]];
+      const f = mv * 3, i = Math.min(2, Math.floor(f)), k = f - i;
+      cx = lerp(pts[i][0], pts[i + 1][0], k); cy = lerp(pts[i][1], pts[i + 1][1], k);
+      rot = mv < 0.66 ? lerp(G.leafA.a, -Math.PI / 2, clamp(mv * 3)) : 0.2; dir = mv < 0.66 ? 1 : -1; if (mv >= 0.66) rot = -0.15;
+    }
+    const fade = 1 - prog(t, tMove1, tTurn1);
+    ctx.save(); ctx.globalAlpha *= fade;
+    bfCat(ctx, cx, cy, grow * Math.min(1, hatch) * (1 - 0.4 * prog(t, tMove1, tTurn1)), { t, n, dir, rot, munch: bump(t, (g.tMunch + g.tSlept) / 2, (g.tSlept - g.tMunch) / 2 + 0.3), crawl: mv > 0 && mv < 1 ? 1 : 0.3, happy: t < g.tMunch ? 1 : 0, blink: ((t + 0.7) % 3.1) < 0.13 ? 1 : 0 });
+    ctx.restore();
+  }
+  // chrysalis hanging from the twig; wiggles and opens when the butterfly's verse begins
+  if (t > tMove1) {
+    const k = springU(U(t), U(tMove1), SPRING.bouncy), em = prog(t, g.tOpen, g.tOpen + 0.3);
+    const gone = prog(t, g.tArrive + 2, g.tArrive + 4);
+    if (gone < 1) { ctx.save(); ctx.globalAlpha *= 1 - gone; bfChrys(ctx, G.hang[0], G.hang[1], 1.2 * sc * Math.max(0, k), { t, n, shake: bump(t, g.tOpen - 0.5, 0.5), empty: em }); ctx.restore(); }
+  }
+  ctx.restore();
+}
+function bfFore(ctx, t, u, pan) {   // the new butterfly coming out of the chrysalis, then flying over to Little Butterfly ("that was you!")
+  if (KEY !== 'butterfly') return;
+  const G = bfGeo(), g = BF_T();
+  if (t < g.tOpen || t > g.tArrive + 0.2) return;
+  const sc = G.sc, [hx, hy] = [G.hang[0], G.hang[1] + 104 * 1.2 * sc];
+  const tgt = [APOS[0], APOS[1] - 150 * ASC - 46 * ASC];
+  const k = E.outBack(prog(t, g.tOpen, g.tOpen + 0.7)), unfold = prog(t, g.tOpen + 0.3, g.tOpen + 1.3);
+  const fl = E.inOutSine(prog(t, g.tFly - 0.1, g.tArrive));
+  const cx = lerp(lerp(hx, (hx + tgt[0]) / 2, fl), lerp((hx + tgt[0]) / 2, tgt[0], fl), fl);
+  const top = Math.min(hy, tgt[1]) - (M.FORMAT.portrait ? 260 : 220);
+  const cy = lerp(lerp(hy, top, fl), lerp(top, tgt[1], fl), fl);
+  const s = 0.38 * sc * k * (1 - 0.5 * fl);
+  ctx.save(); ctx.globalAlpha = 1 - prog(t, g.tArrive - 0.5, g.tArrive);
+  butterfly(ctx, cx, cy + 156 * s, s, { t, sleep: 1 - unfold, wave: 0.9, land: 0, blink: ((t + 0.2) % 2.9) < 0.13 ? 1 : 0, night: nightK(t) });
+  ctx.restore();
+  const sp = bump(t, g.tArrive, 0.5);
+  if (sp > 0.01) for (let j = 0; j < 6; j++) { const a = j * TAU / 6 + t; const r = 60 + 90 * prog(t, g.tArrive - 0.5, g.tArrive + 0.5); star5(ctx, tgt[0] + Math.cos(a) * r, tgt[1] + Math.sin(a) * r * 0.7, 12 * sp, '#FFD84A', t + j); }
+}
+function bfSky(ctx, t, u, pan) {   // thought bubble for the guess, explaining labels, and the cycle row in the first chorus
+  if (!T.kara2) return;
+  const P = M.FORMAT.portrait, dy = pan * H * 0.9, g = BF_T(), a2 = bfA2();
+  // the guess: an egg cracks and a butterfly pops out with wings already on (thought bubble)
+  if (T.animal1) {
+    const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx, by, R] = BF_BUBBLE(), r = R * q;
+      const tail = P ? [[820, 1330, 13], [790, 1250, 20]] : [[1590, 600, 12], [1590, 535, 18]];
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      for (const [qx, qy, rr] of tail) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+      ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+      ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.95), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+      const cs = r / 120, pop = 0.5 + 0.5 * Math.sin(t * 3);
+      ctx.save(); ctx.translate(bx, by + 40 * cs); ctx.scale(cs, cs);
+      // cracked egg below, a winged baby butterfly popping up out of it
+      butterfly(ctx, 0, -18 - 14 * pop, 0.34, { t, wave: 0.8, land: 1, happy: 1, blink: 0, open: 0.4 });
+      for (const d of [-1, 1]) { ctx.save(); ctx.translate(d * 26, 0); ctx.rotate(d * 0.25);
+        aShape(ctx, () => { ctx.moveTo(-28, -16); ctx.lineTo(-14, -30); ctx.lineTo(0, -18); ctx.lineTo(14, -32); ctx.lineTo(28, -16); ctx.ellipse(0, -16, 28, 30, 0, 0, Math.PI); ctx.closePath(); }, '#FFF4D2', 4); ctx.restore(); }
+      ctx.restore();
+      for (let j = 0; j < 4; j++) star5(ctx, bx + (j < 2 ? -1 : 1) * r * (0.66 + 0.1 * (j % 2)), by - r * (0.3 - 0.36 * (j % 2)), 9 * cs * (0.8 + 0.3 * Math.sin(t * 5 + j)), '#FFD84A', t + j);
+      otext(ctx, '?', bx + r * 0.62, by - r * 0.52, 44 * cs, '#FFD84A');
+      ctx.restore();
+    }
+  }
+  if (t >= a2) return;
+  const [lx, ly] = BF_LABEL(), fs = P ? 72 : 64, A2 = T.animal2 || { t0: g.tOpen - 0.5, t1: g.tOpen + 8 }, AL = T.all || { t0: A2.t1 + 2 };
+  ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = 1 - prog(t, a2 - 1.2, a2);
+  const seg = (t0, t1, word, col, sub) => { if (t < t0 - 0.05 || t > t1 + 0.4) return; ctx.save(); ctx.globalAlpha *= 1 - prog(t, t1, t1 + 0.4); label(ctx, u, U(t0) + 0.1, lx, ly, word, fs, col, sub); ctx.restore(); };
+  seg(g.tEgg + 0.2, g.tCat - 0.1, 'EGG', '#FFF4D2', 'everything starts tiny');
+  seg(g.tCat, g.tChrys - 0.35, 'CATERPILLAR', '#B8EB74', 'munch, munch... it grows!');
+  seg(g.tChrys, g.tOpen + 0.2, 'CHRYSALIS', '#9BE7FF', 'a long, cozy sleep');
+  seg(g.tOpen + 0.5, AL.t0 - 0.3, 'BUTTERFLY!', '#FFB347', 'hello, wings!');
+  // the whole life cycle as a row of four badges, popping in on the chorus words
+  const [rx, ry, sp, br] = BF_ROW(), out = prog(t, a2 - 1.2, a2);
+  if (t > g.row[0] - 0.3) {
+    for (let i = 0; i < 4; i++) {
+      const k = springU(u, U(g.row[i]), SPRING.bouncy); if (k <= 0.01) continue;
+      const x = rx + (i - 1.5) * sp, y = ry + 6 * Math.sin(t * 2 + i);
+      if (i > 0) { const ak = clamp(k); ctx.save(); ctx.globalAlpha *= ak; const x0 = x - sp + br + 8, x1 = x - br - 8; ctx.strokeStyle = C.white; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, ry); ctx.lineTo(x1, ry); ctx.moveTo(x1 - 10, ry - 9); ctx.lineTo(x1, ry); ctx.lineTo(x1 - 10, ry + 9); ctx.stroke(); ctx.restore(); }
+      ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+      aShape(ctx, () => ctx.arc(0, 0, br, 0, TAU), 'rgba(255,255,255,0.92)', 5);
+      const bs = br / 48;
+      if (i === 0) bfEgg(ctx, 0, 18 * bs, 17 * bs, { blink: 1 });
+      if (i === 1) bfCat(ctx, 34 * bs, 14 * bs, 0.52 * bs, { t, crawl: 1, happy: 1 });
+      if (i === 2) bfChrys(ctx, 0, -40 * bs, 0.62 * bs, { t });
+      if (i === 3) butterfly(ctx, 0, 30 * bs, 0.24 * bs, { t, wave: 0.5, land: 1, happy: 1 });
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}

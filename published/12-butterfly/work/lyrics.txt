@@ -1,0 +1,25 @@
+# Little Butterfly and the Caterpillar
+@ 13.4 31.0 kara1
+Little Butterfly, light and free,
+were you always the way I see?
+@ 36.4 47.8 animal1
+Maybe I hatched with wings so new,
+painted with orange, yellow and blue!
+@ 51.5 70.3 kara2
+You were a caterpillar, munching leaves,
+then you slept in a chrysalis hanging from the tree!
+@ 70.6 81.2 animal2
+Now I flutter, now I fly,
+thank you, leaves, and hello, sky!
+@ 91.5 113.0 all
+Flutter, flutter, wings so bright,
+from a tiny egg to a butterfly,
+and fly, munch and sleep and then you'll see,
+how beautiful a change can be!
+@ 113.0 135.8 all2
+Flutter, flutter, wings so bright,
+from a tiny egg to a butterfly,
+and fly, munch and sleep and then you'll see,
+how beautiful a change can be!
+@ 139.8 146.6 outro
+Flutter, flutter, goodnight!
