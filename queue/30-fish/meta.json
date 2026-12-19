@@ -1,0 +1,51 @@
+{
+ "key": "fish",
+ "animal": "little fish (a small round orange-and-yellow fish with big friendly eyes and wavy fins)",
+ "topic": "rainbows in water",
+ "tag": "LITTLE FISH",
+ "title": "Little Fish and the Rainbow",
+ "long_title": "Little Fish and the Rainbow 🐠🌈 Why Do Rainbows Appear After Rain? Song for Kids | Kara's Starry Songs",
+ "short_title": "Why Do Rainbows Appear After Rain? 🐠🌈 Little Fish and Kara #shorts",
+ "mood": "bouncy",
+ "playlists": [
+  "All Songs",
+  "Learn the Sky"
+ ],
+ "fact": "A rainbow appears when sunlight shines through raindrops; each drop bends the white sunlight and splits it into its colours.",
+ "scene_idea": "A pond after a rain shower: the little fish peeks out as the sun comes back, a sunbeam goes into a big raindrop and comes out as a fan of colours, and a rainbow arches over the water and is reflected in it.",
+ "lyrics": {
+  "kara1": [
+   "Little Fish, the rain is done,",
+   "why's there a rainbow in the sun?"
+  ],
+  "animal1": [
+   "Maybe a painter in the sky",
+   "splashed all her colours way up high!"
+  ],
+  "kara2": [
+   "The sun shines through each raindrop bright,",
+   "the drops split up the white sunlight!"
+  ],
+  "animal2": [
+   "Hooray! I see them, every one,",
+   "goodnight, rainbow, goodnight, sun!"
+  ],
+  "all": [
+   "Red, orange, yellow, green,",
+   "blue and purple in between,",
+   "sunshine and raindrops, side by side,",
+   "make a rainbow big and wide!"
+  ],
+  "all2": [
+   "Red, orange, yellow, green,",
+   "blue and purple in between,",
+   "sunshine and raindrops, side by side,",
+   "make a rainbow big and wide!"
+  ],
+  "outro": [
+   "Blub, blub, goodnight!"
+  ]
+ },
+ "note": "Sung as written (ElevenMusic take A, \"Sunny Splash Singalong\"); \"raindrops\" is transcribed as \"rain drop\"; unclear ad-libs in the fade after the outro (~132-150 s).",
+ "added": "2026-12-19"
+}
