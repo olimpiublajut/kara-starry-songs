@@ -1,0 +1,25 @@
+# Little Turtle, Slow and Steady
+@ 20.3 30.6 kara1
+Little Turtle, nice and slow,
+why don't you hurry when you go?
+@ 32.6 42.5 animal1
+Maybe my shell is a heavy house,
+heavier than a tiny mouse!
+@ 54.9 65.8 kara2
+Your strong shell keeps you safe and sound,
+so you can take your time walking around!
+@ 69.9 80.1 animal2
+Slow and steady, one, two, three,
+I see the flowers, the bugs, the tree!
+@ 90.1 110.3 all
+Slow and steady, that's the way
+step by step through the sunny day,
+take your time, there's lots to see,
+slow and steady, just like me!
+@ 111.0 131.0 all2
+Slow and steady, that's the way
+step by step through the sunny day,
+take your time, there's lots to see,
+slow and steady, just like me!
+@ 134.4 138.9 outro
+Step by step, goodnight!

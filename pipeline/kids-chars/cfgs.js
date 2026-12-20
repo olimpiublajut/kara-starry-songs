@@ -23,6 +23,30 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  turtle: {
+    animal: 'turtle', tag: 'LITTLE TURTLE', color: '#A6E77A', title: [['Little', 'Turtle'], ['Slow and', 'Steady']],
+    pos16: [1400, 935], s16: 1.0, pos9: [855, 1655], s9: 0.78, bye: 'Step by step, goodnight!',
+    groundExtra(ctx, t, n) { tuGround(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = TU_T();
+      st.walk = tuWalk(t); st.step = t * 1.35; st.dx = tuDx(t);
+      st.hide = tuHide(t);
+      st.hop = Math.max(0.5 * hopOn(allWords(/^(steady|me)\b/i), t, 0.45), 0.6 * bump(t, g.tOut + 0.35, 0.25));
+      st.wave = sc === 'animal' || sc === 'all' ? 0.35 : 0.08;
+      if (t > g.tSee - 0.3 && t < g.tSee + 6) st.look = t < g.tTree - 0.2 ? -0.9 : 0.6;
+      st.sleep = T.outro ? prog(t, T.outro.t0 + 1.2, T.end + 0.6) : prog(t, T.end + 0.2, T.end + 1.4);
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.walk = 0; }
+    },
+    lookAt(t, u) {
+      const P = M.FORMAT.portrait, g = TU_T(), [ax, ay] = APOS;
+      if (T.kara2 && t > g.tShell - 0.5 && t < g.tOut + 0.6) return [ax, ay - 110 * ASC];
+      if (t > g.tFlower - 0.3 && t < g.tTree - 0.2) { const [fx, fy] = TU_FLOWER(); return [fx, fy - 60]; }
+      if (t > g.tTree - 0.2 && t < g.tTree + 2) { const [tx, ty] = TU_TREE(); return [tx, ty]; }
+      return P ? [855, 1450] : [1400, 690];
+    },
+    sky(ctx, t, u, pan) { tuSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { tuFore(ctx, t, u, pan); },
+  },
   butterfly: {
     animal: 'butterfly', tag: 'LITTLE BUTTERFLY', color: '#FFB347', title: [['Little', 'Butterfly'], ['and the', 'Caterpillar']],
     pos16: [1640, 790], s16: 0.82, pos9: [850, 1585], s9: 0.74, bye: 'Flutter, flutter, goodnight!', noButterflies: true,
@@ -1800,6 +1824,219 @@ function bfSky(ctx, t, u, pan) {   // thought bubble for the guess, explaining l
       if (i === 2) bfChrys(ctx, 0, -40 * bs, 0.62 * bs, { t });
       if (i === 3) butterfly(ctx, 0, 30 * bs, 0.24 * bs, { t, wave: 0.5, land: 1, happy: 1 });
       ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+// ---------------------------------------------------------------- turtle: slow and steady by the pond
+const TU_POND = () => (M.FORMAT.portrait ? [915, 1832, 155, 36] : [1705, 992, 235, 54]);   // centre x, y, rx, ry
+const TU_FLOWER = () => (M.FORMAT.portrait ? [540, 1552] : [985, 905]);                  // stem base
+const TU_BUG = () => (M.FORMAT.portrait ? [455, 1580] : [895, 968]);                      // the stone the ladybug comes out from
+const TU_TREE = () => (M.FORMAT.portrait ? [955, 1185, 100, 1515] : [1765, 520, 120, 870]);   // canopy x, y, radius, ground y
+const TU_DRAGON = () => (M.FORMAT.portrait ? [930, 1420] : [1720, 760]);
+const TU_LABEL = () => (M.FORMAT.portrait ? [540, 790] : [860, 560]);
+const TU_BUBBLE = () => (M.FORMAT.portrait ? [500, 1140, 130, [[625, 1425, 13], [575, 1325, 20]]] : [1480, 430, 120, [[1300, 650, 12], [1365, 572, 18]]]);
+let _tut = null;
+function TU_T() {   // when the key words are sung
+  if (_tut) return _tut;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const A1 = T.animal1 || { t0: 30, t1: 38 }, K2 = T.kara2 || { t0: A1.t1 + 6, t1: A1.t1 + 16, lines: [] }, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 10 };
+  const tShell = f('kara2', /^shell/i) ?? K2.t0 + 0.8;
+  const tSafe = f('kara2', /^safe/i) ?? tShell + 1;
+  const tOut = K2.lines && K2.lines[1] ? K2.lines[1].t0 - 0.15 : tSafe + 1.6;
+  const tTime = f('kara2', /^time/i) ?? tOut + 1;
+  const tWalk = f('kara2', /^walk/i) ?? K2.t1 - 1;
+  const tOne = f('animal2', /^one/i) ?? A2.t0 + 1.6, tTwo = f('animal2', /^two/i) ?? tOne + 0.7, tThree = f('animal2', /^three/i) ?? tTwo + 0.7;
+  const tSee = f('animal2', /^see/i) ?? A2.t1 - 3;
+  const tFlower = f('animal2', /^flower/i) ?? tSee + 0.6, tBug = f('animal2', /^bug/i) ?? tFlower + 0.8, tTree = f('animal2', /^tree/i) ?? tBug + 0.8;
+  return (_tut = { tShell, tSafe, tOut, tTime, tWalk, tOne, tTwo, tThree, tSee, tFlower, tBug, tTree });
+}
+function tuWalk(t) {
+  const g = TU_T();
+  return clamp(Math.max(prog(t, g.tWalk - 0.2, g.tWalk + 0.2) * (1 - prog(t, g.tWalk + 1.4, g.tWalk + 1.9)),
+    hopOn([{ t0: g.tOne }, { t0: g.tTwo }, { t0: g.tThree }], t, 0.75), 0.8 * hopOn(allWords(/^step/i), t, 0.9)));
+}
+function tuDx(t) { const g = TU_T(); return -24 * (prog(t, g.tOne - 0.05, g.tOne + 0.55) + prog(t, g.tTwo - 0.05, g.tTwo + 0.55) + prog(t, g.tThree - 0.05, g.tThree + 0.55)); }
+function tuHide(t) { const g = TU_T(); return E.inOutSine(prog(t, g.tShell + 0.25, g.tShell + 0.65)) * (1 - E.inOutSine(prog(t, g.tOut - 0.1, g.tOut + 0.3))); }
+const tuA2 = () => (LINES.find((L) => L.section === 'all2') || T.outro || T.all).t0;
+function tuHouse(ctx, s) {   // the turtle's "heavy house" guess: a shell-shaped house with a door and a window, base at y = 0
+  ctx.save(); ctx.scale(s, s);
+  aShape(ctx, () => { ctx.moveTo(-60, 0); ctx.bezierCurveTo(-60, -52, -32, -74, 0, -74); ctx.bezierCurveTo(32, -74, 60, -52, 60, 0); ctx.closePath(); }, '#4FA65C', 4);
+  ctx.fillStyle = '#7DC867'; for (const [x, y, r] of [[0, -50, 14], [-34, -24, 12], [34, -24, 12]]) { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.82); } ctx.closePath(); ctx.fill(); }
+  aShape(ctx, () => ctx.roundRect(-12, -30, 24, 30, [12, 12, 0, 0]), '#B5794A', 3);
+  aShape(ctx, () => ctx.rect(14, -50, 16, 14), '#FFE59A', 3);
+  aShape(ctx, () => ctx.roundRect(-66, -6, 132, 10, 5), '#F2D27A', 3);
+  ctx.restore();
+}
+function tuMouse(ctx, s, t) {   // a tiny grey mouse sitting up
+  ctx.save(); ctx.scale(s, s);
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(14, -6); ctx.quadraticCurveTo(34, -4, 30, -22 + 3 * Math.sin(t * 4)); ctx.stroke();
+  aShape(ctx, () => ctx.ellipse(0, -16, 16, 17, 0, 0, TAU), '#C9C4D6', 3);
+  for (const d of [-1, 1]) { aShape(ctx, () => ctx.arc(d * 11, -44, 8, 0, TAU), '#C9C4D6', 3); ctx.fillStyle = '#FFB3C7'; ctx.beginPath(); ctx.arc(d * 11, -44, 4, 0, TAU); ctx.fill(); }
+  aShape(ctx, () => ctx.arc(0, -34, 13, 0, TAU), '#C9C4D6', 3);
+  ctx.fillStyle = A_INK; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 5, -36, 2.2, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#FF8FAE'; ctx.beginPath(); ctx.arc(0, -30, 2.6, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function tuLadybug(ctx, x, y, r, rot, n, sleep) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  aShape(ctx, () => ctx.arc(-r * 0.9, 0, r * 0.5, 0, TAU), A_INK, 2);
+  aShape(ctx, () => ctx.ellipse(0, 0, r, r * 0.8, 0, 0, TAU), mixh('#E8403C', '#A0507A', n * 0.5), 3);
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke();
+  ctx.fillStyle = A_INK; for (const [dx, dy] of [[-0.3, -0.4], [0.35, -0.35], [-0.2, 0.42], [0.4, 0.38]]) { ctx.beginPath(); ctx.arc(dx * r, dy * r, r * 0.17, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#FFFFFF'; if (sleep < 0.5) { ctx.beginPath(); ctx.arc(-r * 1.05, -r * 0.18, r * 0.13, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+function tuGround(ctx, t, n) {   // (inside ground's pan translate) the pond with lily pads and reeds, the stone, the flower bud that opens, the ladybug
+  if (KEY !== 'turtle') return;
+  const P = M.FORMAT.portrait, g = TU_T();
+  // the pond
+  const [px, py, rx, ry] = TU_POND();
+  aShape(ctx, () => ctx.ellipse(px, py, rx + 14, ry + 10, 0, 0, TAU), mixh('#C9B27A', '#4A4670', n * 0.7), 5);
+  const wg = ctx.createLinearGradient(0, py - ry, 0, py + ry); wg.addColorStop(0, mixh('#7FD6F0', '#22306E', n)); wg.addColorStop(1, mixh('#4FB3D9', '#18225A', n));
+  aShape(ctx, () => ctx.ellipse(px, py + 3, rx, ry, 0, 0, TAU), wg, 4);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(px, py + 3, rx - 3, ry - 3, 0, 0, TAU); ctx.clip();
+  ctx.strokeStyle = `rgba(255,255,255,${0.55 * (1 - n)})`; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) { const lx = px + (hash01(i, 701) - 0.5) * rx * 1.4 + 14 * Math.sin(t * 0.8 + i), ly = py - ry * 0.5 + hash01(i, 702) * ry * 1.1; ctx.beginPath(); ctx.moveTo(lx - 22, ly); ctx.lineTo(lx + 22, ly); ctx.stroke(); }
+  if (n > 0.05) for (let i = 0; i < 9; i++) { ctx.globalAlpha = n * (0.4 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.3))); star5(ctx, px + (hash01(i, 711) - 0.5) * rx * 1.7, py - ry * 0.6 + hash01(i, 712) * ry * 1.3, 4 + 3 * hash01(i, 713), '#FFF4C7', i); }
+  ctx.globalAlpha = 1; ctx.restore();
+  // lily pads, one with a pink flower
+  for (const [dx, dy, r, fl] of [[-0.45, 0.1, 30, false], [0.3, -0.25, 26, true], [0.55, 0.35, 22, false]]) {
+    const lx = px + dx * rx, ly = py + dy * ry + 2 * Math.sin(t * 1.4 + dx * 5);
+    aShape(ctx, () => { ctx.ellipse(lx, ly, r, r * 0.42, 0, 0.25, TAU - 0.25); ctx.lineTo(lx, ly); ctx.closePath(); }, mixh('#4FBF5E', '#2E6A63', n * 0.6), 3);
+    if (fl) { ctx.fillStyle = mixh('#FF9FC8', '#B07AB0', n * 0.5); for (let k = 0; k < 6; k++) { const a = k * TAU / 6; ctx.beginPath(); ctx.ellipse(lx + Math.cos(a) * 8, ly - 6 + Math.sin(a) * 4, 7, 4.5, a, 0, TAU); ctx.fill(); } ctx.fillStyle = '#FFE36B'; ctx.beginPath(); ctx.arc(lx, ly - 6, 4.5, 0, TAU); ctx.fill(); }
+  }
+  // reeds / cattails at the back edge of the pond
+  for (let i = 0; i < 5; i++) {
+    const rx0 = px + rx * (0.55 + 0.11 * i) * (i % 2 ? 1 : 0.96), ry0 = py - ry * 0.35 + i * 4, h = (P ? 90 : 110) + 22 * hash01(i, 721), sw = 0.05 * Math.sin(t * 1.6 + i);
+    ctx.save(); ctx.translate(rx0, ry0); ctx.rotate(sw);
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -h); ctx.stroke();
+    ctx.strokeStyle = mixh('#5DB55A', '#2E5A6E', n * 0.6); ctx.lineWidth = 4; ctx.stroke();
+    if (i % 2 === 0) aShape(ctx, () => ctx.roundRect(-8, -h - 14, 16, 34, 8), mixh('#9A6038', '#4A3B5E', n * 0.6), 3);
+    ctx.restore();
+  }
+  // the flower by the path: a closed bud that opens on "flowers", closes again for the night
+  const [fx, fy] = TU_FLOWER(), fs = P ? 0.9 : 1, open = clamp(E.outBack(prog(t, g.tFlower - 0.15, g.tFlower + 0.9))) * (1 - E.inOutSine(T.outro ? prog(t, T.outro.t0 - 1, T.end + 1) : 0));
+  ctx.save(); ctx.translate(fx, fy); ctx.scale(fs, fs); ctx.rotate(0.04 * Math.sin(t * 1.8));
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 11; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-6, -40, 0, -76); ctx.stroke();
+  ctx.strokeStyle = mixh('#5DB55A', '#2E5A6E', n * 0.6); ctx.lineWidth = 5; ctx.stroke();
+  for (const d of [-1, 1]) aShape(ctx, () => { ctx.ellipse(d * 16, -26 - d * 6, 16, 7, d * -0.5, 0, TAU); }, mixh('#6CCB5F', '#2E6A63', n * 0.6), 3);
+  ctx.translate(0, -80);
+  const pet = mixh('#FF8FB1', '#B07AB0', n * 0.5);
+  if (open > 0.02) { for (let k = 0; k < 6; k++) { const a = k * TAU / 6 + 0.3; ctx.save(); ctx.rotate(a); ctx.scale(Math.max(0.05, open), Math.max(0.05, open)); aShape(ctx, () => ctx.ellipse(0, -22, 13, 20, 0, 0, TAU), pet, 3); ctx.restore(); } aShape(ctx, () => ctx.arc(0, 0, 12 * Math.max(0.6, open), 0, TAU), mixh('#FFD84A', '#C9A85A', n * 0.4), 3); if (open > 0.6) { ctx.save(); ctx.translate(0, 2); cuteFace(ctx, 8, { happy: 1 }); ctx.restore(); } }
+  if (open < 0.6) { ctx.save(); ctx.globalAlpha = 1 - prog(open, 0.2, 0.6); aShape(ctx, () => { ctx.moveTo(0, 14); ctx.quadraticCurveTo(-18, 0, 0, -26); ctx.quadraticCurveTo(18, 0, 0, 14); }, pet, 4); ctx.restore(); }
+  ctx.restore();
+  const sp = bump(t, g.tFlower + 0.5, 0.6);
+  if (sp > 0.02) for (let j = 0; j < 5; j++) { const a = -Math.PI / 2 + (j - 2) * 0.6; star5(ctx, fx + Math.cos(a) * 70 * fs, fy - 80 * fs + Math.sin(a) * 60 * fs, 10 * sp, '#FFD84A', t + j); }
+  // the stone, and the ladybug that crawls out on "bugs" (and sleeps on it at night)
+  const [bx, by] = TU_BUG(), bs = P ? 0.85 : 1;
+  aShape(ctx, () => ctx.ellipse(bx, by, 54 * bs, 28 * bs, 0, Math.PI, TAU), mixh('#B8B4C8', '#5A5878', n * 0.6), 4);
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(bx - 56 * bs, by); ctx.lineTo(bx + 56 * bs, by); ctx.stroke();
+  const ck = prog(t, g.tBug - 0.1, g.tBug + 1.2);
+  if (ck > 0) {
+    const sleepK = nightK(t) > 0.7 ? 1 : 0, cr = E.outCubic(ck), wob = 0.15 * Math.sin(t * 9) * (1 - sleepK);
+    tuLadybug(ctx, bx + lerp(50, -6, cr) * bs, by - lerp(6, 34, cr) * bs, 19 * bs, -0.2 + wob, n, sleepK);
+  }
+}
+function tuLabel(ctx, u, u0, x, y, s, size, col, sub) {   // like label(), but keeps the caller's fade (globalAlpha) for the small line too
+  const k = springU(u, u0, SPRING.bouncy); if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); otext(ctx, s, 0, 0, size, col); ctx.restore();
+  if (sub) { ctx.save(); ctx.globalAlpha *= Math.min(1, k); text(ctx, sub, x, y + size * 0.62, font(34, 800, UI), C.cyan, 'center', 3); ctx.restore(); }
+}
+function tuSky(ctx, t, u, pan) {   // the tree (sparkles on "tree"), the thought bubble with the guess, and the explaining labels
+  if (KEY !== 'turtle') return;
+  const P = M.FORMAT.portrait, dy = pan * H * 0.9, n = nightK(t), g = TU_T(), a2 = tuA2();
+  // the tree behind the pond
+  const [tx, ty, R, gy] = TU_TREE(), dim = (c) => mixh(c, '#2E3C6E', n * 0.6), jig = 0.04 * bump(t, g.tTree + 0.25, 0.5) * Math.sin(t * 18);
+  ctx.save(); ctx.translate(0, dy);
+  aShape(ctx, () => { ctx.moveTo(tx - 30, gy + 14); ctx.quadraticCurveTo(tx - 16, ty + R * 0.6, tx - 14, ty + 10); ctx.lineTo(tx + 14, ty + 10); ctx.quadraticCurveTo(tx + 16, ty + R * 0.6, tx + 30, gy + 14); ctx.closePath(); }, dim('#8A5A3C'), 5);
+  ctx.save(); ctx.translate(tx, ty + R); ctx.rotate(jig); ctx.translate(-tx, -ty - R);
+  for (const [dx, dyy, r, c] of [[-0.55, 0.15, 0.6, '#5DB55A'], [0.55, 0.12, 0.6, '#5DB55A'], [0, -0.3, 0.72, '#6CC760'], [-0.25, 0.3, 0.55, '#4FA650'], [0.3, 0.32, 0.55, '#4FA650']]) aShape(ctx, () => ctx.arc(tx + dx * R, ty + dyy * R, r * R, 0, TAU), dim(c), 5);
+  const bl = clamp(E.outBack(prog(t, g.tTree, g.tTree + 0.7)));   // blossoms pop on "tree"
+  if (bl > 0.01) for (let i = 0; i < 7; i++) { const a = hash01(i, 731) * TAU, r = R * 0.75 * Math.sqrt(hash01(i, 732)); ctx.save(); ctx.translate(tx + Math.cos(a) * r, ty + Math.sin(a) * r * 0.8); ctx.scale(bl, bl); ctx.fillStyle = dim('#FFB3C7'); for (let k = 0; k < 5; k++) { const b = k * TAU / 5; ctx.beginPath(); ctx.arc(Math.cos(b) * 6, Math.sin(b) * 6, 5, 0, TAU); ctx.fill(); } ctx.fillStyle = dim('#FFE36B'); ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, TAU); ctx.fill(); ctx.restore(); }
+  ctx.restore();
+  const ts = bump(t, g.tTree + 0.5, 0.6);
+  if (ts > 0.02) for (let j = 0; j < 6; j++) { const a = j * TAU / 6 + t; star5(ctx, tx + Math.cos(a) * R * 1.25, ty + Math.sin(a) * R * 1.05, 11 * ts, '#FFD84A', t + j); }
+  ctx.restore();
+  if (!T.kara2) return;
+  // the turtle's guess: "my shell is a heavy house, heavier than a tiny mouse!" (a see-saw in a thought bubble)
+  if (T.animal1) {
+    const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = TU_BUBBLE(), r = R0 * q;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      for (const [qx, qy, rr] of tails) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+      ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+      ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.95), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+      const cs = r / 120, tm = wordsIn('animal1', /^mouse/i)[0], tilt = 0.12 + 0.12 * prog(t, tm ? tm.t0 - 0.2 : T.animal1.t1 - 1, tm ? tm.t0 + 0.4 : T.animal1.t1) + 0.03 * Math.sin(t * 3);
+      ctx.save(); ctx.translate(bx, by + 40 * cs); ctx.scale(cs, cs);
+      aShape(ctx, () => { ctx.moveTo(-18, 22); ctx.lineTo(0, -6); ctx.lineTo(18, 22); ctx.closePath(); }, '#B5794A', 4);
+      ctx.rotate(tilt);
+      aShape(ctx, () => ctx.roundRect(-112, -12, 224, 12, 5), '#E0A868', 4);
+      ctx.save(); ctx.translate(58, -12); ctx.rotate(-tilt); tuHouse(ctx, 0.8); ctx.restore();
+      ctx.save(); ctx.translate(-80, -12); ctx.rotate(-tilt); tuMouse(ctx, 1.15, t); ctx.restore();
+      ctx.restore();
+      for (let j = 0; j < 4; j++) star5(ctx, bx + (j < 2 ? -1 : 1) * r * (0.62 + 0.12 * (j % 2)), by - r * (0.25 - 0.3 * (j % 2)), 9 * cs * (0.8 + 0.3 * Math.sin(t * 5 + j)), '#FFD84A', t + j);
+      ctx.restore();
+    }
+  }
+  // words that explain it, in the clear space between Kara and the pond; gone before the last chorus
+  if (t < a2) {
+    const [lx, ly] = TU_LABEL(), fs = P ? 72 : 64, A2 = T.animal2 || { t0: g.tTime + 3, t1: g.tTime + 11 }, AL = T.all || { t0: A2.t1 + 2 };
+    const fade = 1 - prog(t, Math.min(a2, AL.t0 + 15) - 1.2, Math.min(a2, AL.t0 + 15)); if (fade <= 0.01) return;
+    ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = fade;
+    const s1 = 1 - prog(t, g.tOut - 0.1, g.tOut + 0.3);
+    if (s1 > 0.01) { ctx.save(); ctx.globalAlpha *= s1; tuLabel(ctx, u, U(g.tShell) + 0.1, lx, ly, 'STRONG SHELL', fs, '#A6E77A', 'a safe little house'); ctx.restore(); }
+    const s2 = 1 - prog(t, A2.t0 - 0.3, A2.t0 + 0.2);
+    if (t > g.tOut - 0.1 && s2 > 0.01) { ctx.save(); ctx.globalAlpha *= s2; tuLabel(ctx, u, U(g.tOut) + 0.15, lx, ly, 'NO NEED TO RUSH', fs, '#FFD84A', 'take your time'); ctx.restore(); }
+    const s3 = 1 - prog(t, g.tSee - 0.3, g.tSee + 0.2);
+    if (t > A2.t0 - 0.3 && s3 > 0.01) { ctx.save(); ctx.globalAlpha *= s3; tuLabel(ctx, u, U(A2.t0) + 0.1, lx, ly, 'SLOW AND STEADY', fs, '#9BE7FF', 'one step at a time'); ctx.restore(); }
+    if (t > g.tSee - 0.3) tuLabel(ctx, u, U(g.tSee) + 0.1, lx, ly, 'LOTS TO SEE!', fs, '#FFB3C7', 'flowers, bugs and trees');
+    ctx.restore();
+  }
+}
+const TU_FLIES = Array.from({ length: 10 }, (_, i) => [hash01(i, 741), hash01(i, 742), hash01(i, 743) * TAU, 0.6 + 0.6 * hash01(i, 744)]);
+function tuFore(ctx, t, u, pan) {   // shield sparkles while the turtle hides, the 1-2-3 step numbers, the dragonfly, fireflies at night
+  if (KEY !== 'turtle') return;
+  const P = M.FORMAT.portrait, g = TU_T(), dy = pan * H * 0.9, n = nightK(t);
+  if (dy > H) return;
+  ctx.save(); ctx.translate(0, dy);
+  const [ax, ay] = APOS, cx = ax + tuDx(t) * ASC, cy = ay - 110 * ASC;
+  // safe inside the shell: a ring of little stars circles it
+  const hk = tuHide(t);
+  if (hk > 0.02) {
+    ctx.save(); ctx.globalAlpha = hk;
+    const gl = ctx.createRadialGradient(cx, cy, 40 * ASC, cx, cy, 230 * ASC); gl.addColorStop(0, 'rgba(255,250,210,0)'); gl.addColorStop(0.7, 'rgba(255,250,210,0.28)'); gl.addColorStop(1, 'rgba(255,250,210,0)');
+    ctx.fillStyle = gl; ctx.fillRect(cx - 240 * ASC, cy - 240 * ASC, 480 * ASC, 480 * ASC);
+    for (let j = 0; j < 7; j++) { const a = j * TAU / 7 + t * 1.6; star5(ctx, cx + Math.cos(a) * 200 * ASC, cy + Math.sin(a) * 130 * ASC, (P ? 11 : 13) * (0.8 + 0.3 * Math.sin(t * 6 + j)), '#FFD84A', t + j); }
+    ctx.restore();
+  }
+  // "one, two, three": a number pops over the shell with each step
+  const nums = [g.tOne, g.tTwo, g.tThree], A2e = T.animal2 ? T.animal2.t1 : g.tTree + 1;
+  nums.forEach((t0, i) => {
+    const k = springU(u, U(t0), SPRING.bouncy) * (1 - prog(t, g.tSee - 0.2, g.tSee + 0.4)); if (k <= 0.01) return;
+    ctx.save(); ctx.translate(cx + (i - 1) * 105 * ASC, ay - (P ? 300 : 320) * ASC - 12 * Math.sin(t * 3 + i) - (1 - Math.min(1, k)) * 30); ctx.scale(k, k);
+    otext(ctx, String(i + 1), 0, 0, P ? 76 : 84, ['#FFD84A', '#9BE7FF', '#FFB3C7'][i]); ctx.restore();
+  });
+  // a dragonfly zips in on "bugs" and hovers over the pond until dusk
+  const AL0 = T.all ? T.all.t0 : g.tTree + 10, dk = prog(t, g.tBug - 0.1, g.tBug + 0.8) * (1 - prog(t, AL0 + 2, AL0 + 4));
+  if (dk > 0.01) {
+    const [dx0, dy0] = TU_DRAGON(), zx = dx0 + 60 * Math.sin(t * 0.9) + (1 - E.outCubic(dk)) * 400, zy = dy0 + 18 * Math.sin(t * 2.3), s = P ? 0.85 : 1;
+    ctx.save(); ctx.globalAlpha = Math.min(1, dk * 1.5); ctx.translate(zx, zy); ctx.scale(s, s);
+    for (const [wy, d] of [[-4, 1], [6, 1], [-4, -1], [6, -1]]) { ctx.save(); ctx.translate(-4, 0); ctx.rotate(d * (1.15 + 0.35 * Math.sin(t * 40 + wy)) + (wy > 0 ? d * 0.4 : 0)); aShape(ctx, () => ctx.ellipse(0, -26, 9, 26, 0, 0, TAU), 'rgba(220,245,255,0.8)', 2.5); ctx.restore(); }
+    aShape(ctx, () => ctx.roundRect(-4, -5, 64, 10, 5), '#5AB8E8', 3);
+    aShape(ctx, () => ctx.arc(-12, 0, 12, 0, TAU), '#4FA0D8', 3);
+    ctx.fillStyle = A_INK; ctx.beginPath(); ctx.arc(-17, -4, 3, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  // fireflies around the pond at night
+  if (n > 0.3) {
+    const [px, py, rx] = TU_POND(), a = prog(n, 0.3, 0.8) * (1 - 0.5 * prog(t, PAN0 + 2, PAN0 + 4));
+    for (const [hx, hy, ph, sp] of TU_FLIES) {
+      const fx = px + (hx - 0.6) * rx * 3.2 + 40 * Math.sin(t * 0.5 * sp + ph), fy = py - 60 - hy * (P ? 260 : 300) + 25 * Math.sin(t * 0.8 * sp + ph * 2);
+      const gl = a * (0.5 + 0.5 * Math.sin(t * 3 * sp + ph));
+      ctx.save(); ctx.translate(fx, fy); aGlow(ctx, 10, '255,240,120', 0.8 * gl); ctx.fillStyle = `rgba(255,250,190,${gl})`; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, TAU); ctx.fill(); ctx.restore();
     }
   }
   ctx.restore();

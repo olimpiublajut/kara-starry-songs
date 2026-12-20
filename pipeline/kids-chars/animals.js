@@ -718,5 +718,51 @@ function butterfly(ctx, x, y, s, st = {}) {   // orange-and-blue butterfly hover
   aMouth(ctx, 0, -134, 8, st.open || 0);
   ctx.restore();
 }
+function turtleShellPath(ctx) { ctx.moveTo(-150, -46); ctx.bezierCurveTo(-150, -150, -80, -192, 6, -192); ctx.bezierCurveTo(92, -192, 152, -140, 150, -46); ctx.closePath(); }
+function turtle(ctx, x, y, s, st = {}) {   // little green turtle walking left (towards Kara): round dome shell with hexagon pattern, head on a neck; st.step = walk phase, st.walk (0..1) leg swing, st.dx shifts it, st.hide (0..1) tucks head and legs into the shell, st.sleep
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0, hide = clamp(st.hide || 0), sleep = st.sleep || 0, walk = st.walk || 0, ph = st.step || 0;
+  ctx.save(); ctx.translate(x + (st.dx || 0) * s, y - hop * 26 * s); ctx.scale(s, s);
+  const skin = aMix('#A6DB74', '#6F9F8C', n * 0.45), skinD = aMix('#86C25E', '#587F7A', n * 0.45), belly = aMix('#F4E7A6', '#D9D3DF', n * 0.4);
+  const shell = aMix('#4FA65C', '#3F6F78', n * 0.45), scute = aMix('#7DC867', '#5C8C88', n * 0.45), line = aMix('#2F7A45', '#2E4E62', n * 0.45), rim = aMix('#F2D27A', '#C9BCA8', n * 0.4);
+  // legs: far pair (darker, behind), then near pair; they swing while walking and pull up into the shell when hiding
+  const leg = (lx, phase, col, lw) => {
+    const sw = walk * Math.sin(ph * Math.PI * 2 + phase), lift = walk * Math.max(0, Math.sin(ph * Math.PI * 2 + phase + Math.PI / 2)) * 14;
+    const hx = lx - 12 * sw, top = -62, bot = -lift - hide * 40;
+    if (bot - top < 6) return;
+    aShape(ctx, () => ctx.roundRect(hx - 21, top, 42, bot - top, 18), col, lw);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.arc(hx - 4 + k * 10, bot - 4, 3.2, 0, ATAU); ctx.fill(); }
+  };
+  leg(-62, Math.PI, skinD, 5); leg(98, 0, skinD, 5); leg(-96, 0, skin, 6); leg(68, Math.PI, skin, 6);
+  // tail
+  aShape(ctx, () => { ctx.moveTo(140, -70); ctx.quadraticCurveTo(178, -62, 190 - hide * 30, -48 + 6 * Math.sin(t * 3)); ctx.quadraticCurveTo(160, -44, 136, -48); ctx.closePath(); }, skin, 5);
+  // neck + head (drawn before the shell, so tucking in slides it under the shell)
+  const out = 1 - hide, nod = 0.05 * Math.sin(t * 2.1) + 0.1 * w * Math.sin(t * 9);
+  const hx = lerpA(-82, -192, out) - 6 * walk * Math.sin(ph * Math.PI * 4), hy = lerpA(-96, -132, out) + 18 * sleep;
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 62; ctx.beginPath(); ctx.moveTo(-96, -84); ctx.quadraticCurveTo(lerpA(-110, -150, out), -86, hx + 18, hy + 12); ctx.stroke();
+  ctx.strokeStyle = skin; ctx.lineWidth = 50; ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(nod - 0.1 * sleep); ctx.scale(lerpA(0.82, 1, out), lerpA(0.82, 1, out));
+  aShape(ctx, () => ctx.ellipse(0, 0, 58, 50, 0, 0, ATAU), skin);
+  aShape(ctx, () => ctx.ellipse(-8, 22, 34, 18, 0, 0, ATAU), belly, 0.01);
+  ctx.fillStyle = 'rgba(47,122,69,0.35)'; for (const [sx, sy, sr] of [[20, -30, 7], [34, -14, 5], [6, -38, 4.5]]) { ctx.beginPath(); ctx.arc(sx, sy, sr, 0, ATAU); ctx.fill(); }
+  aEyes(ctx, 22, -8, 13, st);
+  aCheeks(ctx, 40, 14, 10);
+  aMouth(ctx, -6, 28, 8, st.open || 0);
+  ctx.restore();
+  // the shell: dome with hexagon scutes and a yellow rim
+  const wob = 0.025 * Math.sin(t * 2) + 0.05 * w * Math.sin(t * 9) - 0.04 * walk * Math.sin(ph * Math.PI * 4);
+  ctx.save(); ctx.translate(0, -46); ctx.rotate(wob); ctx.translate(0, 46 + hide * 6);
+  aShape(ctx, () => turtleShellPath(ctx), shell, 6);
+  ctx.save(); ctx.beginPath(); turtleShellPath(ctx); ctx.clip();
+  const hex = (cx, cy, r) => { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r * 0.82; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); ctx.fillStyle = scute; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = line; ctx.stroke(); };
+  for (const [cx, cy, r] of [[2, -128, 42], [-78, -100, 36], [82, -100, 36], [-40, -168, 30], [46, -168, 30], [-120, -62, 30], [124, -62, 30], [2, -62, 34]]) hex(cx, cy, r);
+  ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(-48, -156, 40, 16, -0.45, 0, ATAU); ctx.fill();
+  ctx.restore();
+  ctx.beginPath(); turtleShellPath(ctx); ctx.lineWidth = 6; ctx.strokeStyle = A_INK; ctx.stroke();
+  aShape(ctx, () => ctx.roundRect(-162, -60, 324, 26, 13), rim, 5);
+  ctx.strokeStyle = 'rgba(160,120,50,0.45)'; ctx.lineWidth = 3; for (let i = -4; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(i * 34, -57); ctx.lineTo(i * 34, -37); ctx.stroke(); }
+  ctx.restore();
+  ctx.restore();
+}
 function lerpA(a, b, k) { return a + (b - a) * k; }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly };
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle };
