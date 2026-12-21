@@ -1,0 +1,25 @@
+# Little Kitty and the Dreams
+@ 22.6 34.9 kara1
+Little Kitty, curled up tight,
+what are dreams that come at night?
+@ 46.6 58.7 animal1
+Maybe a fairy paints a show
+inside my head when the lights are low!
+@ 59.3 72.0 kara2
+Dreams are pictures your mind will make,
+stories you see while you're not awake!
+@ 89.3 102.2 animal2
+Then I'll dream of a ball of string,
+a big warm sun and a bird that sings!
+@ 102.4 127.9 all
+Close your eyes, little one,
+dream of stars and dream of sun,
+pictures dancing in your head,
+sweet dreams waiting in your bed!
+@ 128.2 151.8 all2
+Close your eyes, little one,
+dream of stars and dream of sun,
+pictures dancing in your head,
+sweet dreams waiting in your bed!
+@ 152.4 158.2 outro
+Purr, purr, goodnight!

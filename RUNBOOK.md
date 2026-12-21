@@ -74,6 +74,9 @@ using meta.lyrics only as the correct spelling. Then `uv run $MR/scripts/align.p
   - Fade informational labels out before all2 (they otherwise overlap the end card); `PAN0` is the end-pan start.
   - Never use ctx.filter per small draw call (renders 10x slower); draw to an offscreen canvas and blur once.
   - Keep labels clear of lyrics (top) and of Kara's hat (left, ~x 250-450, y 450-560 in 16:9).
+  - Never pass a negative radius to arc/ellipse (e.g. `r - 3` while a spring grows from 0): Chromium throws
+    IndexSizeError on that sub-frame and render.mjs stops early with no error in the log (the scripts now check
+    that video and audio lengths match and print BROKEN). `--at` stills can miss it because of motion-blur sub-samples.
 - Rebuild with mkfilm.py after every cfgs/animals change, then render key frames and LOOK at them:
 ```bash
 node $MR/scripts/render.mjs --film kids-<key> --at 12,25,40,60,75,100,131,146
@@ -87,6 +90,8 @@ Short = two 9:16 ranges: A = kara2..animal2 (the science dialogue, ~25-30 s), B 
 nohup ./kids-chars/render_song.sh <key> <A0> <A1> <B0> <B1> > /tmp/r_<key>.log 2>&1 &
 ```
 Run ONE render at a time (duplicates corrupt files). Wait for `RENDERED <key>` in the log.
+If the two dialogue verses are far apart (long instrumental between them), use `kids-chars/render_song3.sh <key> <A0> <A1> <C0> <C1> <B0> <B1>`
+instead: Short = Kara's answer (A) + the animal's reply (C) + all2..end (B), about the usual length.
 Outputs in /home/claude: `Kara_<key>_FullSong_up.mp4` (long, 1280x720) and `Kara_<key>_Short_up2.mp4` (Short, 720x1280).
 These are the upload files: Make's free plan only handles files up to 5 MB, so each must be < 4.9 MB (`ls -l`).
 If one is bigger, re-encode it two-pass at a lower bitrate. (`_hq` files are kept for the weekly branch only.)

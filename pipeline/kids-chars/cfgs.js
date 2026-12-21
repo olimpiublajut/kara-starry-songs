@@ -23,6 +23,30 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  kitten2: {
+    animal: 'kitty', tag: 'LITTLE KITTY', color: '#FFB870', title: [['Little', 'Kitty'], ['and the', 'Dreams']],
+    pos16: [1420, 905], s16: 1.12, pos9: [800, 1610], s9: 0.92, bye: 'Purr, purr, goodnight!',
+    groundExtra(ctx, t, n) { kdCushion(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = KD_T();
+      st.hop = Math.max(0.45 * hopOn([{ t0: g.tString }, { t0: g.tSun }, { t0: g.tBird }], t, 0.45), 0.3 * hopOn(allWords(/^(purr)/i), t, 0.4));
+      st.wave = sc === 'animal' || sc === 'all' ? 0.35 : 0.08;
+      if (t > g.tString - 0.3 && t < g.tBird + 2.2) st.look = 0.55;
+      st.drowsy = prog(t, g.a2, g.a2 + 8);
+      st.yawn = Math.max(T.outro ? bump(t, T.outro.t0 - 3.2, 0.9) : 0, T.kara2 && T.animal2 ? bump(t, (T.kara2.t1 + T.animal2.t0) / 2 - 2, 1.0) : 0);
+      st.sleep = T.outro ? prog(t, T.outro.t0 + 1.2, T.end + 0.6) : prog(t, T.end + 0.2, T.end + 1.4);
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.wave = 0; }
+    },
+    lookAt(t, u) {
+      const P = M.FORMAT.portrait, g = KD_T(), B = KD_BUB();
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) { const [bx, by] = KD_FAIRY(); return [bx, by]; }
+      if (t > g.tString - 0.2 && t < g.tBird + 2.5) { const i = t < g.tSun ? 0 : t < g.tBird ? 1 : 2; return [B[i][0], B[i][1]]; }
+      if (t > g.tStar - 0.2 && t < g.tStar + 2.5) return [B[3][0], B[3][1]];
+      return P ? [800, 1420] : [1420, 700];
+    },
+    sky(ctx, t, u, pan) { kdSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { kdFore(ctx, t, u, pan); },
+  },
   turtle: {
     animal: 'turtle', tag: 'LITTLE TURTLE', color: '#A6E77A', title: [['Little', 'Turtle'], ['Slow and', 'Steady']],
     pos16: [1400, 935], s16: 1.0, pos9: [855, 1655], s9: 0.78, bye: 'Step by step, goodnight!',
@@ -2038,6 +2062,147 @@ function tuFore(ctx, t, u, pan) {   // shield sparkles while the turtle hides, t
       const gl = a * (0.5 + 0.5 * Math.sin(t * 3 * sp + ph));
       ctx.save(); ctx.translate(fx, fy); aGlow(ctx, 10, '255,240,120', 0.8 * gl); ctx.fillStyle = `rgba(255,250,190,${gl})`; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, TAU); ctx.fill(); ctx.restore();
     }
+  }
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- kitten2: Little Kitty and the Dreams
+const KD_BUB = () => (M.FORMAT.portrait ? [[285, 1140, 88], [545, 1020, 92], [810, 1125, 88], [545, 765, 84]] : [[1110, 545, 78], [1395, 450, 84], [1690, 540, 78], [830, 480, 74]]);   // yarn, sun, bird, star: x, y, r
+const KD_FAIRY = () => (M.FORMAT.portrait ? [560, 1110, 135, [[690, 1360, 13], [640, 1270, 20]]] : [1460, 430, 122, [[1440, 640, 12], [1450, 568, 18]]]);
+const KD_LABEL = () => (M.FORMAT.portrait ? [540, 790] : [800, 580]);
+let _kdt = null;
+function KD_T() {   // when the key words are sung
+  if (_kdt) return _kdt;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const A1 = T.animal1 || { t0: 34, t1: 44 }, K2 = T.kara2 || { t0: A1.t1 + 6, t1: A1.t1 + 16, lines: [] }, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 10 }, AL = T.all || { t0: A2.t1 + 4, t1: A2.t1 + 24 };
+  const tFairy = f('animal1', /^fairy/i) ?? A1.t0 + 1;
+  const tPaint = f('animal1', /^paint/i) ?? tFairy + 1;
+  const tPict = f('kara2', /^picture/i) ?? K2.t0 + 0.8;
+  const tStory = f('kara2', /^stor/i) ?? (K2.lines && K2.lines[1] ? K2.lines[1].t0 : tPict + 4);
+  const tString = f('animal2', /^string/i) ?? A2.t0 + 2;
+  const tSun = Math.max(f('animal2', /^sun/i) ?? tString + 2, tString + 0.6);
+  const tBird = Math.max(f('animal2', /^bird/i) ?? tSun + 1.5, tSun + 0.6);
+  const tStar = f('all', /^stars?\b/i) ?? AL.t0 + 4;
+  const a2 = (LINES.find((L) => L.section === 'all2') || T.outro || T.all).t0;
+  return (_kdt = { tFairy, tPaint, tPict, tStory, tString, tSun, tBird, tStar, a2, A2, AL });
+}
+function kdCushion(ctx, t, n) {   // (inside ground's pan translate) the kitty's round purple cushion
+  const [ax, ay] = APOS, s = ASC;
+  ctx.save(); ctx.translate(ax, ay + 8 * s); ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(20,20,60,0.18)'; ctx.beginPath(); ctx.ellipse(0, 34, 170, 22, 0, 0, TAU); ctx.fill();
+  aShape(ctx, () => ctx.ellipse(0, 6, 160, 38, 0, 0, TAU), mixh('#B58CF0', '#6E5CB8', n * 0.6), 6);
+  aShape(ctx, () => ctx.ellipse(0, -4, 140, 24, 0, 0, TAU), mixh('#CDB0FF', '#8574CC', n * 0.6), 0.01);
+  for (const d of [-1, 1]) aShape(ctx, () => { ctx.moveTo(d * 156, 0); ctx.lineTo(d * 182, -14); ctx.lineTo(d * 178, 14); ctx.closePath(); }, mixh('#FFD166', '#C9A85E', n * 0.5), 4);
+  ctx.restore();
+}
+function kdYarn(ctx, r, t) {   // a red ball of yarn with a loose string
+  aShape(ctx, () => ctx.arc(0, 0, r, 0, TAU), '#FF6B7A', 4);
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.clip(); ctx.strokeStyle = '#C93B55'; ctx.lineWidth = Math.max(1.5, r * 0.09);
+  for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(i * r * 0.34, 0, r * 0.25, r * 1.1, 0.5, 0, TAU); ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle = '#FF6B7A'; ctx.lineWidth = Math.max(2, r * 0.1); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(r * 0.7, r * 0.7); ctx.bezierCurveTo(r * 1.3, r * 1.0, r * 0.6 + 6 * Math.sin(t * 2), r * 1.5, r * 1.3, r * 1.6); ctx.stroke();
+}
+function kdBird(ctx, r, t) {   // a little round blue bird singing, with notes
+  const fl = Math.sin(t * 9);
+  ctx.save(); ctx.scale(r / 50, r / 50);
+  aShape(ctx, () => ctx.ellipse(0, 6, 46, 40, 0, 0, TAU), '#6EC6FF', 4);
+  aShape(ctx, () => ctx.ellipse(6, 20, 26, 18, 0, 0, TAU), '#E8F7FF', 0.01);
+  ctx.save(); ctx.translate(18, 0); ctx.rotate(-0.4 - 0.4 * fl); aShape(ctx, () => ctx.ellipse(14, 0, 24, 12, 0.2, 0, TAU), '#3FA4E8', 4); ctx.restore();
+  aShape(ctx, () => { ctx.moveTo(-42, -8); ctx.lineTo(-64, -2 - 4 * Math.abs(fl)); ctx.lineTo(-42, 6); ctx.closePath(); }, '#FFB347', 3);
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(-22, -10, 5, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,120,150,0.5)'; ctx.beginPath(); ctx.ellipse(-14, 6, 7, 4, 0, 0, TAU); ctx.fill();
+  ctx.restore();
+  for (let j = 0; j < 2; j++) { const p = (t * 0.6 + j * 0.5) % 1, nx = -r * 0.75 - p * r * 0.4, ny = -r * 0.3 - p * r * 0.7, ns = r * 0.12; ctx.save(); ctx.globalAlpha *= Math.sin(Math.PI * p); ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(2, ns * 0.35); ctx.beginPath(); ctx.ellipse(nx, ny, ns, ns * 0.75, -0.4, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(nx + ns * 0.85, ny); ctx.lineTo(nx + ns * 0.85, ny - ns * 3); ctx.quadraticCurveTo(nx + ns * 2, ny - ns * 2.4, nx + ns * 1.8, ny - ns * 1.6); ctx.stroke(); ctx.restore(); }
+}
+function kdDream(ctx, i, x, y, r, t, a) {   // one dream bubble: soft glowing glass, the dream picture inside
+  if (a <= 0.01 || r < 6) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r * 1.35); g.addColorStop(0, 'rgba(255,255,255,0.75)'); g.addColorStop(0.6, 'rgba(225,215,255,0.5)'); g.addColorStop(1, 'rgba(200,180,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.35, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = 'rgba(240,235,255,0.55)'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 3, 0, TAU); ctx.clip(); ctx.translate(x, y + r * 0.04 * Math.sin(t * 2 + i));
+  if (i === 0) kdYarn(ctx, r * 0.5, t);
+  if (i === 1) sun(ctx, 0, 0, r * 0.42, { t, happy: 1 });
+  if (i === 2) kdBird(ctx, r * 0.5, t);
+  if (i === 3) { star5(ctx, 0, 0, r * 0.5, '#FFE36B', 0.2 * Math.sin(t)); ctx.fillStyle = C.ink; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * r * 0.15, -r * 0.04, r * 0.05, 0, TAU); ctx.fill(); } ctx.beginPath(); ctx.arc(0, r * 0.06, r * 0.1, 0.2, Math.PI - 0.2); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke(); }
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.ellipse(x - r * 0.45, y - r * 0.5, r * 0.18, r * 0.09, -0.7, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function kdFairy(ctx, s, t) {   // the kitty's guess: a tiny fairy painting a rainbow "show"
+  ctx.save(); ctx.scale(s, s);
+  // the painted show: rainbow stripes appearing as she paints
+  const p = 0.5 + 0.5 * Math.sin(t * 1.6);
+  ['#FF6B7A', '#FFB347', '#FFE36B', '#7EDB7A', '#6EC6FF', '#B58CF0'].forEach((c, k) => { ctx.beginPath(); ctx.arc(-10, 70, 92 - k * 12, Math.PI, Math.PI + Math.PI * (0.45 + 0.55 * p)); ctx.lineWidth = 12; ctx.strokeStyle = c; ctx.lineCap = 'round'; ctx.stroke(); });
+  // fairy: wings, dress, head, a paintbrush wand
+  const f = Math.sin(t * 12);
+  ctx.save(); ctx.translate(46, -6 + 6 * Math.sin(t * 2.5));
+  for (const d of [-1, 1]) { ctx.save(); ctx.rotate(d * (0.5 + 0.15 * f)); aShape(ctx, () => ctx.ellipse(d * 24, -14, 24, 14, d * 0.3, 0, TAU), 'rgba(200,240,255,0.95)', 3); ctx.restore(); }
+  aShape(ctx, () => { ctx.moveTo(-16, 26); ctx.lineTo(0, -6); ctx.lineTo(16, 26); ctx.closePath(); }, '#FF9EC4', 3);
+  aShape(ctx, () => ctx.arc(0, -18, 14, 0, TAU), '#FFE3C8', 3);
+  ctx.fillStyle = '#FFCE4A'; ctx.beginPath(); ctx.arc(0, -26, 12, Math.PI, TAU); ctx.fill();
+  ctx.fillStyle = C.ink; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 5, -17, 2.2, 0, TAU); ctx.fill(); }
+  ctx.save(); ctx.translate(-12, 6); ctx.rotate(-0.9 + 0.35 * Math.sin(t * 3.2)); ctx.strokeStyle = '#8A5A3C'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -38); ctx.stroke(); aShape(ctx, () => ctx.ellipse(0, -44, 6, 10, 0, 0, TAU), '#B58CF0', 2.5); ctx.restore();
+  ctx.restore();
+  ctx.restore();
+}
+function kdBubblePos(i, t, g) {   // where dream bubble i is: rises out of the kitty's head, floats to its spot, bobs; drifts up a little at the end
+  const B = KD_BUB()[i], [ax, ay] = APOS, hx = ax + 10 * ASC, hy = ay - 260 * ASC;
+  const t0 = [g.tString, g.tSun, g.tBird, g.tStar][i], k = E.outCubic(prog(t, t0 - 0.15, t0 + 1.0));
+  const rise = 90 * E.inOutSine(prog(t, g.a2 + 2, g.a2 + 14));
+  return [lerp(hx, B[0], k) + 8 * Math.sin(t * 0.9 + i * 2), lerp(hy, B[1], k) + 10 * Math.sin(t * 1.3 + i) - rise, B[2]];
+}
+function kdSky(ctx, t, u, pan) {   // the fairy guess bubble, the labels, the dream bubbles that turn into stars
+  if (KEY !== 'kitten2' || !T.kara2) return;
+  const P = M.FORMAT.portrait, dy = pan * H * 0.9, g = KD_T(), a2 = g.a2;
+  // the guess: "maybe a fairy paints a show inside my head"
+  if (T.animal1) {
+    const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = KD_FAIRY(), r = R0 * q;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      for (const [qx, qy, rr] of tails) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+      ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+      ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.95), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+      const cs = r / 120;
+      ctx.save(); ctx.translate(bx + 4 * cs, by + 2 * cs); kdFairy(ctx, cs * 1.08, t); ctx.restore();
+      for (let j = 0; j < 4; j++) star5(ctx, bx + (j < 2 ? -1 : 1) * r * (0.62 + 0.12 * (j % 2)), by - r * (0.25 - 0.3 * (j % 2)), 9 * cs * (0.8 + 0.3 * Math.sin(t * 5 + j)), '#FFD84A', t + j);
+      ctx.restore();
+    }
+  }
+  // words that explain it (Kara's verse), gone before the kitty's dreams
+  {
+    const [lx, ly] = KD_LABEL(), fs = P ? 72 : 64, end = g.A2.t0 + 0.2;
+    ctx.save(); ctx.translate(0, dy);
+    const s1 = 1 - prog(t, g.tStory - 0.3, g.tStory + 0.1);
+    if (t > g.tPict - 0.1 && s1 > 0.01) { ctx.save(); ctx.globalAlpha *= s1; tuLabel(ctx, u, U(g.tPict) + 0.1, lx, ly, 'DREAMS', fs, '#C9B8FF', 'pictures your mind makes'); ctx.restore(); }
+    const s2 = 1 - prog(t, end - 0.4, end);
+    if (t > g.tStory - 0.3 && s2 > 0.01) { ctx.save(); ctx.globalAlpha *= s2; tuLabel(ctx, u, U(g.tStory) + 0.1, lx, ly, 'WHILE YOU SLEEP', fs, '#9BE7FF', 'little stories in your head'); ctx.restore(); }
+    ctx.restore();
+  }
+  // the dream bubbles; in the last chorus each one softens into a star of the night sky
+  const toStar = E.inOutSine(prog(t, a2 + 1, a2 + 5));
+  for (let i = 0; i < 4; i++) {
+    const t0 = [g.tString, g.tSun, g.tBird, g.tStar][i]; if (t < t0 - 0.2) continue;
+    const [x, y0, R] = kdBubblePos(i, t, g), y = skyY(y0, pan);
+    const k = springU(u, U(t0) - 0.1, SPRING.bouncy), r = R * Math.max(0, k) * (1 - 0.55 * toStar);
+    kdDream(ctx, i, x, y, r, t, 1 - toStar);
+    if (toStar > 0.01) bigStar(ctx, x, y, (12 + 3 * (i % 2)) * Math.min(1, toStar * 1.5), Math.min(1, toStar * 1.3), t + i);
+  }
+}
+function kdFore(ctx, t, u, pan) {   // sleepy z's over the kitty, and a few slow sparkles in the night
+  if (KEY !== 'kitten2') return;
+  const dy = pan * H * 0.9, [ax, ay] = APOS, n = nightK(t);
+  ctx.save(); ctx.translate(0, dy);
+  const s0 = T.outro ? T.outro.t0 + 1.6 : T.end + 0.6;
+  if (t > s0) for (let i = 0; i < 3; i++) {
+    if (t < s0 + i * 0.8) continue; const p = ((t - s0) / 2.6 + i / 3) % 1;
+    ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p); otext(ctx, 'z', ax + 70 * ASC + p * 120 * ASC, ay - 300 * ASC - p * 170 * ASC, (40 + p * 34) * ASC / 1.0, '#E9E2FF'); ctx.restore();
+  }
+  if (n > 0.05) for (let i = 0; i < 7; i++) {
+    const p = ((t * 0.07 + hash01(i, 811)) % 1), x = hash01(i, 812) * W, y = H * (0.95 - 0.7 * p) - 40;
+    ctx.save(); ctx.globalAlpha = n * 0.7 * Math.sin(Math.PI * p); star5(ctx, x, y, 5 + 3 * hash01(i, 813), '#FFF4C7', t + i); ctx.restore();
   }
   ctx.restore();
 }

@@ -25,4 +25,7 @@ SD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 Kara_${K}_Short_
 SV=$(python3 -c "print(int((4.5e6*8/$SD - 64000)/1000))")
 ffmpeg -v error -y -i Kara_${K}_Short_up.mp4 -vf scale=720:1280 -c:v libx264 -b:v ${SV}k -pass 1 -passlogfile /tmp/ps_$K -preset slow -tune animation -an -f mp4 /dev/null && ffmpeg -v error -y -i Kara_${K}_Short_up.mp4 -vf scale=720:1280 -c:v libx264 -b:v ${SV}k -pass 2 -passlogfile /tmp/ps_$K -preset slow -tune animation -c:a aac -b:a 64k -movflags +faststart Kara_${K}_Short_up2.mp4
 ls -la Kara_${K}_*
+# a render that throws mid-film stops early without an error here: compare video and audio lengths
+chk(){ python3 -c "import subprocess,sys;f=sys.argv[1];g=lambda s:float(subprocess.run(['ffprobe','-v','error','-select_streams',s,'-show_entries','stream=duration','-of','csv=p=0',f],capture_output=True,text=True).stdout.split()[0]);d=abs(g('v:0')-g('a:0'));d>0.5 and print(f,'video and audio differ by',round(d,2),'s');sys.exit(d>0.5)" "$1"; }
+chk Kara_${K}_FullSong_up.mp4 && chk Kara_${K}_Short_up2.mp4 || { echo "BROKEN $K: a render stopped early; re-run that range without >/dev/null to see the error"; exit 1; }
 echo "RENDERED $K"

@@ -765,4 +765,54 @@ function turtle(ctx, x, y, s, st = {}) {   // little green turtle walking left (
   ctx.restore();
 }
 function lerpA(a, b, k) { return a + (b - a) * k; }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle };
+function kittyTailPath(ctx, sl) {   // tail curls up behind when awake, wraps round the front paws when asleep
+  const P0 = [[56, -26], [122, -20], [146, -92], [112, -142], [100, -162], [78, -152], [88, -132]];
+  const P1 = [[56, -16], [112, 6], [64, 22], [-6, 16], [-40, 12], [-62, 4], [-70, -6]];
+  const p = P0.map((a, i) => [lerpA(a[0], P1[i][0], sl), lerpA(a[1], P1[i][1], sl)]);
+  ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.bezierCurveTo(p[1][0], p[1][1], p[2][0], p[2][1], p[3][0], p[3][1]); ctx.bezierCurveTo(p[4][0], p[4][1], p[5][0], p[5][1], p[6][0], p[6][1]);
+}
+function kitty(ctx, x, y, s, st = {}) {   // little ginger kitten in a blue starry nightcap; st.sleep (0..1) closes the eyes, tilts the head and wraps the tail round; st.yawn opens a big yawn; st.drowsy half-closes the eyes
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0, sl = clamp(st.sleep || 0), yawn = clamp(st.yawn || 0);
+  ctx.save(); ctx.translate(x, y - hop * 44 * s); ctx.scale(s, s);
+  const fur = aMix('#F7A95E', '#C99A92', n * 0.45), furD = aMix('#E07B33', '#A0757E', n * 0.45), cream = aMix('#FFF1DC', '#E2DAEA', n * 0.4);
+  const cap = aMix('#5C7CF0', '#5160D0', n * 0.3), capD = aMix('#3F5BD0', '#3C47A8', n * 0.3), band = aMix('#FFFFFF', '#E6E4F6', n * 0.3);
+  const tail = () => {
+    ctx.save(); ctx.translate(0, 0); if (sl < 0.5) { ctx.translate(56, -26); ctx.rotate((0.12 * Math.sin(t * 2.3) + 0.45 * w * Math.sin(t * 8.5)) * (1 - sl)); ctx.translate(-56, 26); }
+    ctx.lineCap = 'round'; kittyTailPath(ctx, sl); ctx.lineWidth = 36; ctx.strokeStyle = A_INK; ctx.stroke(); ctx.lineWidth = 24; ctx.strokeStyle = fur; ctx.stroke();
+    ctx.setLineDash([10, 22]); ctx.lineWidth = 24; ctx.strokeStyle = furD; ctx.lineCap = 'butt'; ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+  };
+  if (sl < 0.5) tail();
+  aShape(ctx, () => ctx.ellipse(0, -68, 70, 72, 0, 0, ATAU), fur);                    // body
+  ctx.strokeStyle = furD; ctx.lineWidth = 8; ctx.lineCap = 'round';                     // side stripes
+  for (const d of [-1, 1]) for (const k of [0, 1]) { ctx.beginPath(); ctx.moveTo(d * 66, -96 + k * 30); ctx.quadraticCurveTo(d * 52, -92 + k * 30, d * 46, -80 + k * 30); ctx.stroke(); }
+  aShape(ctx, () => ctx.ellipse(0, -54, 40, 50, 0, 0, ATAU), cream, 0.01);            // chest
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 30, -6, 27, 15, 0, 0, ATAU), cream, 5);   // paws
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 3; for (const d of [-1, 1]) for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * 30 + k * 8, -12); ctx.lineTo(d * 30 + k * 8, -2); ctx.stroke(); }
+  if (sl >= 0.5) tail();
+  // head (tilts and sinks a little when sleepy)
+  ctx.save(); ctx.translate(0, -166 + 10 * sl); ctx.rotate(-0.2 * sl + 0.04 * Math.sin(t * 1.7) + 0.06 * w * Math.sin(t * 7));
+  for (const d of [-1, 1]) { ctx.save(); ctx.translate(d * 52, -36); ctx.rotate(d * (0.28 + 0.05 * Math.sin(t * 3 + d)) + d * 0.15 * sl); aShape(ctx, () => { ctx.moveTo(-27, 26); ctx.lineTo(0, -40); ctx.lineTo(27, 26); ctx.closePath(); }, fur, 5); ctx.fillStyle = '#FFA9BF'; ctx.beginPath(); ctx.moveTo(-13, 18); ctx.lineTo(0, -20); ctx.lineTo(13, 18); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  aShape(ctx, () => { ctx.moveTo(-84, 0); ctx.lineTo(-98, 16); ctx.lineTo(-78, 20); ctx.lineTo(-90, 34); ctx.lineTo(-62, 40); ctx.lineTo(62, 40); ctx.lineTo(90, 34); ctx.lineTo(78, 20); ctx.lineTo(98, 16); ctx.lineTo(84, 0); ctx.closePath(); }, fur, 5);   // cheek fluff
+  aShape(ctx, () => ctx.ellipse(0, 0, 84, 68, 0, 0, ATAU), fur);
+  ctx.strokeStyle = furD; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  for (const dx of [-22, 0, 22]) { ctx.beginPath(); ctx.moveTo(dx, -40); ctx.lineTo(dx * 0.75, -20); ctx.stroke(); }
+  aShape(ctx, () => ctx.ellipse(0, 30, 38, 25, 0, 0, ATAU), cream, 0.01);             // muzzle
+  aEyes(ctx, 33, -4, 16, { blink: Math.max(st.blink || 0, sl > 0.45 ? 1 : 0.55 * (st.drowsy || 0), yawn > 0.5 ? 1 : 0), look: st.look });
+  aCheeks(ctx, 56, 22, 12);
+  aShape(ctx, () => { ctx.moveTo(-10, 14); ctx.lineTo(10, 14); ctx.lineTo(0, 25); ctx.closePath(); }, '#FF8FAE', 3);
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 3;
+  for (const d of [-1, 1]) for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(d * 32, 30 + k * 6); ctx.lineTo(d * 84, 24 + k * 12); ctx.stroke(); }
+  aMouth(ctx, 0, 38, 9, Math.max(st.open || 0, yawn * 1.1));
+  // the nightcap: soft cone flopping to the right with a pompom, little yellow stars
+  const sw = 0.06 * Math.sin(t * 2.1) + 0.1 * w * Math.sin(t * 6), tx = 128 + 40 * sw * 6, ty = -64 + 30 * sw * 4;
+  aShape(ctx, () => { ctx.moveTo(-64, -44); ctx.quadraticCurveTo(-48, -128, 22, -136); ctx.quadraticCurveTo(108, -140, tx, ty); ctx.quadraticCurveTo(80, -92, 66, -44); ctx.closePath(); }, cap, 5);
+  ctx.save(); ctx.beginPath(); ctx.moveTo(-64, -44); ctx.quadraticCurveTo(-48, -128, 22, -136); ctx.quadraticCurveTo(108, -140, tx, ty); ctx.quadraticCurveTo(80, -92, 66, -44); ctx.closePath(); ctx.clip();
+  ctx.fillStyle = capD; ctx.beginPath(); ctx.ellipse(40, -80, 60, 22, -0.4, 0, ATAU); ctx.fill();
+  for (const [sx, sy, sr] of [[-30, -84, 9], [14, -112, 7], [52, -96, 8], [92, -100, 6], [-4, -64, 6]]) star5(ctx, sx, sy, sr, '#FFE36B', 0.3);
+  ctx.restore();
+  aShape(ctx, () => ctx.roundRect(-74, -58, 148, 26, 13), band, 5);
+  aShape(ctx, () => ctx.arc(tx, ty + 4, 17, 0, ATAU), band, 5);
+  ctx.restore();
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty };
