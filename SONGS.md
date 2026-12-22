@@ -78,11 +78,11 @@ generations (the Create button shows "N left"). Never subscribe, never enter pay
 28. panda — bamboo — why does the panda eat bamboo all day?
 29. flamingo — pink colour — why are flamingos pink?
 30. sloth — slow days — why is it nice to rest?
-31. owl — night — why do owls stay awake at night?
+31. turkey chick — feathers — why do birds have feathers?
 32. frog — tadpoles — how does a tadpole become a frog?
 33. penguin — the cold — how do penguins keep their eggs warm?
 34. kangaroo — the pouch — why does the baby kangaroo live in a pouch?
-35. firefly — glowing — how do fireflies make light?
+35. little pig — rolling in mud — why do pigs roll in the mud?
 36. hamster — cheek pouches — why does the hamster fill its cheeks?
 37. duckling — swimming — why don't ducks get wet?
 38. bear cub — hibernation — why do bears sleep all winter?
@@ -92,7 +92,7 @@ generations (the Create button shows "N left"). Never subscribe, never enter pay
 42. octopus — eight arms — what does an octopus do with eight arms?
 43. camel — the hump — what is inside a camel's hump?
 44. chick — eggs — how does a chick get out of its egg?
-45. little fox — the moon — why does the moon change shape?
+45. little seal — whiskers — what do a seal's whiskers help it do?
 46. hippo — mud baths — why do hippos love mud?
 47. spider — webs — how does a spider spin its web?
 48. beaver — dams — why do beavers build dams?
