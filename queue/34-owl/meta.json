@@ -1,0 +1,51 @@
+{
+ "key": "owl",
+ "animal": "owl (a fluffy round brown owl with big golden eyes and ear tufts)",
+ "topic": "night",
+ "tag": "LITTLE OWL",
+ "title": "Little Owl Stays Up Late",
+ "long_title": "Little Owl Stays Up Late 🦉🌙 Why Do Owls Stay Awake at Night? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "Why Do Owls Stay Awake at Night? 🦉🌙 Little Owl and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "All Songs",
+  "Bedtime"
+ ],
+ "fact": "Owls are nocturnal: they sleep in the daytime and wake up at night, and their big eyes and super hearing help them find their way in the dark.",
+ "scene_idea": "A moonlit forest: the owl's big eyes glow softly as it sees mice and paths in the dark, then the sun rises and the owl tucks its head into its feathers to sleep through the day.",
+ "lyrics": {
+  "kara1": [
+   "Little Owl, the moon is bright,",
+   "why are you awake all night?"
+  ],
+  "animal1": [
+   "Maybe someone took my bed,",
+   "so I wear my pillow on my head!"
+  ],
+  "kara2": [
+   "Owls sleep all day and wake at night,",
+   "big eyes see well with very little light!"
+  ],
+  "animal2": [
+   "Hooray! I'll watch the stars for you,",
+   "goodnight, goodnight, too-whit, too-whoo!"
+  ],
+  "all": [
+   "Hoo, hoo, the moon is high,",
+   "owls are gliding through the sky,",
+   "close your eyes and dream till day,",
+   "Little Owl will watch the way."
+  ],
+  "all2": [
+   "Hoo, hoo, the moon is high,",
+   "owls are gliding through the sky,",
+   "close your eyes and dream till day,",
+   "Little Owl will watch the way."
+  ],
+  "outro": [
+   "Hoo, hoo, goodnight!"
+  ]
+ },
+ "note": "Sung as written (ElevenMusic take A, \"Owl’s Gentle Lullaby\"); verses at ~0-94 s transcribe cleanly (Whisper hears verse 3 as \"I'll sleep all day\" and \"too-whit, too-whoo\" as \"to it too\"); chorus at ~94-124 s and ~131-153 s with extra repeated \"Little Owl, the moon is high\" lines; outro \"Hoo, hoo, goodnight\" at ~153 s, then instrumental fade.",
+ "added": "2026-12-22"
+}

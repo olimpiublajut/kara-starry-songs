@@ -1,0 +1,50 @@
+{
+ "key": "frog",
+ "animal": "frog (a cheerful little green frog with big round eyes sitting on a lily pad)",
+ "topic": "tadpoles",
+ "tag": "LITTLE FROG",
+ "title": "Little Frog Was a Tadpole",
+ "long_title": "Little Frog Was a Tadpole 🐸🌿 How Does a Tadpole Become a Frog? Song for Kids | Kara's Starry Songs",
+ "short_title": "How Does a Tadpole Become a Frog? 🐸🌿 Little Frog and Kara #shorts",
+ "mood": "bouncy",
+ "playlists": [
+  "All Songs"
+ ],
+ "fact": "A frog hatches from an egg as a tadpole that swims with a tail; it slowly grows back legs, then front legs, and its tail shrinks away until it becomes a frog.",
+ "scene_idea": "A sunny pond: frog eggs hatch into wiggly tadpoles, little legs pop out one pair at a time, the tail shrinks, and a tiny frog hops onto a lily pad with a plop.",
+ "lyrics": {
+  "kara1": [
+   "Little Frog, hop, hop, hooray,",
+   "were you always made this way?"
+  ],
+  "animal1": [
+   "Maybe I popped out of a shoe,",
+   "or dropped from clouds when the rain fell through!"
+  ],
+  "kara2": [
+   "First a tadpole, swish and swim,",
+   "then legs grew out, your tail got thin!"
+  ],
+  "animal2": [
+   "Hooray! Now I can hop so high,",
+   "ribbit, ribbit, goodnight, bye-bye!"
+  ],
+  "all": [
+   "Egg, then tadpole, swish, swish, swish,",
+   "swimming like a tiny fish,",
+   "then four legs and hop, hop, hop,",
+   "on the lily pad, plop, plop!"
+  ],
+  "all2": [
+   "Egg, then tadpole, swish, swish, swish,",
+   "swimming like a tiny fish,",
+   "then four legs and hop, hop, hop,",
+   "on the lily pad, plop, plop!"
+  ],
+  "outro": [
+   "Ribbit, ribbit, goodnight!"
+  ]
+ },
+ "note": "ElevenMusic take A, \"Frog Song Harmony\"; verses 1-3 sung as written (~0-64 s); verse 4 is sung twice (~64-91 s); choruses at ~91-108 s and ~109-123 s; outro \"Ribbit, ribbit, goodnight\" repeated three times (~123-147 s).",
+ "added": "2026-12-22"
+}

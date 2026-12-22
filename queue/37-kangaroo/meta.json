@@ -1,0 +1,50 @@
+{
+ "key": "kangaroo",
+ "animal": "kangaroo (a sandy-brown mother kangaroo with a tiny joey peeking out of her pouch)",
+ "topic": "the pouch",
+ "tag": "LITTLE JOEY",
+ "title": "Little Joey's Cozy Pouch",
+ "long_title": "Little Joey's Cozy Pouch 🦘💛 Why Does the Baby Kangaroo Live in a Pouch? Song for Kids | Kara's Starry Songs",
+ "short_title": "Why Does the Baby Kangaroo Live in a Pouch? 🦘💛 Little Joey and Kara #shorts",
+ "mood": "bouncy",
+ "playlists": [
+  "All Songs"
+ ],
+ "fact": "A baby kangaroo, called a joey, is born as tiny as a jellybean, so it grows inside its mother's pouch, where it stays warm and safe and drinks milk until it is big enough to hop.",
+ "scene_idea": "A golden Australian meadow: a tiny bean-sized joey grows bigger and bigger inside the cozy pouch, peeks out, takes its first little hops, then jumps back in to snuggle for the night.",
+ "lyrics": {
+  "kara1": [
+   "Little Joey, peek-a-boo,",
+   "why's Mommy's pocket home for you?"
+  ],
+  "animal1": [
+   "Maybe I'm a sandwich, yum,",
+   "packed for lunch in Mommy's tum!"
+  ],
+  "kara2": [
+   "You were born as tiny as a bean,",
+   "the pouch keeps you safe and warm and clean!"
+  ],
+  "animal2": [
+   "Hooray! I'll snuggle in so tight,",
+   "boing, boing, sleepy-time, goodnight!"
+  ],
+  "all": [
+   "Hop, hop, kangaroo,",
+   "Mommy's pocket, warm for you,",
+   "grow up big and strong, and then",
+   "hop, hop, hop and home again!"
+  ],
+  "all2": [
+   "Hop, hop, kangaroo,",
+   "Mommy's pocket, warm for you,",
+   "grow up big and strong, and then",
+   "hop, hop, hop and home again!"
+  ],
+  "outro": [
+   "Boing, boing, goodnight!"
+  ]
+ },
+ "note": "ElevenMusic take A, \"Kangaroo Lullaby Dance\"; ~18 s instrumental intro; verses at ~18-85 s sung as written; choruses at ~95-110 s and ~112-132 s (confirmed by windowed transcription; the full-song pass hallucinates \"We are now at the end of the video\" over the music); the outro (~132-150 s) is soft and not transcribed.",
+ "added": "2026-12-22"
+}

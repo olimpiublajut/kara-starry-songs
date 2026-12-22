@@ -1,0 +1,51 @@
+{
+ "key": "firefly",
+ "animal": "firefly (a tiny smiling firefly with a softly glowing yellow-green tummy)",
+ "topic": "glowing",
+ "tag": "LITTLE FIREFLY",
+ "title": "Little Firefly's Glow",
+ "long_title": "Little Firefly's Glow ✨🌙 How Do Fireflies Make Light? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "How Do Fireflies Make Light? ✨🌙 Little Firefly and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "All Songs",
+  "Bedtime"
+ ],
+ "fact": "Fireflies make light inside their tummies, where special ingredients mix with the air they breathe; the light is cool, not hot, and they blink it on and off to say hello to each other.",
+ "scene_idea": "A summer meadow at dusk: a close-up shows the firefly's tummy mixing little sparkles with the air to switch on a cool glow, then many fireflies blink hello to each other like twinkling stars.",
+ "lyrics": {
+  "kara1": [
+   "Little Firefly, glowing bright,",
+   "how do you make your twinkly light?"
+  ],
+  "animal1": [
+   "Maybe I swallowed a tiny star,",
+   "or borrowed the moon from where you are!"
+  ],
+  "kara2": [
+   "Your tummy mixes air just right,",
+   "to make a cool and glowing light!"
+  ],
+  "animal2": [
+   "Hooray! I'll blink to say hello,",
+   "then goodnight with a gentle glow!"
+  ],
+  "all": [
+   "Blink, blink, little light,",
+   "dancing through the summer night,",
+   "glowing soft and glowing low,",
+   "sleepy fireflies, gently glow."
+  ],
+  "all2": [
+   "Blink, blink, little light,",
+   "dancing through the summer night,",
+   "glowing soft and glowing low,",
+   "sleepy fireflies, gently glow."
+  ],
+  "outro": [
+   "Blink, blink, goodnight!"
+  ]
+ },
+ "note": "Sung as written (ElevenMusic take A, \"Firefly Lullaby Glow\"); verses ~0-97 s, choruses ~97-120 s and ~120-149 s, outro \"Blink, blink, goodnight\" at ~149 s; after that a soft instrumental fade where Whisper hallucinates repeated \"Glow\".",
+ "added": "2026-12-22"
+}
