@@ -1,11 +1,14 @@
 # Kara's Starry Songs — daily episode runbook
 
-Goal of every daily run: take the next song from `queue/`, make one **long 16:9 video** and one **9:16 Short**
-in the established Kara style, and publish both to the YouTube channel **Kara's Starry Songs**
+Goal of every daily run: take the next song from `queue/`, make one **long 16:9 video** (NO Short — see rule
+below) in the established Kara style, and publish it to the YouTube channel **Kara's Starry Songs**
 (channel id `UCA6nn8aOKeBSs-iCZX7f61A`) through the **Make** connector (make.com, account olimpiu.blajut, free plan). Do NOT use the Zapier connector for this channel: Zapier is the owner's Hera account and has no YouTube. Work fully in the cloud; the
 owner's computer is off. The owner reads Romanian; write the final report in Romanian.
 
 ## 0. Hard rules
+- **NO SHORTS (owner decision, 22 Dec 2026):** the Shorts got almost no views (0-4 each), so do not render or upload
+  any 9:16 Short any more. Only the long 16:9 video is published. Skip every Short step below (render only the long
+  video, upload only long.mp4, `"short": null` in links.json). Do not delete Shorts already on the channel.
 - Kids channel: every upload `made_for_kids: true` (the channel is also set as made for kids).
 - Description always contains: story summary, chapters (long only), lyrics, a fun fact about the topic, `Music: Made with ElevenMusic.`
 - Themes: every episode is a gentle bedtime dialogue between Kara and an animal friend that explains a bit of the
@@ -37,11 +40,8 @@ Read `$MR/SKILL.md` once (motion-reel). Tools: ffmpeg, uv, node. Chromium for pl
   one line that today's episode is already up (with its links).
 - Next folder in `queue/` by name (e.g. `queue/01-fox`). It holds `song.flac` and `meta.json`
   (key, animal, topic, tag, titles, mood, playlists, fact, sky_idea, lyrics by section).
-- If `queue/` has no folder with a `song.flac`: do the **fallback** instead of a new episode — pick the published song
-  whose `links.json` has the fewest `extra_shorts`, rebuild its film (its animal and config are in pipeline/kids-chars,
-  its song.flac is in published/), render ONE new 9:16 Short from a different part of the song than its first Short
-  (e.g. kara1..animal1 + the first chorus), upload it (title: "<song title> 🌙 Part 2 #shorts", same rules), and add its
-  id to `extra_shorts` in links.json. No long video that day. Report "nu mai sunt cântece noi în rezervă" + the Short link.
+- If `queue/` has no folder with a `song.flac`: publish nothing that day (no Shorts fallback any more) and report in one
+  line "nu mai sunt cântece noi în rezervă – deschide laptopul ca să descarc cântece noi de pe ElevenMusic".
 - `ffmpeg -i queue/NN-key/song.flac -ar 44100 songs5/<key>.wav`
 
 ## 3. Timing: stems, beat grid, words
@@ -85,6 +85,8 @@ node $MR/scripts/render.mjs --film kids-<key> --format 9x16 --at 25,62,100
 Fix overlaps/ugliness, repeat until it looks as good as the earlier episodes.
 
 ## 5. Render (~30 min)
+Only `Kara_<key>_FullSong_up.mp4` (and `_hq`) is needed now: if render_song.sh also makes a Short, ignore that file
+(do not upload it). The Short ranges below are kept only for reference.
 Short = two 9:16 ranges: A = kara2..animal2 (the science dialogue, ~25-30 s), B = all2 start .. end of film (~40 s).
 ```bash
 nohup ./kids-chars/render_song.sh <key> <A0> <A1> <B0> <B1> > /tmp/r_<key>.log 2>&1 &
@@ -117,7 +119,7 @@ git push -f https://github.com/olimpiublajut/kara-starry-songs media
    lyrics, fun fact, "Music: Made with ElevenMusic.", hashtags>, "thumb_url": <thumb.jpg URL>, "privacy": "public"}`.
    The scenario downloads the file, uploads it (category Music, made for kids = yes, notify subscribers) and sets
    the thumbnail. Titles/descriptions must not contain `<` or `>`; title max 100 characters.
-3. Short: same scenario, data `{"video_url": <short.mp4 URL>, "title": meta.short_title (contains #shorts),
+3. (DISABLED since 22 Dec 2026 — no Shorts.) Short: same scenario, data `{"video_url": <short.mp4 URL>, "title": meta.short_title (contains #shorts),
    "description": <summary, chorus, "Full song on the channel: Kara's Starry Songs", credit, hashtags>, "privacy": "public"}`
    (no thumb_url).
 4. Get the video ids: Make tool `rpc_execute` app `youtube` version 4, rpcName `searchVideos`,
@@ -142,7 +144,7 @@ git add -A && git commit -qm "Published <key>" && git -c push.negotiate=true pus
 Also commit the new animal + config back into `pipeline/kids-chars/` (animals.js, cfgs.js) so the next run has them.
 
 ## 8. Report (Romanian, short)
-Song title, the two links, the new animal + topic idea, how many songs are left in `queue/`. If fewer than 3 remain,
+Song title, the YouTube link, the new animal + topic idea, how many songs are left in `queue/`. If fewer than 3 remain,
 say the owner should leave the computer on one evening so the song top-up task can make new songs on ElevenMusic.
 
 ## 9. Weekly run (Sunday): compilation + playlists
@@ -162,7 +164,7 @@ say the owner should leave the computer on one evening so the song top-up task c
      description = intro line, chapters, list of the songs with their facts, credit `Music: Made with ElevenMusic.`,
      public, made_for_kids true. Then set the thumbnail.
    - Delete the `week` branch afterwards (`git push https://github.com/olimpiublajut/kara-starry-songs --delete week`).
-3. Playlists: for every `published/*/links.json` with `"playlists_done": false`, add the long and the Short to each
+3. Playlists: for every `published/*/links.json` with `"playlists_done": false`, add the long video (and the Short, if links.json has one) to each
    playlist in its meta.playlists (Make `scenarios_run` on scenario **9120065** "Kara - add video to playlist", data
    `{"video_id": ..., "playlist_id": ...}`, responsive true; Learn the Sky = `PLAFv7V4tOlX4`,
    Bedtime = `PLMYzYLcWSKF4`, All Songs = `PLdAX4DkClzfc`; if an id is rejected, list the playlists with Make
