@@ -82,7 +82,7 @@ generations (the Create button shows "N left"). Never subscribe, never enter pay
 32. frog — tadpoles — how does a tadpole become a frog?
 33. penguin — the cold — how do penguins keep their eggs warm?
 34. kangaroo — the pouch — why does the baby kangaroo live in a pouch?
-35. little pig — rolling in mud — why do pigs roll in the mud?
+35. little donkey — big ears — why does a donkey have such big ears?
 36. hamster — cheek pouches — why does the hamster fill its cheeks?
 37. duckling — swimming — why don't ducks get wet?
 38. bear cub — hibernation — why do bears sleep all winter?
