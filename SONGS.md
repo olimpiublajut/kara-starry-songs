@@ -78,3 +78,33 @@ generations (the Create button shows "N left"). Never subscribe, never enter pay
 28. panda — bamboo — why does the panda eat bamboo all day?
 29. flamingo — pink colour — why are flamingos pink?
 30. sloth — slow days — why is it nice to rest?
+31. owl — night — why do owls stay awake at night?
+32. frog — tadpoles — how does a tadpole become a frog?
+33. penguin — the cold — how do penguins keep their eggs warm?
+34. kangaroo — the pouch — why does the baby kangaroo live in a pouch?
+35. firefly — glowing — how do fireflies make light?
+36. hamster — cheek pouches — why does the hamster fill its cheeks?
+37. duckling — swimming — why don't ducks get wet?
+38. bear cub — hibernation — why do bears sleep all winter?
+39. zebra — stripes — why does the zebra have stripes?
+40. puppy — sniffing — why do dogs sniff everything?
+41. parrot — talking — how can a parrot copy our words?
+42. octopus — eight arms — what does an octopus do with eight arms?
+43. camel — the hump — what is inside a camel's hump?
+44. chick — eggs — how does a chick get out of its egg?
+45. little fox — the moon — why does the moon change shape?
+46. hippo — mud baths — why do hippos love mud?
+47. spider — webs — how does a spider spin its web?
+48. beaver — dams — why do beavers build dams?
+49. cow — milk — where does milk come from?
+50. peacock — feathers — why does the peacock open its tail?
+51. crab — walking sideways — why does the crab walk sideways?
+52. little monkey — bananas and fruit — why do we eat fruit?
+53. starfish — the tide — why does the sea come in and go out?
+54. bunny — carrots and teeth — why do rabbits always chew?
+55. woodpecker — tapping — why does the woodpecker knock on trees?
+56. goldfish — breathing underwater — how do fish breathe?
+57. little horse — sleeping standing up — how can a horse sleep standing?
+58. mouse — the stars — why do stars twinkle?
+59. chameleon — changing colours — how does a chameleon change colour?
+60. little goat — climbing — how do goats climb steep rocks?
