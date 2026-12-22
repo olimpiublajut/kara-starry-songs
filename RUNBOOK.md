@@ -116,7 +116,12 @@ git push -f https://github.com/olimpiublajut/kara-starry-songs media
 2. Long video: Make tool `scenarios_run` on scenario **9120035** ("Kara - upload YouTube video", team 3962892,
    already active) with `responsive: true` and data:
    `{"video_url": <long.mp4 URL>, "title": meta.long_title, "description": <story, chapters from the section times,
-   lyrics, fun fact, "Music: Made with ElevenMusic.", hashtags>, "thumb_url": <thumb.jpg URL>, "privacy": "public"}`.
+   lyrics, fun fact, "Music: Made with ElevenMusic.", hashtags>, "thumb_url": <thumb.jpg URL>, "privacy": "public",
+   "playlist1": "PLdAX4DkClzfc", "playlist2": <second playlist id or omit>}`.
+   playlist1 is always All Songs (PLdAX4DkClzfc). playlist2 = Bedtime (PLMYzYLcWSKF4) if mood is lullaby, else
+   Learn the Sky (PLAFv7V4tOlX4) if the topic is about the sky, else omit. Since 22 Dec 2026 the scenario adds the
+   video to playlist1 itself (module 6). Make free plan = max 2 ACTIVE scenarios: 9120035 (Kara upload) and
+   9358336 (Real Sky Astrology upload). Scenario 9120065 (Kara playlist) is OFF.
    The scenario downloads the file, uploads it (category Music, made for kids = yes, notify subscribers) and sets
    the thumbnail. Titles/descriptions must not contain `<` or `>`; title max 100 characters.
 3. (DISABLED since 22 Dec 2026 — no Shorts.) Short: same scenario, data `{"video_url": <short.mp4 URL>, "title": meta.short_title (contains #shorts),
@@ -126,7 +131,9 @@ git push -f https://github.com/olimpiublajut/kara-starry-songs media
    data `{"__IMTCONN__": 13871701, "channelId": "me", "q": "<the exact title>"}` -> `value` is the video id.
    If a run fails, call `executions_get-detail` with its executionId, fix and retry ONCE; check with searchVideos
    first that the video was not uploaded already (no duplicates).
-5. Playlists are NOT done daily (the weekly run does them, see section 9).
+5. Playlists: playlist1 is added by the upload scenario. If playlist2 is needed, it is added by the weekly run
+   (scenario 9120065 is off; see section 9). In links.json set "playlists_done": false only when a playlist2 is still
+   missing or the add of playlist1 failed (check: the run's output / execution of module 6).
 6. Keep the long video for the weekly compilation: add it to the `week` branch (it accumulates the week's videos):
 ```bash
 cd /home/claude && rm -rf week && (git clone -q --depth 1 -b week https://github.com/olimpiublajut/kara-starry-songs week || (mkdir week && cd week && git init -q && git checkout -q -b week))
@@ -164,11 +171,8 @@ say the owner should leave the computer on one evening so the song top-up task c
      description = intro line, chapters, list of the songs with their facts, credit `Music: Made with ElevenMusic.`,
      public, made_for_kids true. Then set the thumbnail.
    - Delete the `week` branch afterwards (`git push https://github.com/olimpiublajut/kara-starry-songs --delete week`).
-3. Playlists: for every `published/*/links.json` with `"playlists_done": false`, add the long video (and the Short, if links.json has one) to each
-   playlist in its meta.playlists (Make `scenarios_run` on scenario **9120065** "Kara - add video to playlist", data
-   `{"video_id": ..., "playlist_id": ...}`, responsive true; Learn the Sky = `PLAFv7V4tOlX4`,
-   Bedtime = `PLMYzYLcWSKF4`, All Songs = `PLdAX4DkClzfc`; if an id is rejected, list the playlists with Make
-   `rpc_execute` youtube v4 `listPlaylists` data `{"__IMTCONN__": 13871701, "mine": true}`). Add the compilation to Bedtime + All Songs.
-   A song whose topic is not about the sky goes to All Songs (+ Bedtime when its mood is lullaby), not Learn the Sky.
-   Set `"playlists_done": true`, commit and push main.
+3. Playlists (since 22 Dec 2026): All Songs is added at upload time by scenario 9120035. Scenario 9120065 is OFF
+   (Make free plan allows only 2 active scenarios) — do NOT switch scenarios on or off. For every
+   `published/*/links.json` with `"playlists_done": false`, list in the report which second playlist (Bedtime
+   `PLMYzYLcWSKF4` / Learn the Sky `PLAFv7V4tOlX4`) the video still needs, so the owner can approve adding it.
 4. Report in Romanian: compilation link, how many videos were added to playlists, songs left in queue.
