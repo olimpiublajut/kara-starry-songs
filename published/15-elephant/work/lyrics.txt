@@ -1,0 +1,25 @@
+# Little Elephant and the Wonderful Trunk
+@ 17.6 28.0 kara1
+Little Elephant, big and grey,
+what does your trunk do every day?
+@ 32.0 42.8 animal1
+Maybe it's just a funny nose
+to tickle my friends and sniff a rose!
+@ 51.5 62.0 kara2
+Your trunk can smell and drink and spray,
+it lifts your food and waves hooray!
+@ 63.4 73.0 animal2
+Splash, splash, a shower for me,
+and a big trumpet, one, two, three!
+@ 82.5 103.6 all
+Toot, toot, swing and sway,
+a trunk can help in every way,
+smell and drink and spray and lift,
+an elephant's trunk is a wonderful gift!
+@ 104.6 125.8 all2
+Toot, toot, swing and sway,
+a trunk can help in every way,
+smell and drink and spray and lift,
+an elephant's trunk is a wonderful gift!
+@ 134.3 139.2 outro
+Toot, toot, goodnight!

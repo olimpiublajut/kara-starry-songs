@@ -815,4 +815,114 @@ function kitty(ctx, x, y, s, st = {}) {   // little ginger kitten in a blue star
   ctx.restore();
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty };
+// ---------------------------------------------------------------- elephant calf
+// trunk control points (elephant units, feet at 0): rest = curled towards Kara, up = raised high (trumpet / shower),
+// down = dipped to the right into the waterhole, reach = stretched out to the left (sniff a flower, lift food)
+const EL_POSE = {
+  rest: [[0, -162], [2, -100], [-26, -58], [-62, -84]],
+  up: [[0, -162], [-54, -136], [-156, -178], [-112, -306]],
+  down: [[0, -162], [26, -100], [78, -40], [122, -6]],
+  reach: [[0, -162], [-22, -112], [-92, -118], [-150, -146]],
+};
+function elBez(P, u) { const v = 1 - u; return [v * v * v * P[0][0] + 3 * v * v * u * P[1][0] + 3 * v * u * u * P[2][0] + u * u * u * P[3][0], v * v * v * P[0][1] + 3 * v * v * u * P[1][1] + 3 * v * u * u * P[2][1] + u * u * u * P[3][1]]; }
+function elTrunkPts(st) {   // blended control points for the current pose
+  const up = st.tu || 0, dn = st.td || 0, re = st.tr || 0, rest = Math.max(0, 1 - up - dn - re), t = st.t || 0, wv = st.twave || 0;
+  const P = [0, 1, 2, 3].map((i) => [0, 1].map((j) => rest * EL_POSE.rest[i][j] + up * EL_POSE.up[i][j] + dn * EL_POSE.down[i][j] + re * EL_POSE.reach[i][j]));
+  const sw = 0.04 * Math.sin(t * 1.7) * (1 - (st.sleep || 0));
+  P[2][0] += wv * 34 * Math.sin(t * 9) + sw * 120; P[3][0] += wv * 58 * Math.sin(t * 9 - 0.6) + sw * 200; P[3][1] += wv * 14 * Math.cos(t * 9);
+  return P;
+}
+function elTrunkTip(st) {   // tip position and direction (elephant units)
+  const P = elTrunkPts(st), a = elBez(P, 0.97), b = elBez(P, 1);
+  return [b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0])];
+}
+function elApple(ctx, x, y, r) {
+  aShape(ctx, () => ctx.arc(x, y, r, 0, ATAU), '#FF5E5E', 4);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(x - r * 0.38, y - r * 0.35, r * 0.22, r * 0.14, -0.6, 0, ATAU); ctx.fill();
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y - r * 0.85); ctx.lineTo(x + 2, y - r * 1.3); ctx.stroke();
+  aShape(ctx, () => ctx.ellipse(x + r * 0.4, y - r * 1.15, r * 0.36, r * 0.18, -0.5, 0, ATAU), '#6CCB5F', 3);
+}
+function elephant(ctx, x, y, s, st = {}) {   // round grey elephant calf sitting, seen from the front: big flappy ears, a long curly trunk (st.tu up, st.td down, st.tr reach, st.twave wave), st.spray = shower from the trunk, st.fruit = apple held in the trunk
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0, sleep = st.sleep || 0;
+  ctx.save(); ctx.translate(x, y - hop * 40 * s); ctx.scale(s, s);
+  const squash = 1 + 0.05 * Math.sin(hop * Math.PI); ctx.scale(1 / squash, squash);
+  const skin = aMix('#AEB9D6', '#8A93BE', n * 0.55), skinD = aMix('#97A3C6', '#737CA8', n * 0.55), skinL = aMix('#C9D1E8', '#A2A9CC', n * 0.5);
+  const earIn = aMix('#F6B9CD', '#C59CC0', n * 0.5), nail = aMix('#FFF4DE', '#DCD6E6', n * 0.4);
+  // little tail with a tuft, peeking out on the right
+  ctx.save(); ctx.translate(70, -40); ctx.rotate(0.5 + 0.25 * Math.sin(t * 3.1) * (1 - sleep));
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 11; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(26, 6, 40, 26); ctx.stroke();
+  ctx.strokeStyle = skinD; ctx.lineWidth = 5; ctx.stroke();
+  aShape(ctx, () => ctx.ellipse(44, 34, 8, 12, -0.5, 0, ATAU), aMix('#5E6488', '#4A4F74', n * 0.4), 3);
+  ctx.restore();
+  // back feet, soles to the viewer with toenails
+  for (const d of [-1, 1]) {
+    aShape(ctx, () => ctx.ellipse(d * 60, -24, 36, 26, d * 0.12, 0, ATAU), skin, 5);
+    ctx.fillStyle = skinL; ctx.beginPath(); ctx.ellipse(d * 60, -20, 22, 15, 0, 0, ATAU); ctx.fill();
+    for (const j of [-1, 0, 1]) aShape(ctx, () => ctx.ellipse(d * 60 + j * 15, -42 + Math.abs(j) * 4, 7, 5, 0, 0, ATAU), nail, 3);
+  }
+  // round body
+  const br = 1 + 0.015 * Math.sin(t * 2.2);
+  aShape(ctx, () => ctx.ellipse(0, -86, 86 * br, 80, 0, 0, ATAU), skin);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, -86, 83 * br, 77, 0, 0, ATAU); ctx.clip();
+  ctx.fillStyle = skinD; ctx.beginPath(); ctx.ellipse(0, -8, 96, 34, 0, 0, ATAU); ctx.fill();
+  ctx.fillStyle = skinL; ctx.beginPath(); ctx.ellipse(0, -76, 46, 50, 0, 0, ATAU); ctx.fill(); ctx.restore();
+  // front legs: two stout columns with toenails
+  for (const d of [-1, 1]) {
+    aShape(ctx, () => ctx.roundRect(d * 30 - 21, -88, 42, 90, [14, 14, 16, 16]), skin, 5);
+    for (const j of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 30 + j * 10, -6, 7, 6, 0, Math.PI, ATAU), nail, 3);
+  }
+  // head
+  ctx.save(); ctx.translate(0, -176); ctx.rotate(0.03 * Math.sin(t * 1.5) + 0.12 * sleep);
+  // big ears flap with st.wave (and gently all the time)
+  for (const d of [-1, 1]) {
+    const fl = 1 - 0.18 * (0.5 + 0.5 * Math.sin(t * (w > 0.2 ? 9 : 2.2) + d)) * (0.3 + w) * (1 - sleep);
+    ctx.save(); ctx.translate(d * 58, -4); ctx.scale(fl, 1); ctx.rotate(d * 0.12);
+    aShape(ctx, () => { ctx.moveTo(0, -58); ctx.bezierCurveTo(d * 70, -86, d * 112, -36, d * 96, 22); ctx.bezierCurveTo(d * 86, 62, d * 40, 76, d * 6, 46); ctx.closePath(); }, skin, 5);
+    ctx.fillStyle = earIn; ctx.beginPath(); ctx.moveTo(d * 10, -38); ctx.bezierCurveTo(d * 62, -60, d * 92, -26, d * 80, 18); ctx.bezierCurveTo(d * 72, 46, d * 40, 56, d * 14, 34); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  aShape(ctx, () => ctx.ellipse(0, 0, 72, 64, 0, 0, ATAU), skin);
+  // a little tuft of hair on top
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  for (const [dx, a] of [[-8, -0.35], [0, 0], [8, 0.35]]) { ctx.beginPath(); ctx.moveTo(dx, -62); ctx.quadraticCurveTo(dx + Math.sin(a) * 18 + 3 * Math.sin(t * 3 + dx), -78, dx + Math.sin(a) * 26, -84); ctx.stroke(); }
+  const sl = Math.max(sleep > 0.5 ? 1 : 0, st.blink || 0);
+  aEyes(ctx, 32, -14, 11, { ...st, blink: sl });
+  aCheeks(ctx, 50, 14, 12);
+  aMouth(ctx, 30, 28, 9, st.open || 0);
+  ctx.restore();
+  // the trunk: a tapering tube along a bezier, drawn over the face
+  const Pt = elTrunkPts(st), N = 26, L = [], R = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, [px, py] = elBez(Pt, u), [qx, qy] = elBez(Pt, Math.min(1, u + 0.01)), [ox, oy] = elBez(Pt, Math.max(0, u - 0.01));
+    const a = Math.atan2(qy - oy, qx - ox), hw = lerpEl(19, 11, u);
+    L.push([px + Math.cos(a + Math.PI / 2) * hw, py + Math.sin(a + Math.PI / 2) * hw]); R.push([px - Math.cos(a + Math.PI / 2) * hw, py - Math.sin(a + Math.PI / 2) * hw]);
+  }
+  const [tx, ty, ta] = elTrunkTip(st);
+  aShape(ctx, () => { L.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.arc(tx, ty, 11, ta + Math.PI / 2, ta - Math.PI / 2, true); for (let i = R.length - 1; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]); ctx.closePath(); }, skin, 5);
+  ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(Pt[0][0], Pt[0][1] + 1, 17, 9, 0, 0, ATAU); ctx.fill();   // blend the top of the trunk into the face
+  ctx.strokeStyle = skinD; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  for (const u of [0.32, 0.46, 0.6, 0.74, 0.86]) { const i = Math.round(u * N), [ax, ay] = L[i], [bx, by] = R[i]; ctx.beginPath(); ctx.moveTo(lerpEl(ax, bx, 0.18), lerpEl(ay, by, 0.18)); ctx.quadraticCurveTo((ax + bx) / 2 + 3, (ay + by) / 2 + 3, lerpEl(ax, bx, 0.82), lerpEl(ay, by, 0.82)); ctx.stroke(); }
+  // the tip: two little nostrils
+  ctx.save(); ctx.translate(tx, ty); ctx.rotate(ta); ctx.fillStyle = aMix('#5E6488', '#4A4F74', n * 0.4);
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(2, d * 4.5, 3, 2.6, 0, 0, ATAU); ctx.fill(); }
+  ctx.restore();
+  // an apple held in the curl of the trunk
+  if ((st.fruit || 0) > 0.01) { ctx.save(); ctx.translate(tx + Math.cos(ta) * 14, ty + Math.sin(ta) * 14 - 6); ctx.scale(st.fruit, st.fruit); elApple(ctx, 0, 0, 20); ctx.restore(); }
+  // shower: water drops spray up out of the trunk and rain down over the head
+  const sp = st.spray || 0;
+  if (sp > 0.01) {
+    ctx.save(); ctx.globalAlpha = Math.min(1, sp * 1.4);
+    for (let i = 0; i < 18; i++) {
+      const p = ((t * 1.15 + i / 18) % 1), h1 = ((i * 0.6180339) % 1), vx = 60 + 130 * h1, vy = 170 + 60 * ((i * 0.381966) % 1);
+      const dx = tx + vx * p, dy = ty - vy * p + 360 * p * p, r = 9 + 5 * h1;
+      if (p < 0.04) continue;
+      ctx.save(); ctx.translate(dx, dy); ctx.rotate(Math.atan2(-vy + 720 * p, vx) - Math.PI / 2);
+      aShape(ctx, () => { ctx.moveTo(0, -r * 1.7); ctx.quadraticCurveTo(r, 0, 0, r); ctx.quadraticCurveTo(-r, 0, 0, -r * 1.7); }, aMix('#8FDCFF', '#7FA8E8', n * 0.5), 2.5);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function lerpEl(a, b, k) { return a + (b - a) * k; }
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant };

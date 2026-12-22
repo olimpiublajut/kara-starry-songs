@@ -23,6 +23,29 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  elephant: {
+    animal: 'elephant', tag: 'LITTLE ELEPHANT', color: '#B8C4F0', get title() { return M.FORMAT.portrait ? [['Little', 'Elephant'], ['and the'], ['Wonderful', 'Trunk']] : [['Little', 'Elephant'], ['and the', 'Wonderful Trunk']]; },
+    pos16: [1400, 948], s16: 1.12, pos9: [790, 1655], s9: 0.86, bye: 'Toot, toot, goodnight!', ground: '#CBD67A', ground2: '#B3C463', noFlowers: true,
+    groundExtra(ctx, t, n) { elGround(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = EL_T(), p = elPose(t);
+      st.sleep = T.outro ? prog(t, T.outro.t0 + 1.2, T.end + 0.6) : prog(t, T.end + 0.2, T.end + 1.4);
+      const aw = 1 - st.sleep;
+      st.tu = p.tu * aw; st.td = p.td * aw; st.tr = p.tr * aw; st.twave = p.tw * aw; st.spray = p.sp * aw; st.fruit = p.fr * aw;
+      st.hop = Math.max(0.5 * hopOn([{ t0: g.tHooray }, { t0: g.tOne }, { t0: g.tTwo }, { t0: g.tThree }], t, 0.45), 0.35 * hopOn(allWords(/^splash/i), t, 0.4));
+      st.wave = Math.max(sc === 'animal' || sc === 'all' ? 0.35 : 0.08, 0.6 * p.sp);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) st.look = -0.9;
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.wave = 0; }
+    },
+    lookAt(t, u) {
+      const P = M.FORMAT.portrait, G = EL_GEO();
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) return [G.bubble[0], G.bubble[1]];
+      if (T.kara2 && T.animal2 && t > T.kara2.t0 && t < T.animal2.t1 + 0.5) return elTip(t);
+      return P ? [790, 1440] : [1400, 690];
+    },
+    sky(ctx, t, u, pan) { elSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { elFore(ctx, t, u, pan); },
+  },
   kitten2: {
     animal: 'kitty', tag: 'LITTLE KITTY', color: '#FFB870', title: [['Little', 'Kitty'], ['and the', 'Dreams']],
     pos16: [1420, 905], s16: 1.12, pos9: [800, 1610], s9: 0.92, bye: 'Purr, purr, goodnight!',
@@ -2203,6 +2226,265 @@ function kdFore(ctx, t, u, pan) {   // sleepy z's over the kitty, and a few slow
   if (n > 0.05) for (let i = 0; i < 7; i++) {
     const p = ((t * 0.07 + hash01(i, 811)) % 1), x = hash01(i, 812) * W, y = H * (0.95 - 0.7 * p) - 40;
     ctx.save(); ctx.globalAlpha = n * 0.7 * Math.sin(Math.PI * p); star5(ctx, x, y, 5 + 3 * hash01(i, 813), '#FFF4C7', t + i); ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- elephant: the wonderful trunk at the savanna waterhole
+const EL_GEO = () => (M.FORMAT.portrait
+  ? { pond: [968, 1676, 108, 30], flower: [660, 1655, 0.86], tree: [930, 1190, 0.78, 1500], bubble: [560, 1150, 135, [[720, 1405, 13], [668, 1320, 19]]],
+      icons: { y: 1010, x0: 540, dx: 192, r: 62 }, header: [540, 868], fact: [540, 1000], moon: [880, 640, 54] }
+  : { pond: [1652, 975, 190, 44], flower: [1222, 948, 1.08], tree: [1790, 560, 1.15, 872], bubble: [1040, 470, 150, [[1290, 690, 14], [1205, 615, 21]]],
+      icons: { y: 595, x0: 900, dx: 152, r: 56 }, header: [900, 448], fact: [900, 545], moon: [1690, 290, 60] });
+let _elt = null;
+function EL_T() {   // when the key words are sung
+  if (_elt) return _elt;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const K2 = T.kara2 || { t0: 52, t1: 62 }, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 11 };
+  const tSmell = f('kara2', /^smell/i) ?? K2.t0 + 0.8, tDrink = f('kara2', /^drink/i) ?? tSmell + 1.2, tSpray = f('kara2', /^spray/i) ?? tDrink + 1.2;
+  const tLift = f('kara2', /^lift/i) ?? tSpray + 1.8, tWave = f('kara2', /^wave/i) ?? tLift + 1.8, tHooray = f('kara2', /^hooray/i) ?? tWave + 0.6;
+  const tSplash = f('animal2', /^splash/i) ?? A2.t0, tTrumpet = f('animal2', /^trumpet/i) ?? A2.t0 + 5;
+  const tOne = f('animal2', /^one/i) ?? tTrumpet + 2, tTwo = f('animal2', /^two/i) ?? tOne + 0.5, tThree = f('animal2', /^three/i) ?? tTwo + 0.6;
+  const tNose = f('animal1', /^nose/i), tTickle = f('animal1', /^tickle/i), tRose = f('animal1', /^rose/i), tSniff = f('animal1', /^sniff/i);
+  return (_elt = { tSmell, tDrink, tSpray, tLift, tWave, tHooray, tSplash, tTrumpet, tOne, tTwo, tThree, tNose, tTickle, tRose, tSniff });
+}
+const elA2 = () => (LINES.find((L) => L.section === 'all2') || T.outro || T.all).t0;
+// trunk pose events: [start word time, pose, hold seconds]; pose = { tu, td, tr, tw, sp, fr }
+const EL_P = { wig: { tu: 0.25, tw: 0.55 }, reach: { tr: 1 }, down: { td: 1 }, spray: { tu: 1, sp: 1 }, lift: { tr: 0.85, fr: 1 }, wave: { tu: 0.9, tw: 1 }, up: { tu: 1 }, toot: { tu: 0.8 }, swing: { tu: 0.15, tw: 0.45 } };
+let _elev = null;
+function elEvents() {
+  if (_elev) return _elev;
+  const g = EL_T(), ev = [], w1 = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; }, add = (t0, p, hold) => { if (t0 != null) ev.push([t0, EL_P[p], hold]); };
+  add(w1('kara1', /^trunk/i), 'wig', 1.3);
+  add(g.tNose, 'wig', 1.2); add(g.tSniff, 'reach', 1.4);
+  add(g.tSmell, 'reach', 1.2); add(g.tDrink, 'down', 1.2); add(g.tSpray, 'spray', 1.6); add(g.tLift, 'lift', 1.8); add(g.tWave, 'wave', 1.6);
+  add(g.tSplash, 'spray', 4.4); add(g.tTrumpet, 'up', 1.5);
+  if (T.all) {
+    add(w1('all', /^toot/i, 0), 'toot', 0.8); add(w1('all', /^toot/i, 1), 'toot', 0.8); add(w1('all', /^swing/i), 'swing', 1.8);
+    add(w1('all', /^smell/i), 'reach', 1.1); add(w1('all', /^drink/i), 'down', 1.0); add(w1('all', /^spray/i), 'spray', 1.2); add(w1('all', /^lift/i), 'lift', 1.3);
+  }
+  const A2L = LINES.filter((L) => L.section === 'all2'), w2 = (re, n = 0) => { const ws = []; for (const L of A2L) for (const w of L.words) if (re.test(w.w)) ws.push(w); return ws[n] ? ws[n].t0 : null; };
+  add(w2(/^toot/i, 0), 'toot', 0.8); add(w2(/^toot/i, 1), 'toot', 0.8); add(w2(/^swing/i), 'swing', 1.8);
+  if (T.outro) { add(wordsIn('outro', /^toot/i)[0]?.t0, 'toot', 0.7); }
+  ev.sort((a, b) => a[0] - b[0]);
+  return (_elev = ev.map(([t0, p, hold], i) => { const s = t0 - 0.25, nx = ev[i + 1] ? ev[i + 1][0] - 0.25 : 1e9; return [s, Math.min(nx, t0 + hold), p]; }));
+}
+function elPose(t) {
+  const out = { tu: 0, td: 0, tr: 0, tw: 0, sp: 0, fr: 0 };
+  for (const [s, e, p] of elEvents()) {
+    if (t < s || t > e + 0.4) continue;
+    const w = E.inOutSine(prog(t, s, s + 0.32)) * (1 - E.inOutSine(prog(t, e, e + 0.38)));
+    for (const k in p) out[k] += w * p[k];
+  }
+  return out;
+}
+function elTip(t) {   // trunk tip in canvas coordinates (before the end pan)
+  const p = elPose(t), [ax, ay] = APOS, st = { t, tu: p.tu, td: p.td, tr: p.tr, twave: p.tw, sleep: 0 };
+  const [tx, ty] = elTrunkTip(st); return [ax + tx * ASC, ay + ty * ASC];
+}
+function elGround(ctx, t, n) {   // (inside ground's pan translate) dry grass tufts, the waterhole, the flower the elephant sniffs
+  if (KEY !== 'elephant') return;
+  const P = M.FORMAT.portrait, G = EL_GEO(), g = EL_T();
+  // grass tufts
+  for (let i = 0; i < 16; i++) {
+    const x = hash01(i, 901) * W, y = (P ? 1560 : 905) + hash01(i, 902) * (P ? 330 : 160), h = 26 + 18 * hash01(i, 903), sw = 0.08 * Math.sin(t * 1.4 + i);
+    if (Math.abs(x - APOS[0]) < 120 && Math.abs(y - APOS[1]) < 60) continue;
+    ctx.strokeStyle = mixh(i % 2 ? '#E1C766' : '#A9BE55', '#2E3F78', n * 0.85); ctx.lineWidth = 5; ctx.lineCap = 'round';
+    for (const d of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(x + d * 6, y); ctx.quadraticCurveTo(x + d * 10, y - h * 0.6, x + d * 18 + sw * h, y - h * (1 - 0.15 * Math.abs(d))); ctx.stroke(); }
+  }
+  // the waterhole
+  const [px, py, rx, ry] = G.pond;
+  aShape(ctx, () => ctx.ellipse(px, py, rx + 14, ry + 10, 0, 0, TAU), mixh('#C9A86A', '#4A4670', n * 0.7), 5);
+  const wg = ctx.createLinearGradient(0, py - ry, 0, py + ry); wg.addColorStop(0, mixh('#7FD6F0', '#22306E', n)); wg.addColorStop(1, mixh('#4FB3D9', '#18225A', n));
+  aShape(ctx, () => ctx.ellipse(px, py + 3, rx, ry, 0, 0, TAU), wg, 4);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(px, py + 3, rx - 3, ry - 3, 0, 0, TAU); ctx.clip();
+  ctx.strokeStyle = `rgba(255,255,255,${0.55 * (1 - n)})`; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) { const lx = px + (hash01(i, 911) - 0.5) * rx * 1.4 + 14 * Math.sin(t * 0.8 + i), ly = py - ry * 0.5 + hash01(i, 912) * ry * 1.1; ctx.beginPath(); ctx.moveTo(lx - 20, ly); ctx.lineTo(lx + 20, ly); ctx.stroke(); }
+  if (n > 0.05) for (let i = 0; i < 9; i++) { ctx.globalAlpha = n * (0.4 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.3))); star5(ctx, px + (hash01(i, 921) - 0.5) * rx * 1.7, py - ry * 0.6 + hash01(i, 922) * ry * 1.3, 4 + 3 * hash01(i, 923), '#FFF4C7', i); }
+  ctx.globalAlpha = 1;
+  // ripples where the trunk dips in to drink
+  const pz = elPose(t);
+  if (pz.td > 0.3) { const [tx] = elTip(t); for (let k = 0; k < 2; k++) { const q = ((t * 1.3 + k * 0.5) % 1); ctx.strokeStyle = `rgba(255,255,255,${0.8 * (1 - q) * prog(pz.td, 0.3, 0.8)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(tx + 6, py - ry * 0.55, Math.max(0.5, 10 + 40 * q), Math.max(0.5, 3 + 10 * q), 0, 0, TAU); ctx.stroke(); } }
+  ctx.restore();
+  // reeds at the back of the pond
+  for (let i = 0; i < 4; i++) {
+    const rx0 = px + rx * (0.45 + 0.13 * i), ry0 = py - ry * 0.4 + i * 4, h = (P ? 70 : 95) + 20 * hash01(i, 931), sw = 0.05 * Math.sin(t * 1.6 + i);
+    ctx.save(); ctx.translate(rx0, ry0); ctx.rotate(sw);
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -h); ctx.stroke();
+    ctx.strokeStyle = mixh('#7CB85A', '#2E5A6E', n * 0.6); ctx.lineWidth = 4; ctx.stroke();
+    ctx.restore();
+  }
+  // the flower the trunk sniffs (blooms open on "smell", nods to sleep at night)
+  const [fx, fy, fs] = G.flower, nod = 0.35 * prog(n, 0.6, 1), sniff = Math.max(bump(t, g.tSmell + 0.3, 0.6), T.all ? bump(t, (wordsIn('all', /^smell/i)[0] || { t0: -9 }).t0 + 0.3, 0.6) : 0);
+  ctx.save(); ctx.translate(fx, fy); ctx.scale(fs, fs); ctx.rotate(0.04 * Math.sin(t * 1.8) - 0.12 * sniff);
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 11; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-8, -60, 0, -118); ctx.stroke();
+  ctx.strokeStyle = mixh('#5DB55A', '#2E5A6E', n * 0.6); ctx.lineWidth = 5; ctx.stroke();
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 17, -44 - d * 8, 17, 7, d * -0.5, 0, TAU), mixh('#6CCB5F', '#2E6A63', n * 0.6), 3);
+  ctx.translate(0, -124); ctx.rotate(nod);
+  const pet = mixh('#FF8FB1', '#B07AB0', n * 0.5), op = 1 - 0.55 * prog(n, 0.6, 1);
+  for (let k = 0; k < 6; k++) { ctx.save(); ctx.rotate(k * TAU / 6 + 0.3); ctx.scale(op, op); aShape(ctx, () => ctx.ellipse(0, -22, 13, 20, 0, 0, TAU), pet, 3); ctx.restore(); }
+  aShape(ctx, () => ctx.arc(0, 0, 12, 0, TAU), mixh('#FFD84A', '#C9A85A', n * 0.4), 3);
+  ctx.save(); ctx.translate(0, 2); cuteFace(ctx, 8, { happy: 1 }); ctx.restore();
+  ctx.restore();
+  if (sniff > 0.05) for (let j = 0; j < 4; j++) { const q = ((t * 0.9 + j / 4) % 1); ctx.save(); ctx.globalAlpha = sniff * Math.sin(Math.PI * q); ctx.strokeStyle = '#FF8FB1'; ctx.lineWidth = 4; ctx.lineCap = 'round'; const sx = fx + 10 + q * 40 * fs, sy = fy - 124 * fs - 20 - q * 50; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(sx + 8, sy - 8, sx - 8, sy - 16, sx, sy - 24); ctx.stroke(); ctx.restore(); }
+}
+function elIcon(ctx, i, r, t) {   // little pictures in the round badges: smell, drink, spray, lift, wave
+  const s = r / 56; ctx.save(); ctx.scale(s, s);
+  if (i === 0) {   // a flower with a sniff swirl
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-6, 34); ctx.lineTo(-6, 4); ctx.stroke();
+    for (let k = 0; k < 5; k++) { ctx.save(); ctx.translate(-6, -6); ctx.rotate(k * TAU / 5); aShape(ctx, () => ctx.ellipse(0, -13, 8, 12, 0, 0, TAU), '#FF8FB1', 3); ctx.restore(); }
+    aShape(ctx, () => ctx.arc(-6, -6, 7, 0, TAU), '#FFD84A', 3);
+    ctx.strokeStyle = '#7FC8FF'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(20, 0); ctx.bezierCurveTo(30, -8, 18, -18, 28, -28); ctx.stroke();
+  } else if (i === 1) {   // a big water drop
+    aShape(ctx, () => { ctx.moveTo(0, -34); ctx.bezierCurveTo(22, -6, 26, 8, 26, 14); ctx.arc(0, 14, 26, 0, Math.PI); ctx.bezierCurveTo(-26, 8, -22, -6, 0, -34); }, '#7FD6F0', 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.ellipse(-9, 10, 5, 9, 0.3, 0, TAU); ctx.fill();
+  } else if (i === 2) {   // a fountain of drops
+    for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * 0.45, d = 22 + 6 * Math.sin(t * 6 + k); ctx.save(); ctx.translate(Math.cos(a) * d, 14 + Math.sin(a) * d); ctx.rotate(a + Math.PI / 2); aShape(ctx, () => { ctx.moveTo(0, -12); ctx.quadraticCurveTo(7, 0, 0, 7); ctx.quadraticCurveTo(-7, 0, 0, -12); }, '#8FDCFF', 2.5); ctx.restore(); }
+    aShape(ctx, () => ctx.roundRect(-10, 18, 20, 18, 6), '#AEB9D6', 3);
+  } else if (i === 3) { elApple(ctx, 0, 6, 24); }
+  else {   // hooray: a waving star
+    ctx.rotate(0.25 * Math.sin(t * 7)); star5(ctx, 0, 0, 30, '#FFD84A'); ctx.lineWidth = 3; ctx.strokeStyle = A_INK; ctx.stroke();
+    ctx.save(); ctx.translate(0, 2); cuteFace(ctx, 16, { happy: 1 }); ctx.restore();
+  }
+  ctx.restore();
+}
+function elSky(ctx, t, u, pan) {   // the acacia tree, the moon at night, the thought bubble with the guess, the "what a trunk can do" badges, the fact label
+  if (KEY !== 'elephant') return;
+  const P = M.FORMAT.portrait, G = EL_GEO(), dy = pan * H * 0.9, n = nightK(t), g = EL_T(), a2 = elA2();
+  // moon (rises with the night, stays in the sky for the end card)
+  if (n > 0.02) { const [mx, my, mr] = G.moon, yy = skyY(my, pan) + 80 * (1 - n); ctx.save(); ctx.globalAlpha = n; ctx.translate(mx, yy); aGlow(ctx, mr, '255,246,200', 0.35); aShape(ctx, () => ctx.arc(0, 0, mr, 0, TAU), '#FFF3C4', 0.01); ctx.fillStyle = 'rgba(230,215,160,0.6)'; for (const [cx, cy, cr] of [[-0.3, -0.2, 0.18], [0.25, 0.25, 0.13], [0.2, -0.35, 0.09]]) { ctx.beginPath(); ctx.arc(cx * mr, cy * mr, cr * mr, 0, TAU); ctx.fill(); } ctx.restore(); }
+  // the acacia tree on the right, flat umbrella top
+  const [tx, ty, ts, gy] = G.tree, dim = (c) => mixh(c, '#26346A', n * 0.75);
+  ctx.save(); ctx.translate(0, dy);
+  ctx.save(); ctx.translate(tx, ty); ctx.scale(ts, ts);
+  aShape(ctx, () => { ctx.moveTo(-16, (gy - ty) / ts + 10); ctx.quadraticCurveTo(-10, 120, -40, 20); ctx.lineTo(-24, 14); ctx.quadraticCurveTo(-2, 70, 4, 60); ctx.quadraticCurveTo(10, 40, 46, 14); ctx.lineTo(58, 24); ctx.quadraticCurveTo(14, 90, 16, (gy - ty) / ts + 10); ctx.closePath(); }, dim('#9A6A44'), 5);
+  for (const [dx, dyy, rx, ry] of [[-110, 4, 90, 34], [100, 0, 96, 36], [0, -14, 130, 44], [-40, -34, 80, 30], [56, -30, 80, 30]]) aShape(ctx, () => ctx.ellipse(dx, dyy, rx, ry, 0, 0, TAU), dim('#7DB85A'), 5);
+  ctx.fillStyle = dim('#8FCB66'); for (const [dx, dyy, rx, ry] of [[-30, -40, 50, 12], [60, -36, 44, 10], [-120, -8, 40, 10]]) { ctx.beginPath(); ctx.ellipse(dx, dyy, rx, ry, 0, 0, TAU); ctx.fill(); }
+  ctx.restore();
+  ctx.restore();
+  if (!T.kara2) return;
+  // the elephant's guess: "just a funny nose, to tickle my friends and sniff a rose" (a giggling bird and a rose in a thought bubble)
+  if (T.animal1) {
+    const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = G.bubble, r = R0 * q;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      for (const [qx, qy, rr] of tails) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+      ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.8, by + Math.sin(ang) * r * 0.56, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+      ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.8, by + Math.sin(ang) * r * 0.56, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.98), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+      const cs = r / 120;
+      // first a big question mark: what is a trunk for?
+      const qm = 1 - prog(t, (g.tTickle ?? T.animal1.t0 + 4) - 0.4, (g.tTickle ?? T.animal1.t0 + 4));
+      if (qm > 0.01) { ctx.save(); ctx.globalAlpha *= qm; ctx.translate(bx, by + 34 * cs); ctx.rotate(0.12 * Math.sin(t * 3)); otext(ctx, '?', 0, 0, Math.max(10, 120 * cs), '#B8C4F0'); ctx.restore(); }
+      // a little yellow bird, giggling as a trunk tip tickles it
+      const kb = springU(u, U(g.tTickle ?? T.animal1.t0 + 4) - 0.2, SPRING.bouncy), gig = bump(t, (g.tTickle ?? 0) + 0.8, 1.2);
+      if (kb > 0.01) {
+        ctx.save(); ctx.translate(bx - 52 * cs, by + 16 * cs + 4 * Math.sin(t * 14) * gig); ctx.scale(cs * kb, cs * kb); ctx.rotate(0.12 * Math.sin(t * 12) * gig);
+        aShape(ctx, () => ctx.ellipse(0, 0, 34, 30, 0, 0, TAU), '#FFD84A', 4);
+        aShape(ctx, () => { ctx.moveTo(30, -4); ctx.lineTo(46, 2); ctx.lineTo(30, 8); ctx.closePath(); }, '#FF9F45', 3);
+        aShape(ctx, () => ctx.ellipse(-8, 8, 16, 10, -0.4 + 0.5 * Math.sin(t * 16) * gig, 0, TAU), '#F5C23A', 3);
+        ctx.strokeStyle = A_INK; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(8 + d * 9, -8, 5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+        ctx.fillStyle = 'rgba(255,120,150,0.55)'; ctx.beginPath(); ctx.ellipse(18, 4, 6, 4, 0, 0, TAU); ctx.fill();
+        ctx.restore();
+        // the tickling trunk tip, wiggling in from the bottom
+        ctx.save(); ctx.translate(bx - 40 * cs, by + 70 * cs); ctx.scale(cs, cs); ctx.rotate(-0.5 + 0.25 * Math.sin(t * 10));
+        ctx.strokeStyle = A_INK; ctx.lineWidth = 26; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-30, 40); ctx.quadraticCurveTo(-6, 20, 0, 0); ctx.stroke();
+        ctx.strokeStyle = '#AEB9D6'; ctx.lineWidth = 17; ctx.stroke(); ctx.restore();
+        if (gig > 0.05) { ctx.save(); ctx.globalAlpha *= gig; text(ctx, 'hee hee!', bx - 52 * cs, by - 34 * cs, font(Math.max(8, 26 * cs), 800, UI), '#FF7FA3', 'center', 3); ctx.restore(); }
+      }
+      // a red rose
+      const kr = springU(u, U(g.tRose ?? T.animal1.t1 - 1) - 0.15, SPRING.bouncy);
+      if (kr > 0.01) {
+        ctx.save(); ctx.translate(bx + 56 * cs, by + 6 * cs); ctx.scale(cs * kr, cs * kr); ctx.rotate(0.06 * Math.sin(t * 2));
+        ctx.strokeStyle = A_INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 54); ctx.quadraticCurveTo(-4, 24, 0, 4); ctx.stroke(); ctx.strokeStyle = '#5DB55A'; ctx.lineWidth = 4; ctx.stroke();
+        aShape(ctx, () => ctx.ellipse(12, 30, 13, 6, -0.6, 0, TAU), '#6CCB5F', 3);
+        aShape(ctx, () => ctx.arc(0, -10, 24, 0, TAU), '#FF5E7A', 4);
+        ctx.strokeStyle = '#C23B5C'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(0, -10, 14, 0.4, 4.6); ctx.stroke(); ctx.beginPath(); ctx.arc(2, -12, 6, 3, 7.5); ctx.stroke();
+        ctx.restore();
+      }
+      for (let j = 0; j < 4; j++) star5(ctx, bx + (j < 2 ? -1 : 1) * r * (0.7 + 0.1 * (j % 2)), by - r * (0.3 - 0.4 * (j % 2)), 9 * cs * (0.8 + 0.3 * Math.sin(t * 5 + j)), '#FFD84A', t + j);
+      ctx.restore();
+    }
+  }
+  if (t >= a2) return;
+  const A2 = T.animal2 || { t0: g.tSplash, t1: g.tThree + 1 }, AL = T.all || { t0: A2.t1 + 9, t1: A2.t1 + 30 };
+  ctx.save(); ctx.translate(0, dy);
+  // "what can a trunk do?": a header and five badges that pop on smell / drink / spray / lift / wave
+  const bOut = 1 - prog(t, A2.t0 + 0.6, A2.t0 + 1.4);
+  if (bOut > 0.01 && t > T.kara2.t0 - 0.6) {
+    ctx.save(); ctx.globalAlpha = bOut;
+    const [hx, hy] = G.header; tuLabel(ctx, u, U(T.kara2.t0) - 0.4, hx, hy, 'WHAT CAN A TRUNK DO?', P ? 62 : 58, '#FFE36B');
+    const I = G.icons, ts0 = [g.tSmell, g.tDrink, g.tSpray, g.tLift, g.tWave], names = ['SMELL', 'DRINK', 'SPRAY', 'LIFT', 'WAVE'], cols = ['#FFB3C7', '#9BE7FF', '#8FDCFF', '#FF9F9F', '#FFE36B'];
+    ts0.forEach((t0, i) => {
+      const k = springU(u, U(t0) - 0.05, SPRING.bouncy); if (k <= 0.01) return;
+      const x = I.x0 + (i - 2) * I.dx, y = I.y + 6 * Math.sin(t * 2.4 + i), act = bump(t, t0 + 0.4, 0.7);
+      ctx.save(); ctx.translate(x, y); ctx.scale(k * (1 + 0.12 * act), k * (1 + 0.12 * act));
+      aShape(ctx, () => ctx.arc(0, 0, I.r, 0, TAU), '#FFFFFF', 6);
+      ctx.save(); ctx.globalAlpha *= 0.35; ctx.fillStyle = cols[i]; ctx.beginPath(); ctx.arc(0, 0, I.r - 8, 0, TAU); ctx.fill(); ctx.restore();
+      elIcon(ctx, i, I.r * 0.82, t);
+      otext(ctx, names[i], 0, I.r + (P ? 46 : 40), P ? 36 : 32, cols[i], 'center', 0.24);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+  // the fact, after the dialogue, faded out before the last chorus
+  const f0 = A2.t1 + 0.8, fOut = 1 - prog(t, Math.min(a2, AL.t0 + 16) - 1.2, Math.min(a2, AL.t0 + 16));
+  if (t > f0 - 0.2 && fOut > 0.01) {
+    ctx.save(); ctx.globalAlpha = fOut; const [fx, fy] = G.fact;
+    tuLabel(ctx, u, U(f0), fx, fy - (P ? 50 : 40), 'A TRUNK IS A NOSE', P ? 68 : 62, '#FFE36B');
+    tuLabel(ctx, u, U(f0 + 1.1), fx, fy + (P ? 50 : 40), '+ AN UPPER LIP!', P ? 68 : 62, '#FFB3C7', 'all in one, super strong');
+    ctx.restore();
+  }
+  ctx.restore();
+}
+const EL_FLIES = Array.from({ length: 10 }, (_, i) => [hash01(i, 941), hash01(i, 942), hash01(i, 943) * TAU, 0.6 + 0.6 * hash01(i, 944)]);
+function elFore(ctx, t, u, pan) {   // splashes, trumpet notes and "TOOT!", the 1-2-3 numbers, the apple sparkle, fireflies at night
+  if (KEY !== 'elephant') return;
+  const P = M.FORMAT.portrait, g = EL_T(), dy = pan * H * 0.9, n = nightK(t);
+  if (dy > H) return;
+  ctx.save(); ctx.translate(0, dy);
+  const [ax, ay] = APOS, [tx, ty] = elTip(t);
+  // trumpet: notes fly out of the raised trunk and a big TOOT!
+  const toots = [g.tTrumpet], tw = (sec, n0) => (wordsIn(sec, /^toot/i)[n0] || {}).t0;
+  for (const tt of [tw('all', 0), tw('all', 1)]) if (tt != null) toots.push(tt);
+  toots.forEach((t0, j) => {
+    const big = j === 0, q = prog(t, t0 - 0.05, t0 + (big ? 2.2 : 1.4)); if (q <= 0 || q >= 1) return;
+    const k = springU(u, U(t0), SPRING.bouncy) * (1 - prog(q, 0.75, 1));
+    ctx.save(); ctx.translate(tx + (P ? 10 : -20), ty - (P ? 70 : 80) - 20 * q); ctx.scale(k, k); ctx.rotate(-0.08 + 0.05 * Math.sin(t * 10));
+    otext(ctx, big ? 'TOOT!' : 'toot!', 0, 0, big ? (P ? 70 : 76) : (P ? 52 : 56), big ? '#FFE36B' : '#FFFFFF'); ctx.restore();
+    for (let i = 0; i < (big ? 5 : 3); i++) {
+      const p = clamp(q * 1.2 - i * 0.12); if (p <= 0 || p >= 1) continue;
+      const x = tx + (-40 - 120 * p) * (i % 2 ? 1 : 0.6) + 20 * Math.sin(t * 5 + i), y = ty - 30 - 170 * p;
+      ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p); ctx.translate(x, y); ctx.rotate(0.2 * Math.sin(t * 6 + i));
+      ctx.fillStyle = ['#FFE36B', '#FFB3C7', '#9BE7FF'][i % 3]; ctx.strokeStyle = A_INK; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(0, 0, 10, 8, -0.4, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillRect(7, -34, 4, 34); ctx.strokeRect(7, -34, 4, 34);
+      ctx.restore();
+    }
+  });
+  // "one, two, three": numbers pop over the elephant
+  const nums = [g.tOne, g.tTwo, g.tThree], nEnd = (T.animal2 ? T.animal2.t1 : g.tThree) + 1.4;
+  nums.forEach((t0, i) => {
+    const k = springU(u, U(t0), SPRING.bouncy) * (1 - prog(t, nEnd - 0.3, nEnd + 0.3)); if (k <= 0.01) return;
+    ctx.save(); ctx.translate(ax + (i - 1) * 110 * ASC + 10, ay - (P ? 345 : 350) * ASC - 12 * Math.sin(t * 3 + i) - (1 - Math.min(1, k)) * 30); ctx.scale(k, k);
+    otext(ctx, String(i + 1), 0, 0, P ? 76 : 84, ['#FFD84A', '#9BE7FF', '#FFB3C7'][i]); ctx.restore();
+  });
+  // splash rings on the ground around the elephant while it showers
+  const pz = elPose(t);
+  if (pz.sp > 0.2) for (let k = 0; k < 3; k++) { const q = ((t * 1.4 + k / 3) % 1), sx = ax + (k - 1) * 70 * ASC; ctx.strokeStyle = `rgba(160,225,255,${0.7 * (1 - q) * pz.sp})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(sx, ay + 4, Math.max(0.5, 12 + 34 * q), Math.max(0.5, 3 + 8 * q), 0, 0, TAU); ctx.stroke(); }
+  // sparkle when the apple appears
+  for (const t0 of [g.tLift, T.all ? (wordsIn('all', /^lift/i)[0] || {}).t0 : null]) {
+    if (t0 == null) continue; const sp = bump(t, t0 + 0.25, 0.5);
+    if (sp > 0.02) for (let j = 0; j < 6; j++) { const a = j * TAU / 6 + t * 2; star5(ctx, tx + Math.cos(a) * 46 * ASC, ty - 6 + Math.sin(a) * 46 * ASC, 10 * sp, '#FFD84A', t + j); }
+  }
+  // fireflies over the waterhole at night
+  if (n > 0.3) {
+    const [px, py, rx] = EL_GEO().pond, a = prog(n, 0.3, 0.8) * (1 - 0.5 * prog(t, PAN0 + 2, PAN0 + 4));
+    for (const [hx, hy, ph, sp] of EL_FLIES) {
+      const fx = px + (hx - 0.6) * rx * 2.6 + 40 * Math.sin(t * 0.5 * sp + ph), fy = py - 60 - hy * (P ? 240 : 280) + 25 * Math.sin(t * 0.8 * sp + ph * 2);
+      const gl = a * (0.5 + 0.5 * Math.sin(t * 3 * sp + ph));
+      ctx.save(); ctx.translate(fx, fy); aGlow(ctx, 10, '255,240,120', 0.8 * gl); ctx.fillStyle = `rgba(255,250,190,${gl})`; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, TAU); ctx.fill(); ctx.restore();
+    }
   }
   ctx.restore();
 }
