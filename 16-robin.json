@@ -1,0 +1,51 @@
+{
+ "key": "robin",
+ "animal": "robin (small round brown bird with an orange-red breast)",
+ "topic": "birds' nests",
+ "tag": "LITTLE ROBIN",
+ "title": "Little Robin and the Cozy Nest",
+ "long_title": "Little Robin and the Cozy Nest 🐦🪺 Why Do Birds Build Nests? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "Why Do Birds Build Nests? 🪺🐦 Little Robin and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "Bedtime",
+  "All Songs"
+ ],
+ "fact": "Birds build nests from twigs, grass and feathers to keep their eggs and baby birds safe and warm.",
+ "scene_idea": "A tree branch: twig by twig a nest is built while Kara sings, then little blue eggs appear in it and the robin sits on them; night falls and the nest sits snug under the stars.",
+ "lyrics": {
+  "kara1": [
+   "Little Robin in the tree,",
+   "why do you build a nest? Tell me!"
+  ],
+  "animal1": [
+   "Maybe it's a hat I wear",
+   "to keep the wind out of my hair!"
+  ],
+  "kara2": [
+   "A nest keeps eggs all safe and warm,",
+   "snug and cozy through wind and storm!"
+  ],
+  "animal2": [
+   "Twigs and grass and feathers too,",
+   "a little home for babies new!"
+  ],
+  "all": [
+   "Tweet, tweet, a cozy nest,",
+   "where little birds can sleep and rest,",
+   "twig by twig, so soft and round,",
+   "high above the sleepy ground!"
+  ],
+  "all2": [
+   "Tweet, tweet, a cozy nest,",
+   "where little birds can sleep and rest,",
+   "twig by twig, so soft and round,",
+   "high above the sleepy ground!"
+  ],
+  "outro": [
+   "Tweet, tweet, goodnight!"
+  ]
+ },
+ "note": "Sung as written, but \"Tweet, tweet\" may sound like \"Twig, twig\" in the transcript; verse 1 line 2 transcribed oddly (\"nest in a wire\") - check; long song (168 s), vocals end ~153 s.",
+ "added": "2026-12-14"
+}
