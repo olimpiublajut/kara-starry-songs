@@ -924,5 +924,55 @@ function elephant(ctx, x, y, s, st = {}) {   // round grey elephant calf sitting
   }
   ctx.restore();
 }
+function rbNestHat(ctx, w, t) {   // a little twig nest worn upside-up as a hat (the robin's guess), centred at (0, 0), ~w wide
+  aShape(ctx, () => { ctx.moveTo(-w * 0.5, -w * 0.06); ctx.quadraticCurveTo(-w * 0.46, w * 0.2, 0, w * 0.22); ctx.quadraticCurveTo(w * 0.46, w * 0.2, w * 0.5, -w * 0.06); ctx.quadraticCurveTo(0, -w * 0.16, -w * 0.5, -w * 0.06); ctx.closePath(); }, '#B07A48', 4);
+  ctx.strokeStyle = '#7A4E32'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let i = 0; i < 6; i++) { const x0 = -w * 0.42 + i * w * 0.15; ctx.beginPath(); ctx.moveTo(x0, -w * 0.02 + (i % 2) * 6); ctx.lineTo(x0 + w * 0.2, w * 0.12 - (i % 2) * 8); ctx.stroke(); }
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(w * 0.36, -w * 0.08); ctx.lineTo(w * 0.56, -w * 0.24 + 3 * Math.sin(t * 7)); ctx.stroke();
+}
+function robin(ctx, x, y, s, st = {}) {   // small round brown robin with an orange-red breast, seen from the front; st.dx/dy move it, st.sit (0..1) settles it into a nest (legs tucked), st.hat = wears a nest hat, st.sleep
+  x += st.dx || 0; y += st.dy || 0;
+  const t = st.t || 0, n = st.night || 0, w = st.wave || 0, sit = st.sit || 0, sl = st.sleep || 0;
+  ctx.save(); ctx.translate(x, y - (st.hop || 0) * 44 * s); ctx.scale(s, s); ctx.rotate((st.roll || 0) + 0.1 * sl);
+  const body = aMix('#9A6440', '#6E5468', n * 0.45), dark = aMix('#74482E', '#4E3E5A', n * 0.45), breast = aMix('#F26A3A', '#C0607A', n * 0.4), cream = aMix('#FFF1DC', '#E6DCEB', n * 0.35);
+  // thin legs + three-toed feet (tucked away when it sits in the nest)
+  if (sit < 0.5) {
+    ctx.strokeStyle = A_INK; ctx.lineCap = 'round';
+    for (const d of [-1, 1]) {
+      ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(d * 24, -34); ctx.lineTo(d * 26, -2); ctx.stroke();
+      ctx.lineWidth = 7; for (const a of [-0.55, 0, 0.55]) { ctx.beginPath(); ctx.moveTo(d * 26, -2); ctx.lineTo(d * 26 + Math.sin(a) * 18 - d * 4, 2 + Math.cos(a) * 2); ctx.stroke(); }
+      ctx.strokeStyle = '#E8955A'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(d * 24, -32); ctx.lineTo(d * 26, -3); ctx.stroke(); ctx.strokeStyle = A_INK;
+    }
+  }
+  ctx.translate(0, sit * 8); ctx.scale(1 + 0.04 * sit, 1 - 0.05 * sit);
+  // tail feathers fanned out behind, low on the right
+  ctx.save(); ctx.translate(58, -58); ctx.rotate(0.5 + 0.08 * Math.sin(t * 2.4) + 0.25 * w * Math.sin(t * 9));
+  aShape(ctx, () => { ctx.moveTo(-10, -14); ctx.lineTo(70, -30); ctx.quadraticCurveTo(84, -10, 74, 12); ctx.lineTo(-10, 16); ctx.closePath(); }, dark, 5);
+  ctx.strokeStyle = 'rgba(46,51,96,0.45)'; ctx.lineWidth = 3; for (const k of [-8, 4]) { ctx.beginPath(); ctx.moveTo(14, k * 0.4); ctx.lineTo(70, k * 1.5); ctx.stroke(); }
+  ctx.restore();
+  // wings: rest on the sides, flap on wave
+  for (const d of [-1, 1]) { ctx.save(); ctx.translate(d * 84, -122); ctx.rotate(d * (0.12 + 0.95 * w * Math.abs(Math.sin(t * 10 + d)))); aShape(ctx, () => ctx.ellipse(d * 12, 36, 30, 60, d * 0.22, 0, ATAU), dark, 5); ctx.strokeStyle = 'rgba(46,51,96,0.4)'; ctx.lineWidth = 3; for (const k of [0, 16]) { ctx.beginPath(); ctx.moveTo(d * (4 + k * 0.3), 52 + k); ctx.quadraticCurveTo(d * 16, 70 + k, d * 26, 64 + k); ctx.stroke(); } ctx.restore(); }
+  // round body + head in one plump ball
+  aShape(ctx, () => ctx.ellipse(0, -118, 96, 110, 0, 0, ATAU), body);
+  // orange-red breast up to the face, cream tummy below
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, -118, 93, 107, 0, 0, ATAU); ctx.clip();
+  ctx.fillStyle = breast; ctx.beginPath(); ctx.ellipse(0, -96, 74, 80, 0, 0, ATAU); ctx.fill();
+  ctx.fillStyle = cream; ctx.beginPath(); ctx.ellipse(0, -14, 56, 36, 0, 0, ATAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(160,60,30,0.35)'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) { const fx = -36 + i * 18, fy = -92 + (i % 2) * 18; ctx.beginPath(); ctx.arc(fx, fy, 8, 0.25, Math.PI - 0.25); ctx.stroke(); }
+  ctx.restore();
+  // feather tuft on top
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (const [dx, h, c] of [[-10, 26, -0.3], [4, 34, 0], [16, 24, 0.35]]) { ctx.beginPath(); ctx.moveTo(dx * 0.5, -226); ctx.quadraticCurveTo(dx + c * 20, -226 - h * 0.6, dx + c * 26 + 4, -226 - h); ctx.stroke(); }
+  if (st.hat) { ctx.save(); ctx.translate(0, -232); ctx.rotate(-0.12 + 0.1 * Math.sin(t * 6)); rbNestHat(ctx, 190, t); ctx.restore(); }
+  // face
+  if (sl > 0.5) { const b = st.blink; st.blink = 1; aEyes(ctx, 36, -170, 15, st); st.blink = b; } else aEyes(ctx, 36, -170, 15, st);
+  aCheeks(ctx, 60, -138, 12);
+  const o = st.open || 0;
+  if (o > 0.08) aShape(ctx, () => { ctx.moveTo(-11, -148); ctx.lineTo(11, -148); ctx.lineTo(0, -136 + 22 * o); ctx.closePath(); }, '#7A1F3D', 3);   // open beak inside
+  aShape(ctx, () => { ctx.moveTo(-10, -146 + 14 * o); ctx.lineTo(10, -146 + 14 * o); ctx.lineTo(0, -132 + 16 * o); ctx.closePath(); }, '#F2A12E', 4);   // lower beak drops with the voice
+  aShape(ctx, () => { ctx.moveTo(-15, -160); ctx.lineTo(15, -160); ctx.lineTo(0, -141); ctx.closePath(); }, '#FFC23D', 4);   // upper beak
+  ctx.restore();
+}
 function lerpEl(a, b, k) { return a + (b - a) * k; }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant };
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin };

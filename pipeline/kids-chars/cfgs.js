@@ -23,6 +23,33 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  robin: {
+    animal: 'robin', tag: 'LITTLE ROBIN', color: '#FF9A6B', title: [['Little', 'Robin'], ['and the', 'Cozy Nest']],
+    pos16: [1330, 713], s16: 0.9, pos9: [610, 1252], s9: 0.74, bye: 'Tweet, tweet, goodnight!',
+    groundExtra(ctx, t, n) { rbGround(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = RB_T(), m = rbMove(t), [px, py] = rbPos(t), [ax, ay] = APOS;
+      st.dx = px - ax; st.dy = py - ay;
+      st.sit = prog(t, g.tMove + 0.75, g.tMove + 1.05);
+      const inFlight = m > 0.02 && m < 0.98;
+      st.hop = inFlight ? 0 : (st.sit > 0.5 ? 0.25 : 0.45) * hopOn(allWords(/^(tweet|twig)/i), t, 0.4);
+      st.wave = inFlight ? 1 : Math.max(sc === 'animal' || sc === 'all' ? 0.3 : 0.06, 0.8 * bump(t, (g.tWind + g.tStorm) / 2 + 0.4, 1.2));
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) st.look = -0.5;
+      else if (t > g.tEggs - 0.3 && t < g.tEggs + 2.2) st.look = 0.8;
+      else if (t > g.tTwigs - 0.2 && t < g.tBabies + 1.5) st.look = 0.7;
+      else if (st.sit > 0.5) st.look = -0.6;
+      st.sleep = T.outro ? prog(t, T.outro.t0 + 1.2, T.end + 0.6) : prog(t, T.end + 0.2, T.end + 1.4);
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.wave = 0; }
+    },
+    lookAt(t, u) {
+      const P = M.FORMAT.portrait, g = RB_T(), [nx, ny, ns] = RB_NEST(), [px, py] = rbPos(t);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) { const [bx, by] = RB_BUBBLE(); return [bx, by]; }
+      if (T.kara2 && t > T.kara2.t0 - 0.3 && t < g.tBabies + 1.5) return [nx, ny - 60 * ns];
+      return [px, py - 200 * ASC];
+    },
+    sky(ctx, t, u, pan) { rbSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { rbFore(ctx, t, u, pan); },
+  },
   elephant: {
     animal: 'elephant', tag: 'LITTLE ELEPHANT', color: '#B8C4F0', get title() { return M.FORMAT.portrait ? [['Little', 'Elephant'], ['and the'], ['Wonderful', 'Trunk']] : [['Little', 'Elephant'], ['and the', 'Wonderful Trunk']]; },
     pos16: [1400, 948], s16: 1.12, pos9: [790, 1655], s9: 0.86, bye: 'Toot, toot, goodnight!', ground: '#CBD67A', ground2: '#B3C463', noFlowers: true,
@@ -2486,5 +2513,210 @@ function elFore(ctx, t, u, pan) {   // splashes, trumpet notes and "TOOT!", the 
       ctx.save(); ctx.translate(fx, fy); aGlow(ctx, 10, '255,240,120', 0.8 * gl); ctx.fillStyle = `rgba(255,250,190,${gl})`; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, TAU); ctx.fill(); ctx.restore();
     }
   }
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- robin: Little Robin and the Cozy Nest
+// A branch on a tree at the right: twig by twig a nest builds itself while Kara sings, three blue eggs appear,
+// grass and feathers line it; before the chorus the robin hops in and sits on the eggs; night falls over the nest.
+const RB_TREE = () => (M.FORMAT.portrait ? [985, 1010, 120, 1530] : [1795, 395, 150, 905]);   // canopy x, y, radius, ground y
+const RB_NEST = () => (M.FORMAT.portrait ? [830, 1252, 0.82] : [1598, 713, 1.0]);           // nest bottom centre x, y (on the branch), scale
+const RB_LABEL = () => (M.FORMAT.portrait ? [540, 820] : [860, 610]);
+const RB_BUBBLE = () => (M.FORMAT.portrait ? [520, 1010, 130, [[600, 1160, 11], [560, 1100, 17]]] : [985, 445, 132, [[1222, 565, 11], [1150, 528, 17]]]);
+const RB_CLOUD = () => (M.FORMAT.portrait ? [700, 900] : [1470, 440]);
+const RB_NT = 18;   // twigs that build the nest while Kara sings
+const RB_TW = Array.from({ length: RB_NT + 4 }, (_, i) => {   // each twig's final place in the nest (nest units): x, y, angle, length, back?
+  const back = i % 3 === 1, x = (hash01(i, 801) - 0.5) * (back ? 170 : 180), y = back ? -54 - 6 * hash01(i, 802) : -12 - 34 * hash01(i, 802);
+  return [x, y, (hash01(i, 803) - 0.5) * 0.7, 52 + 34 * hash01(i, 804), back];
+});
+let _rbt = null;
+function RB_T() {   // when the key words are sung
+  if (_rbt) return _rbt;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const K1 = T.kara1 || { t0: 15, t1: 25 }, A1 = T.animal1 || { t0: K1.t1 + 4, t1: K1.t1 + 12 }, K2 = T.kara2 || { t0: A1.t1 + 6, t1: A1.t1 + 16, lines: [] }, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 10 };
+  const tEggs = f('kara2', /^eggs?/i) ?? K2.t0 + 1;
+  const tWarm = f('kara2', /^warm/i) ?? tEggs + 1.5;
+  const tWind = f('kara2', /^wind/i) ?? K2.t1 - 2, tStorm = f('kara2', /^storm/i) ?? tWind + 1;
+  const tTwigs = f('animal2', /^twig/i) ?? A2.t0 + 0.2, tGrass = f('animal2', /^grass/i) ?? tTwigs + 0.8, tFeath = f('animal2', /^feather/i) ?? tGrass + 1;
+  const tBabies = f('animal2', /^bab/i) ?? A2.t1 - 1;
+  const AL = T.all || { t0: A2.t1 + 6 };
+  const tMove = Math.max(A2.t1 + 1.2, AL.t0 - 2.2);
+  const tA = K1.t0 - 1.5, tB = tEggs - 0.7;
+  const land = Array.from({ length: RB_NT + 4 }, (_, i) => (i < RB_NT ? tA + (tB - tA) * (i / (RB_NT - 1)) : tTwigs + 0.15 + (i - RB_NT) * 0.22));
+  return (_rbt = { tEggs, tWarm, tWind, tStorm, tTwigs, tGrass, tFeath, tBabies, tMove, land });
+}
+const rbA2 = () => (LINES.find((L) => L.section === 'all2') || T.outro || T.all).t0;
+function rbMove(t) { const g = RB_T(); return E.inOutSine(prog(t, g.tMove, g.tMove + 1.0)); }
+function rbPos(t) {   // robin feet position on screen (before the end pan)
+  const [ax, ay] = APOS, [nx, ny, ns] = RB_NEST(), m = rbMove(t);
+  return [lerp(ax, nx, m), lerp(ay, ny - 20 * ns, m) - 150 * ASC * Math.sin(Math.PI * m)];
+}
+function rbTwig(ctx, len, n, k = 1) {   // one twig with a little fork, centred at 0
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.moveTo(len * 0.12, 0); ctx.lineTo(len * 0.3, -len * 0.18); ctx.stroke();
+  ctx.strokeStyle = mixh(k ? '#A8703F' : '#8A5A34', '#5A4660', n * 0.6); ctx.lineWidth = 5; ctx.stroke();
+}
+function rbBranch(ctx, n) {   // the branch from the trunk to the left, with a few leaves
+  const P = M.FORMAT.portrait, [tx, , , gy] = RB_TREE(), [nx, ny] = RB_NEST(), x0 = P ? 470 : 1135;
+  const col = mixh('#8A5A3C', '#3E3A64', n * 0.6);
+  aShape(ctx, () => { ctx.moveTo(tx - 10, ny - 4); ctx.quadraticCurveTo((tx + x0) / 2, ny + 2, x0, ny - 12); ctx.quadraticCurveTo(x0 - 12, ny, x0, ny + 6); ctx.quadraticCurveTo((tx + x0) / 2, ny + 26, tx - 10, ny + 40); ctx.closePath(); }, col, 5);
+  ctx.strokeStyle = 'rgba(46,51,96,0.35)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) { const bx = x0 + 80 + i * (tx - x0 - 120) / 4; ctx.beginPath(); ctx.moveTo(bx, ny + 10); ctx.lineTo(bx + 34, ny + 12); ctx.stroke(); }
+  // a little twig stub with leaves near the tip
+  aShape(ctx, () => { ctx.moveTo(x0 + 70, ny - 6); ctx.quadraticCurveTo(x0 + 50, ny - 40, x0 + 20, ny - 58); ctx.lineTo(x0 + 28, ny - 64); ctx.quadraticCurveTo(x0 + 62, ny - 46, x0 + 84, ny - 6); ctx.closePath(); }, col, 4);
+  const lc = mixh('#6CC760', '#2E5A6E', n * 0.6);
+  for (const [lx, ly, r] of [[x0 + 18, ny - 66, -0.6], [x0 + 46, ny - 50, 0.5], [x0 - 6, ny - 8, -2.6], [x0 + 150, ny + 30, 2.2]]) aShape(ctx, () => ctx.ellipse(lx, ly, 22, 10, r, 0, TAU), lc, 3);
+}
+function rbNestLayer(ctx, t, u, n, front) {   // the nest at its place on the branch: back half (hollow, back twigs, eggs) or front wall
+  const g = RB_T(), [nx, ny, ns] = RB_NEST();
+  const landed = (i) => t >= g.land[i];
+  let k = 0; for (let i = 0; i < RB_NT; i++) if (landed(i)) k++;
+  const fr = k / RB_NT; if (fr <= 0) return;
+  const bowl = clamp(fr * 3 - 0.1), wall = mixh('#B57E4A', '#5A4A6A', n * 0.6), hollow = mixh('#5E3A24', '#2A2448', n * 0.5);
+  ctx.save(); ctx.translate(nx, ny); ctx.scale(ns, ns);
+  if (!front) {
+    if (bowl > 0.01) { ctx.save(); ctx.globalAlpha = bowl; aShape(ctx, () => ctx.ellipse(0, -54, 98, 24, 0, 0, TAU), hollow, 5); ctx.restore(); }
+    RB_TW.forEach(([x, y, a, len, back], i) => { if (!back || !landed(i)) return; ctx.save(); ctx.translate(x, y); ctx.rotate(a); rbTwig(ctx, len, n, 0); ctx.restore(); });
+    // feather lining (animal2 "feathers"): soft white feathers sticking up at the back of the rim
+    const fk = prog(t, g.tFeath + 0.5, g.tFeath + 1.4);
+    if (fk > 0) for (const [fx, fa] of [[-62, -0.5], [58, 0.45], [-10, -0.1]]) { ctx.save(); ctx.translate(fx, -58); ctx.rotate(fa + 0.06 * Math.sin(t * 2 + fx)); ctx.scale(E.outBack(fk), E.outBack(fk)); rbFeather(ctx, 46, n); ctx.restore(); }
+    // three blue eggs, popping in one by one on "eggs"
+    for (let i = 0; i < 3; i++) {
+      const e = springU(u, U(g.tEggs) + i * 0.6, SPRING.bouncy); if (e <= 0.01) continue;
+      const wig = 0.12 * bump(t, g.tBabies + 0.2 + i * 0.25, 0.3) * Math.sin(t * 30) + 0.04 * Math.sin(t * 2 + i);
+      ctx.save(); ctx.translate(-36 + i * 36, -62 + (i === 1 ? -4 : 0)); ctx.rotate(wig); ctx.scale(e, e);
+      aShape(ctx, () => ctx.ellipse(0, 0, 18, 24, 0, 0, TAU), mixh('#8FDCF0', '#5A7AB0', n * 0.45), 4);
+      ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.beginPath(); ctx.ellipse(-6, -9, 5, 8, -0.4, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(46,51,96,0.35)'; for (const [sx, sy] of [[5, 2], [-3, 10], [8, -10]]) { ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, TAU); ctx.fill(); }
+      ctx.restore();
+    }
+  } else {
+    if (bowl > 0.01) {
+      ctx.save(); ctx.globalAlpha = bowl;
+      aShape(ctx, () => { ctx.moveTo(-104, -54); ctx.quadraticCurveTo(-100, 6, 0, 8); ctx.quadraticCurveTo(100, 6, 104, -54); ctx.quadraticCurveTo(0, -24, -104, -54); ctx.closePath(); }, wall, 5);
+      ctx.restore();
+    }
+    RB_TW.forEach(([x, y, a, len, back], i) => { if (back || !landed(i)) return; ctx.save(); ctx.translate(x * (0.55 + 0.45 * (1 - Math.abs(y + 30) / 40)), y); ctx.rotate(a); rbTwig(ctx, len, n, 1); ctx.restore(); });
+    // grass (animal2 "grass"): green strands woven round the wall
+    const gk = prog(t, g.tGrass, g.tGrass + 0.9);
+    if (gk > 0) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, gk * 1.5); ctx.lineCap = 'round';
+      for (let j = 0; j < 6; j++) {
+        const a0 = -96 + j * 32, h = -40 + 12 * (j % 2);
+        ctx.strokeStyle = A_INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(a0, h); ctx.quadraticCurveTo(a0 + 18, h + 18 * gk, a0 + 36 * gk, h - 4); ctx.stroke();
+        ctx.strokeStyle = mixh('#7ED957', '#3E6A6E', n * 0.6); ctx.lineWidth = 3.5; ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+function rbFeather(ctx, len, n) {   // a soft feather standing on its quill at (0, 0)
+  aShape(ctx, () => { ctx.moveTo(0, 0); ctx.bezierCurveTo(-len * 0.32, -len * 0.3, -len * 0.22, -len * 0.85, 0, -len); ctx.bezierCurveTo(len * 0.22, -len * 0.85, len * 0.32, -len * 0.3, 0, 0); ctx.closePath(); }, mixh('#FFFFFF', '#D8D4F0', n * 0.4), 3);
+  ctx.strokeStyle = 'rgba(46,51,96,0.45)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, -len * 0.9); ctx.stroke();
+}
+function rbLabel(ctx, u, u0, x, y, s, size, col, sub) {   // like label(), but keeps the caller's fade for the small line too
+  const k = springU(u, u0, SPRING.bouncy); if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); otext(ctx, s, 0, 0, size, col); ctx.restore();
+  if (sub) { ctx.save(); ctx.globalAlpha *= Math.min(1, k); text(ctx, sub, x, y + size * 0.62, font(34, 800, UI), C.cyan, 'center', 3); ctx.restore(); }
+}
+function rbSky(ctx, t, u, pan) {   // the tree, the branch, the back of the nest, the robin's guess bubble, the storm cloud, the labels
+  if (KEY !== 'robin') return;
+  const P = M.FORMAT.portrait, dy = pan * H * 0.9, n = nightK(t), g = RB_T(), a2 = rbA2();
+  if (dy > H) return;
+  const [tx, ty, R, gy] = RB_TREE(), dim = (c) => mixh(c, '#2E3C6E', n * 0.6);
+  const storm = bump(t, (g.tWind + g.tStorm) / 2 + 0.4, 1.6), jig = 0.035 * storm * Math.sin(t * 16);
+  ctx.save(); ctx.translate(0, dy);
+  // trunk + canopy
+  aShape(ctx, () => { ctx.moveTo(tx - 44, gy + 14); ctx.quadraticCurveTo(tx - 26, ty + R * 0.7, tx - 22, ty + 20); ctx.lineTo(tx + 22, ty + 20); ctx.quadraticCurveTo(tx + 30, ty + R * 0.7, tx + 48, gy + 14); ctx.closePath(); }, dim('#8A5A3C'), 5);
+  ctx.save(); ctx.translate(tx, ty + R); ctx.rotate(jig); ctx.translate(-tx, -ty - R);
+  for (const [ddx, ddy, r, c] of [[-0.6, 0.2, 0.6, '#5DB55A'], [0.6, 0.15, 0.6, '#5DB55A'], [0, -0.32, 0.72, '#6CC760'], [-0.28, 0.36, 0.55, '#4FA650'], [0.32, 0.4, 0.55, '#4FA650']]) aShape(ctx, () => ctx.arc(tx + ddx * R, ty + ddy * R, r * R, 0, TAU), dim(c), 5);
+  ctx.restore();
+  rbBranch(ctx, n);
+  rbNestLayer(ctx, t, u, n, false);
+  ctx.restore();
+  // warm glow round the nest on "warm" (and softly again once the robin sits on the eggs)
+  const [nx, ny, ns] = RB_NEST(), wg = Math.max(0.9 * bump(t, g.tWarm + 0.5, 1.2), 0.45 * prog(t, g.tMove + 1, g.tMove + 2.5) * (1 - prog(t, PAN0 + 1, PAN0 + 3)));
+  if (wg > 0.01) { ctx.save(); ctx.translate(nx, ny - 60 * ns + dy); aGlow(ctx, 110 * ns, '255,214,120', 0.55 * wg); ctx.restore(); }
+  if (!T.kara2) return;
+  // the robin's guess: "maybe it's a hat I wear, to keep the wind out of my hair!"
+  if (T.animal1) {
+    const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = RB_BUBBLE(), r = R0 * q;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      for (const [qx, qy, rr] of tails) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+      ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+      ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.95), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+      const cs = r / 132;
+      // wind swooshes blowing from the left
+      ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.93), Math.max(0.5, r * 0.7), 0, 0, TAU); ctx.clip();
+      ctx.strokeStyle = 'rgba(120,170,230,0.9)'; ctx.lineWidth = 5 * cs; ctx.lineCap = 'round';
+      for (let j = 0; j < 3; j++) { const ph = ((t * 0.9 + j / 3) % 1), sx = bx - r * 1.1 + ph * r * 1.2, sy = by - r * 0.35 + j * r * 0.28; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx + 40 * cs, sy - 10 * cs, sx + 70 * cs, sy + 2 * cs); ctx.stroke(); }
+      ctx.restore();
+      robin(ctx, bx + 36 * cs, by + 92 * cs, 0.5 * cs, { t, hat: 1, look: -0.3, open: 0, blink: 0, wave: 0.2, sit: 1 });
+      ctx.restore();
+    }
+  }
+  // the little storm: a grey cloud huffs wind and a few drops at the nest, which holds tight
+  if (storm > 0.01) {
+    const [cx, cy] = RB_CLOUD(), cs = P ? 0.8 : 1;
+    ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, storm * 1.4);
+    ctx.save(); ctx.translate(cx + 30 * (1 - storm), cy); ctx.scale(cs, cs);
+    for (const [ox, oy, rr] of [[-50, 10, 38], [0, -12, 50], [52, 6, 40], [10, 22, 40]]) aShape(ctx, () => ctx.arc(ox, oy, rr, 0, TAU), '#B8BFD6', 5);
+    ctx.fillStyle = '#B8BFD6'; for (const [ox, oy, rr] of [[-50, 10, 34], [0, -12, 46], [52, 6, 36], [10, 22, 36]]) { ctx.beginPath(); ctx.arc(ox, oy, rr, 0, TAU); ctx.fill(); }
+    ctx.save(); ctx.translate(-8, 8); cuteFace(ctx, 22, { open: 0.6 }); ctx.restore();
+    ctx.strokeStyle = 'rgba(110,170,240,0.9)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    for (let j = 0; j < 5; j++) { const ph = (t * 1.6 + j * 0.37) % 1; const dx0 = -40 + j * 22, dy0 = 60 + ph * 120; ctx.globalAlpha = Math.min(1, storm * 1.4) * (1 - ph); ctx.beginPath(); ctx.moveTo(dx0 + ph * 30, dy0); ctx.lineTo(dx0 + ph * 30 + 8, dy0 + 16); ctx.stroke(); }
+    ctx.restore(); ctx.restore();
+  }
+  // words that explain it, in the clear space between Kara and the tree; gone before the last chorus
+  if (t < a2) {
+    const [lx, ly] = RB_LABEL(), fs = P ? 72 : 64, A2 = T.animal2 || { t0: g.tWind + 3, t1: g.tWind + 11 }, AL = T.all || { t0: A2.t1 + 2 };
+    const fade = 1 - prog(t, Math.min(a2, AL.t0 + 3) - 1.2, Math.min(a2, AL.t0 + 3)); if (fade <= 0.01) return;
+    ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = fade;
+    const s1 = 1 - prog(t, g.tWind - 0.3, g.tWind + 0.1);
+    if (s1 > 0.01) { ctx.save(); ctx.globalAlpha *= s1; rbLabel(ctx, u, U(g.tEggs) + 0.2, lx, ly, 'SAFE AND WARM', fs, '#FFB870', 'a cozy home for eggs'); ctx.restore(); }
+    const s2 = 1 - prog(t, A2.t0 - 0.3, A2.t0 + 0.1);
+    if (t > g.tWind - 0.3 && s2 > 0.01) { ctx.save(); ctx.globalAlpha *= s2; rbLabel(ctx, u, U(g.tWind) + 0.1, lx, ly, 'WIND AND STORM', fs, '#9BE7FF', 'the nest holds tight'); ctx.restore(); }
+    const s3 = 1 - prog(t, g.tBabies - 0.4, g.tBabies);
+    if (t > A2.t0 - 0.3 && s3 > 0.01) {
+      ctx.save(); ctx.globalAlpha *= s3;
+      [['TWIGS', g.tTwigs, '#E0A868'], ['GRASS', g.tGrass, '#A6E77A'], ['FEATHERS', g.tFeath, '#FFFFFF']].forEach(([w, t0, c], i) => rbLabel(ctx, u, U(t0), lx + (i - 1) * 30, ly - 40 + (i - 1) * (P ? 86 : 74), w, fs * 0.82, c));
+      ctx.restore();
+    }
+    if (t > g.tBabies - 0.4) rbLabel(ctx, u, U(g.tBabies), lx, ly, 'A HOME FOR BABIES', fs * 0.9, '#FFB3C7', 'baby birds hatch here');
+    ctx.restore();
+  }
+}
+function rbGround(ctx, t, n) {}
+function rbFore(ctx, t, u, pan) {   // the front wall of the nest, the twigs flying in, little hearts, sparkles
+  if (KEY !== 'robin') return;
+  const P = M.FORMAT.portrait, g = RB_T(), dy = pan * H * 0.9, n = nightK(t);
+  if (dy > H) return;
+  ctx.save(); ctx.translate(0, dy);
+  rbNestLayer(ctx, t, u, n, true);
+  const [nx, ny, ns] = RB_NEST(), [tx, ty] = RB_TREE();
+  // twigs flying in from the treetop and landing with a sparkle
+  RB_TW.forEach(([x, y, a, len], i) => {
+    const tl = g.land[i], fk = prog(t, tl - 0.75, tl);
+    if (fk > 0 && fk < 1) {
+      const e = E.inOutSine(fk), sx = tx - 40 + 120 * hash01(i, 811), sy = ty - 40, ex = nx + x * ns, ey = ny + y * ns;
+      ctx.save(); ctx.translate(lerp(sx, ex, e), lerp(sy, ey, e) - 120 * Math.sin(Math.PI * e)); ctx.rotate(a + (1 - e) * 4 * (i % 2 ? 1 : -1)); ctx.scale(ns, ns); rbTwig(ctx, len, n, 1); ctx.restore();
+    }
+    const sp = bump(t, tl + 0.12, 0.18);
+    if (sp > 0.05) for (let j = 0; j < 3; j++) { const ang = -Math.PI / 2 + (j - 1) * 0.9; star5(ctx, nx + x * ns + Math.cos(ang) * 34, ny + y * ns - 20 + Math.sin(ang) * 26, 8 * sp, '#FFD84A', t + j); }
+  });
+  // feathers drifting down onto the nest on "feathers"
+  [[-62, 0], [58, 0.25], [-10, 0.5]].forEach(([fx, d], j) => {
+    const fk = prog(t, g.tFeath - 0.4 + d * 0.6, g.tFeath + 0.5 + d * 0.6); if (fk <= 0 || fk >= 1) return;
+    ctx.save(); ctx.translate(nx + fx * ns + 40 * Math.sin(fk * 7 + j) * (1 - fk), ny - 58 * ns - (1 - fk) * 260); ctx.rotate(0.6 * Math.sin(fk * 8 + j)); ctx.scale(ns, ns); rbFeather(ctx, 46, n); ctx.restore();
+  });
+  // hearts float up on "babies"
+  const hk = prog(t, g.tBabies, g.tBabies + 2.2);
+  if (hk > 0 && hk < 1) for (let j = 0; j < 3; j++) { const p = clamp(hk * 1.3 - j * 0.15); if (p <= 0 || p >= 1) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p); ctx.translate(nx + (j - 1) * 50 * ns + 10 * Math.sin(t * 4 + j), ny - 90 * ns - p * 130); ctx.scale(0.9, 0.9); aShape(ctx, () => { ctx.moveTo(0, 10); ctx.bezierCurveTo(-26, -6, -14, -26, 0, -12); ctx.bezierCurveTo(14, -26, 26, -6, 0, 10); ctx.closePath(); }, '#FF8FB1', 3); ctx.restore(); }
+  // a few slow sparkles round the sleeping robin at night
+  if (n > 0.5) { const a = prog(n, 0.5, 0.9) * (1 - 0.6 * prog(t, PAN0 + 1, PAN0 + 3)); for (let j = 0; j < 5; j++) { const ang = j * TAU / 5 + t * 0.4; ctx.globalAlpha = a * (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 2 + j * 1.7))); star5(ctx, nx + Math.cos(ang) * 150 * ns, ny - 120 * ns + Math.sin(ang) * 80 * ns, 7, '#FFF4C7', j); } ctx.globalAlpha = 1; }
   ctx.restore();
 }
