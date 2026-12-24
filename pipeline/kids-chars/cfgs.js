@@ -23,6 +23,35 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  mole: {
+    animal: 'mole', tag: 'LITTLE MOLE', color: '#FF9FB0', get title() { return M.FORMAT.portrait ? [['Little', 'Mole'], ['and the World'], ['Underground']] : [['Little', 'Mole'], ['and the World', 'Underground']]; },
+    pos16: [1290, 612], s16: 0.85, pos9: [519, 1330], s9: 0.75, bye: 'Down below, goodnight!',
+    groundExtra(ctx, t, n) { moGround(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = MO_T(), [mx, my, msc, stage] = moMoleXY(t), [px, py] = MO_P(mx, my), [ax, ay] = APOS, k = MO_K(), dy = panK(t) * H * 0.9;
+      st.dx = px - ax; st.dy = py - ay - 6 * Math.sin(t * 2.2); st.sc = msc;
+      const digW = Math.max(hopOn(g.digs.map((x) => ({ t0: x })), t, 0.7), hopOn(g.digs2.map((x) => ({ t0: x })), t, 0.7));
+      st.dig = Math.max(digW, stage === 1 ? 1 : 0, 0.9 * bump(t, g.tDive - 0.4, 0.5));
+      st.hop = stage ? 0 : 0.35 * hopOn(allWords(/^(wiggl|grow|friend)/i), t, 0.4);
+      st.wave = sc === 'animal' || sc === 'all' ? 0.6 : 0.1;
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) st.look = -0.9;
+      else if (T.kara2 && t > T.kara2.t0 && t < g.tDive && !stage) st.look = -0.3;
+      if (stage === -1 || (stage === 1 && moDive(t) > 0.5)) { const [, hy] = MO_P(MO_HILL[0], MO_HILL[1] - 40); st.clip = (c) => c.rect(-W, -H, 3 * W, hy + dy + H); }
+      else if (stage === 2) { const [cx, cy, rx, ry] = MO_CH, [sx, sy] = MO_P(cx, cy), [tx, ty] = MO_P(1462, 740); st.clip = (c) => { c.ellipse(sx, sy + dy, rx * k, ry * k, 0, 0, TAU); c.rect(tx, ty + dy, 90 * k, 140 * k); }; }
+      st.sleep = T.outro ? prog(t, T.outro.t0 + 1.2, T.end + 0.6) : prog(t, T.end + 0.2, T.end + 1.4);
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.wave = 0; st.dig = 0; }
+    },
+    lookAt(t, u) {
+      const g = MO_T(), [mx, my, msc] = moMoleXY(t);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) return MO_P(MO_BUB[0], MO_BUB[1]);
+      if (T.kara2 && t > T.kara2.t0 - 0.3 && t < g.tSeeds + 1.2) return MO_P(1240, 760);
+      if (T.kara2 && t > g.tSeeds + 1.2 && t < T.kara2.t1 + 1) return MO_P(1500, 860);
+      if (T.animal2 && t > g.tGrow - 0.2 && t < g.tGrow + 2.5) return MO_P(MO_SEED[0], 560);
+      return MO_P(mx, my - 190 * msc);
+    },
+    sky(ctx, t, u, pan) { moSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { moFore(ctx, t, u, pan); },
+  },
   robin: {
     animal: 'robin', tag: 'LITTLE ROBIN', color: '#FF9A6B', title: [['Little', 'Robin'], ['and the', 'Cozy Nest']],
     pos16: [1330, 713], s16: 0.9, pos9: [610, 1252], s9: 0.74, bye: 'Tweet, tweet, goodnight!',
@@ -2718,5 +2747,279 @@ function rbFore(ctx, t, u, pan) {   // the front wall of the nest, the twigs fly
   if (hk > 0 && hk < 1) for (let j = 0; j < 3; j++) { const p = clamp(hk * 1.3 - j * 0.15); if (p <= 0 || p >= 1) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p); ctx.translate(nx + (j - 1) * 50 * ns + 10 * Math.sin(t * 4 + j), ny - 90 * ns - p * 130); ctx.scale(0.9, 0.9); aShape(ctx, () => { ctx.moveTo(0, 10); ctx.bezierCurveTo(-26, -6, -14, -26, 0, -12); ctx.bezierCurveTo(14, -26, 26, -6, 0, 10); ctx.closePath(); }, '#FF8FB1', 3); ctx.restore(); }
   // a few slow sparkles round the sleeping robin at night
   if (n > 0.5) { const a = prog(n, 0.5, 0.9) * (1 - 0.6 * prog(t, PAN0 + 1, PAN0 + 3)); for (let j = 0; j < 5; j++) { const ang = j * TAU / 5 + t * 0.4; ctx.globalAlpha = a * (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 2 + j * 1.7))); star5(ctx, nx + Math.cos(ang) * 150 * ns, ny - 120 * ns + Math.sin(ang) * 80 * ns, 7, '#FFF4C7', j); } ctx.globalAlpha = 1; }
+  ctx.restore();
+}
+// ---------------------------------------------------------------- mole: Little Mole and the World Underground
+// The right half of the meadow is a cut-away of the ground: soil layers and pebbles under the grass, a molehill.
+// As Kara names them, wiggly worms, roots, a sleeping seed and the mole's tunnels appear underground; on "grow" the
+// seed sprouts into a flower; in the chorus the mole digs down into its cosy burrow, where it sleeps under the night sky.
+const MO_K = () => (M.FORMAT.portrait ? 0.88 : 1);
+function MO_P(x, y) { return M.FORMAT.portrait ? [(x - 700) * 0.88, (y - 612) * 0.88 + 1330] : [x, y]; }   // scene (16:9 units) -> screen
+function moXf(ctx) { if (M.FORMAT.portrait) { ctx.translate(-700 * 0.88, 1330 - 612 * 0.88); ctx.scale(0.88, 0.88); } }
+const MO_SURF = (x) => 612 + 7 * Math.sin(x / 150);
+const MO_HILL = [1530, 614];                   // molehill: hole centre on the surface
+const MO_CH = [1668, 908, 186, 100];           // burrow chamber: centre x, y, radius x, y
+const MO_SEED = [1080, 800];
+const MO_FLOWERS = [[1745, '#FF8FB1'], [1885, '#FFD166']];
+const MO_BUB = [905, 405, 128, [[1135, 455, 11], [1062, 432, 17]]];
+const MO_LABEL = [840, 500];
+function moPath(pts, n = 40) {   // sample a chain of cubic beziers [p0, c1, c2, p1, c1, c2, p2, ...] into points + cumulative length
+  const out = [[pts[0][0], pts[0][1], 0]];
+  for (let j = 0; j + 3 < pts.length; j += 3) for (let i = 1; i <= n; i++) {
+    const u = i / n, v = 1 - u, P0 = pts[j], P1 = pts[j + 1], P2 = pts[j + 2], P3 = pts[j + 3];
+    const x = v * v * v * P0[0] + 3 * v * v * u * P1[0] + 3 * v * u * u * P2[0] + u * u * u * P3[0], y = v * v * v * P0[1] + 3 * v * v * u * P1[1] + 3 * v * u * u * P2[1] + u * u * u * P3[1];
+    const L = out[out.length - 1]; out.push([x, y, L[2] + Math.hypot(x - L[0], y - L[1])]);
+  }
+  return out;
+}
+function moAt(path, f) {   // point + angle at fraction f of a sampled path
+  const L = path[path.length - 1][2] * clamp(f); let i = 1; while (i < path.length - 1 && path[i][2] < L) i++;
+  const a = path[i - 1], b = path[i], k = (L - a[2]) / Math.max(1e-6, b[2] - a[2]);
+  return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), Math.atan2(b[1] - a[1], b[0] - a[0])];
+}
+function moStroke(ctx, path, f) { const L = path[path.length - 1][2] * f; ctx.beginPath(); ctx.moveTo(path[0][0], path[0][1]); for (let i = 1; i < path.length; i++) { if (path[i][2] > L) { const [x, y] = moAt(path, f); ctx.lineTo(x, y); break; } ctx.lineTo(path[i][0], path[i][1]); } }
+const MO_TUN = [   // the mole's tunnels: from the molehill down to the chamber, from the chamber off to the left, and a short one to the right
+  moPath([[1530, 628], [1500, 690], [1430, 760], [1505, 838]]),
+  moPath([[1490, 940], [1380, 990], [1260, 960], [1170, 905], [1080, 850], [990, 860], [930, 940]]),
+  moPath([[1846, 930], [1880, 960], [1910, 990], [1950, 1000]]),
+];
+const MO_ROOTS = MO_FLOWERS.map(([x], i) => [   // a main root and side roots under each flower
+  moPath([[x, 618], [x - 8, 660], [x + 10, 700], [x - 4, 760]]),
+  moPath([[x - 2, 650], [x - 24, 664], [x - 40, 690], [x - 52, 712]]),
+  moPath([[x + 2, 676], [x + 22, 690], [x + 34, 712], [x + 40, 736]]),
+  moPath([[x - 2, 712], [x - 18, 726], [x - 22, 748], [x - 30, 770]]),
+]);
+const MO_PEB = Array.from({ length: 26 }, (_, i) => [820 + hash01(i, 901) * 1100, 660 + hash01(i, 902) * 520, 6 + 9 * hash01(i, 903), hash01(i, 904) * 3]);
+let _mot = null;
+function MO_T() {   // when the key words are sung
+  if (_mot) return _mot;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const K1 = T.kara1 || { t0: 15, t1: 25 }, A1 = T.animal1 || { t0: K1.t1 + 4, t1: K1.t1 + 12 }, K2 = T.kara2 || { t0: A1.t1 + 6, t1: A1.t1 + 16 }, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 10 };
+  const tWorms = f('kara2', /^worm/i) ?? K2.t0, tRoots = f('kara2', /^root/i) ?? tWorms + 0.8, tSeeds = f('kara2', /^seed/i) ?? tRoots + 0.8;
+  const tTunnels = f('kara2', /^tunnel/i) ?? K2.t0 + 3, tDeep = f('kara2', /^deep/i) ?? tTunnels + 1.5;
+  const tWiggly = f('animal2', /^wiggl/i) ?? A2.t0, tGrow = f('animal2', /^grow/i) ?? A2.t0 + 2, tFriends = f('animal2', /^friend/i) ?? A2.t0 + 3.5;
+  const AL = T.all || { t0: A2.t1 + 4, t1: A2.t1 + 14 };
+  const digs = wordsIn('all', /^dig/i).map((w) => w.t0), tUnder = f('all', /^underground/i) ?? AL.t0 + 1.5;
+  const tBeetle = f('all', /^beetle/i) ?? AL.t0 + 6;
+  const a2 = LINES.find((L) => L.section === 'all2'), digs2 = a2 ? allWords(/^dig/i).map((w) => w.t0).filter((x) => x >= a2.t0 - 0.1) : [];
+  const tPop = Math.max(6, K1.t0 - 1.9);
+  return (_mot = { tPop, tWorms, tRoots, tSeeds, tTunnels, tDeep, tWiggly, tGrow, tFriends, digs, digs2, tUnder, tDive: tUnder - 0.2, tBeetle, a2: a2 ? a2.t0 : AL.t1 + 6 });
+}
+function moDive(t) { const g = MO_T(); return prog(t, g.tDive, g.tDive + 0.9); }            // 0..1 above ground -> into the hole
+function moLand(t) { const g = MO_T(); return prog(t, g.tDive + 1.0, g.tDive + 1.6); }      // 0..1 drops into the chamber
+function moMoleXY(t) {   // where the mole's feet are in scene units + its scale factor + which stage
+  const g = MO_T(), d = moDive(t), l = moLand(t), [hx, hy] = MO_HILL;
+  if (t < g.tPop + 1.3) {   // intro: hidden underground while the title shows, then pops out of the molehill and hops to its place
+    const r = E.outBack(prog(t, g.tPop, g.tPop + 0.5), 1.4), h = E.inOutSine(prog(t, g.tPop + 0.5, g.tPop + 1.3));
+    if (h <= 0) return [hx, hy - 36 + 270 * (1 - r), 1, -1];
+    return [lerp(hx, 1290, h), lerp(hy - 36, 612, h) - 90 * Math.sin(Math.PI * h), 1, 0];
+  }
+  if (d <= 0) return [1290, 612, 1, 0];
+  if (l <= 0) {
+    const a = E.inOutSine(clamp(d / 0.55)), b = E.inCubic(clamp((d - 0.55) / 0.45));
+    return [lerp(1290, hx, a), lerp(612, hy - 36, a) - 90 * Math.sin(Math.PI * a) + 270 * b, 1, 1];
+  }
+  const e = E.outBounce ? E.outBounce(l) : E.outBack(l, 1.2), [cx, cy, , ry] = MO_CH;
+  return [lerp(1515, cx - 30, E.inOutSine(l)), lerp(800, cy + ry * 0.78, e), 0.72, 2];
+}
+function moSoilCol(n, c) { return mixh(c, '#2A2448', n * 0.62); }
+function moSoilShape(ctx) {   // the raised meadow on the right with its cut-away face
+  ctx.moveTo(760, 1500); ctx.lineTo(760, 905); ctx.bezierCurveTo(850, 860, 900, 640, 990, MO_SURF(990));
+  for (let x = 1000; x <= 1940; x += 20) ctx.lineTo(x, MO_SURF(x));
+  ctx.lineTo(1940, 1500); ctx.closePath();
+}
+function moGround(ctx, t, n) {   // soil, pebbles, roots, tunnels, chamber, seed, worms, molehill (inside ground()'s pan transform)
+  if (KEY !== 'mole') return;
+  const g = MO_T();
+  ctx.save(); moXf(ctx);
+  aShape(ctx, () => moSoilShape(ctx), moSoilCol(n, '#9A6A42'), 6);
+  ctx.save(); ctx.beginPath(); moSoilShape(ctx); ctx.clip();
+  // soil layers
+  for (const [y0, c] of [[700, '#8A5C38'], [830, '#7A5032'], [960, '#6A452C']]) { ctx.fillStyle = moSoilCol(n, c); ctx.beginPath(); ctx.moveTo(700, 1500); ctx.lineTo(700, y0); for (let x = 700; x <= 1960; x += 40) ctx.lineTo(x, y0 + 14 * Math.sin(x / 90 + y0)); ctx.lineTo(1960, 1500); ctx.closePath(); ctx.fill(); }
+  for (const [x, y, r, a] of MO_PEB) aShape(ctx, () => ctx.ellipse(x, y, r * 1.3, r, a, 0, TAU), moSoilCol(n, '#B9A48E'), 3);
+  // grass rim along the top
+  ctx.fillStyle = mixh('#6DBB68', '#243270', n);
+  ctx.beginPath(); ctx.moveTo(700, 0); for (let x = 700; x <= 1960; x += 20) ctx.lineTo(x, Math.max(0, MO_SURF(x) + 26)); ctx.lineTo(1960, 0); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // grass tufts on the surface
+  ctx.strokeStyle = mixh('#4E9E4C', '#22306A', n); ctx.lineWidth = 4; ctx.lineCap = 'round';
+  for (let i = 0; i < 26; i++) { const x = 1000 + i * 36 + 10 * hash01(i, 911), y = MO_SURF(x) + 2; ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x - 10, y - 14); ctx.moveTo(x, y); ctx.lineTo(x + 1, y - 18); ctx.moveTo(x + 6, y); ctx.lineTo(x + 11, y - 13); ctx.stroke(); }
+  // roots under the flowers grow down on "roots"
+  const rk = prog(t, g.tRoots - 0.1, g.tRoots + 1.3);
+  if (rk > 0) MO_ROOTS.forEach((rs) => rs.forEach((p, j) => {
+    const f = clamp(rk * 1.6 - j * 0.2); if (f <= 0) return;
+    ctx.lineCap = 'round'; ctx.strokeStyle = A_INK; ctx.lineWidth = j ? 9 : 13; moStroke(ctx, p, f); ctx.stroke();
+    ctx.strokeStyle = moSoilCol(n, '#F2DDB0'); ctx.lineWidth = j ? 4 : 7; moStroke(ctx, p, f); ctx.stroke();
+  }));
+  // the tunnels dig themselves on "tunnels"; the burrow chamber (cosy room) opens at their end. Two passes (ink, then
+  // inside) so the tunnels and the chamber join without lines between them.
+  const tk = prog(t, g.tTunnels - 0.2, g.tDeep + 0.8), ck = prog(t, g.tTunnels + 0.4, g.tDeep + 1.0);
+  const [cx, cy, rx, ry] = MO_CH, ce = ck > 0 ? E.outBack(ck, 1.2) : 0, inside = moSoilCol(n, '#4A2E1E');
+  for (const pass of [0, 1]) {
+    MO_TUN.forEach((p, j) => {
+      const f = clamp(tk * 1.4 - j * 0.2); if (f <= 0) return;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = pass ? inside : A_INK; ctx.lineWidth = pass ? 52 : 62; moStroke(ctx, p, f); ctx.stroke();
+    });
+    if (ce > 0) { ctx.fillStyle = pass ? inside : A_INK; ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(0.5, (rx + (pass ? -2 : 4)) * ce), Math.max(0.5, (ry + (pass ? -2 : 4)) * ce), 0, 0, TAU); ctx.fill(); }
+  }
+  if (ck > 0) {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(ce, ce);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, rx - 3, ry - 3, 0, 0, TAU); ctx.clip();
+    const glow = prog(n, 0.4, 0.9); if (glow > 0) aGlow(ctx, 90, '255,196,110', 0.5 * glow);
+    // leafy bed on the floor
+    for (let i = 0; i < 9; i++) { const lx = -110 + i * 28, ly = ry * 0.78 + 4 * Math.sin(i * 2); aShape(ctx, () => ctx.ellipse(lx, ly, 30, 13, (i % 2 ? 0.4 : -0.4), 0, TAU), mixh(['#E8A64A', '#9CCB5A', '#D9774A'][i % 3], '#5A4A6A', n * 0.5), 3); }
+    // a glowing mushroom lamp on the right
+    ctx.save(); ctx.translate(rx * 0.68, ry * 0.7);
+    aShape(ctx, () => { ctx.rect(-6, -34, 12, 34); }, '#F6E7CF', 3);
+    const lampG = 0.35 + 0.65 * glow; aGlow(ctx, 24, '255,220,140', 0.7 * lampG);
+    aShape(ctx, () => { ctx.ellipse(0, -36, 26, 18, 0, Math.PI, TAU); ctx.closePath(); }, mixh('#FF8A65', '#FFC46B', glow), 3);
+    ctx.fillStyle = '#FFF4E0'; for (const [sx, sy] of [[-12, -42], [6, -46], [14, -38]]) { ctx.beginPath(); ctx.arc(sx, sy, 3.5, 0, TAU); ctx.fill(); }
+    ctx.restore();
+    ctx.restore(); ctx.restore();
+  }
+  // the sleeping seed: pops in on "seeds", snoozes, and sprouts on "grow" (a green shoot up to a new flower)
+  const sk = springU(U(t), U(g.tSeeds), SPRING.bouncy), gk = prog(t, g.tGrow, g.tGrow + 1.6);
+  if (sk > 0.01) {
+    const [sx, sy] = MO_SEED;
+    if (gk > 0) {   // shoot
+      const top = lerp(sy - 30, MO_SURF(sx) - 70, E.outCubic(gk));
+      ctx.lineCap = 'round'; ctx.strokeStyle = A_INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(sx, sy - 20); ctx.quadraticCurveTo(sx + 14, (sy + top) / 2, sx, top); ctx.stroke();
+      ctx.strokeStyle = mixh('#6CC760', '#2E5A6E', n * 0.6); ctx.lineWidth = 6; ctx.stroke();
+      for (const d of [-1, 1]) { const lk = clamp(gk * 2 - 0.6); if (lk > 0) { ctx.save(); ctx.translate(sx + 4, lerp(sy - 30, top, 0.55)); ctx.rotate(d * 0.9); ctx.scale(lk, lk); aShape(ctx, () => ctx.ellipse(d * 18, 0, 20, 9, 0, 0, TAU), mixh('#7ED957', '#2E5A6E', n * 0.6), 3); ctx.restore(); } }
+      const fk = clamp(gk * 1.6 - 0.6); if (fk > 0) { ctx.save(); ctx.translate(sx, top); ctx.scale(E.outBack(fk, 1.6), E.outBack(fk, 1.6)); moFlower(ctx, '#C59BFF', n, t); ctx.restore(); }
+      // little roots under the seed
+      ctx.strokeStyle = moSoilCol(n, '#F2DDB0'); ctx.lineWidth = 4; for (const d of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(sx + d * 6, sy + 18); ctx.quadraticCurveTo(sx + d * 18, sy + 34, sx + d * 22, sy + 34 + 26 * gk); ctx.stroke(); }
+    }
+    ctx.save(); ctx.translate(sx, sy); ctx.scale(sk, sk); ctx.rotate(0.06 * Math.sin(t * 1.6));
+    aShape(ctx, () => { ctx.moveTo(0, -30); ctx.bezierCurveTo(26, -22, 30, 16, 0, 24); ctx.bezierCurveTo(-30, 16, -26, -22, 0, -30); ctx.closePath(); }, moSoilCol(n * 0.5, '#C98B4E'), 4);
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+    const awake = gk > 0.15;
+    for (const d of [-1, 1]) { ctx.beginPath(); if (awake) ctx.arc(d * 9, -2, 3.5, 0, TAU); else ctx.arc(d * 9, -4, 6, 0.25, Math.PI - 0.25); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(0, 6, 5, 0.3, Math.PI - 0.3); ctx.stroke();
+    aCheeks(ctx, 15, 4, 5);
+    ctx.restore();
+    if (!awake) for (let i = 0; i < 2; i++) { const p = ((t - g.tSeeds) / 2 + i / 2) % 1; if (t < g.tSeeds + 0.4) break; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * Math.min(1, sk); otext(ctx, 'z', sx + 30 + p * 40, sy - 30 - p * 50, 26 + p * 16, '#FFFFFF'); ctx.restore(); }
+  }
+  // wiggly worms (on "worms"), wiggling harder on "wiggly"
+  const wk = springU(U(t), U(g.tWorms), SPRING.bouncy);
+  if (wk > 0.01) [[1275, 728, 1, 0], [1010, 1000, -1, 1.7], [1790, 1050, 1, 3.1]].forEach(([wx, wy, dir, ph], i) => {
+    const k = clamp(wk - i * 0.12) ; if (k <= 0.01) return;
+    const ex = 1 + 1.2 * bump(t, g.tWiggly + 0.4, 1.4) + 0.8 * hopOn(allWords(/^(wiggl|worm)/i), t, 0.5);
+    moWorm(ctx, wx + dir * 14 * Math.sin(t * 0.7 + ph), wy, dir, t * 3 * ex + ph, k, n, ex);
+  });
+  // molehill on the surface
+  const [hx, hy] = MO_HILL;
+  aShape(ctx, () => { ctx.moveTo(hx - 96, hy + 10); ctx.quadraticCurveTo(hx - 70, hy - 50, hx, hy - 56); ctx.quadraticCurveTo(hx + 70, hy - 50, hx + 96, hy + 10); ctx.closePath(); }, moSoilCol(n, '#8C5A34'), 5);
+  ctx.fillStyle = moSoilCol(n, '#6E4428'); for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(hx - 60 + i * 20, hy - 6 - 30 * Math.sin(Math.PI * (i + 0.5) / 7), 5, 0, TAU); ctx.fill(); }
+  aShape(ctx, () => ctx.ellipse(hx, hy - 40, 40, 13, 0, 0, TAU), moSoilCol(n, '#2E1C12'), 4);   // the hole
+  // flowers on the surface (their roots are drawn above)
+  MO_FLOWERS.forEach(([x, c], i) => { ctx.save(); ctx.translate(x, MO_SURF(x)); ctx.lineCap = 'round'; ctx.strokeStyle = A_INK; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, -60); ctx.stroke(); ctx.strokeStyle = mixh('#6CC760', '#2E5A6E', n * 0.6); ctx.lineWidth = 5; ctx.stroke(); ctx.translate(0, -66); ctx.rotate(0.06 * Math.sin(t * 2 + i)); moFlower(ctx, c, n, t + i); ctx.restore(); });
+  ctx.restore();
+}
+function moFlower(ctx, c, n, t) {
+  const pc = mixh(c, '#5A5A90', n * 0.55);
+  for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + 0.1 * Math.sin(t); aShape(ctx, () => ctx.ellipse(Math.cos(a) * 17, Math.sin(a) * 17, 13, 10, a, 0, TAU), pc, 3); }
+  aShape(ctx, () => ctx.arc(0, 0, 10, 0, TAU), mixh('#FFB347', '#8A7A70', n * 0.5), 3);
+}
+function moWorm(ctx, x, y, dir, ph, k, n, ex) {   // a pink earthworm: wavy segmented body, smiley head at one end
+  const N = 9, pts = [];
+  for (let i = 0; i < N; i++) pts.push([x - dir * i * 13 * k, y + 9 * Math.sin(ph - i * 0.8) * Math.min(1.4, ex)]);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const line = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < N; i++) ctx.lineTo(pts[i][0], pts[i][1]); };
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 24 * k; line(); ctx.stroke();
+  ctx.strokeStyle = mixh('#FF9FB0', '#C07F9E', n * 0.45); ctx.lineWidth = 16 * k; line(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(190,70,100,0.45)'; ctx.lineWidth = 2.5; for (let i = 2; i < N - 1; i += 2) { ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1] - 7 * k); ctx.lineTo(pts[i][0], pts[i][1] + 7 * k); ctx.stroke(); }
+  ctx.save(); ctx.translate(pts[0][0], pts[0][1]); ctx.scale(k, k);
+  aShape(ctx, () => ctx.arc(0, 0, 13, 0, TAU), mixh('#FFB3C1', '#C890AA', n * 0.45), 3.5);
+  ctx.fillStyle = '#16121C'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(dir * 3 + d * 5, -3, 2.6, 0, TAU); ctx.fill(); }
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(dir * 3, 2, 4, 0.3, Math.PI - 0.3); ctx.stroke();
+  ctx.restore();
+}
+function moBeetle(ctx, x, y, a, s, n, t) {   // a round shiny blue-green beetle walking along a tunnel floor
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  for (let i = -1; i <= 1; i++) for (const d of [-1, 1]) { const sw = 4 * Math.sin(t * 14 + i * 2 + d); ctx.beginPath(); ctx.moveTo(i * 12, d * 10); ctx.lineTo(i * 12 + sw, d * 24); ctx.stroke(); }
+  aShape(ctx, () => ctx.ellipse(0, 0, 26, 19, 0, 0, TAU), mixh('#3FB3A0', '#3E5A8A', n * 0.4), 3.5);
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(18, 0); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(-6, -8, 8, 4, -0.2, 0, TAU); ctx.fill();
+  aShape(ctx, () => ctx.arc(26, 0, 11, 0, TAU), mixh('#24505A', '#2A3060', n * 0.4), 3);
+  ctx.fillStyle = '#fff'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(30, d * 4.5, 3, 0, TAU); ctx.fill(); }
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 2.5; for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(34, d * 5); ctx.quadraticCurveTo(44, d * 10, 46, d * 18); ctx.stroke(); }
+  ctx.restore();
+}
+function moLabel(ctx, u, u0, x, y, size, col, s, sub) {   // like label(), and the caller's globalAlpha also fades the small line
+  const k = springU(u, u0, SPRING.bouncy); if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); otext(ctx, s, 0, 0, size, col); ctx.restore();
+  if (sub) { ctx.save(); ctx.globalAlpha *= Math.min(1, k); text(ctx, sub, x, y + size * 0.62, font(32, 800, UI), C.cyan, 'center', 3); ctx.restore(); }
+}
+function moDragon(ctx, x, y, s, t) {   // the mole's silly guess: a round, friendly green dragon fast asleep and snoring
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const br = 1 + 0.05 * Math.sin(t * 2.4);
+  aShape(ctx, () => { ctx.moveTo(70, 20); ctx.quadraticCurveTo(140, 10, 150, -30); ctx.quadraticCurveTo(160, -50, 172, -40); ctx.quadraticCurveTo(150, 30, 60, 40); ctx.closePath(); }, '#7FD48A', 4);   // tail
+  aShape(ctx, () => { ctx.moveTo(-20, -40); ctx.quadraticCurveTo(10, -110, 60, -90); ctx.quadraticCurveTo(40, -70, 50, -50); ctx.quadraticCurveTo(20, -60, 10, -40); ctx.closePath(); }, '#B98CF0', 4);   // wing
+  ctx.save(); ctx.scale(1, br); aShape(ctx, () => ctx.ellipse(20, 0, 90, 46, 0, 0, TAU), '#7FD48A', 5); ctx.restore();   // body
+  aShape(ctx, () => ctx.ellipse(20, 14, 60, 26, 0, 0, TAU), '#E9F5B8', 4);
+  for (let i = 0; i < 4; i++) aShape(ctx, () => { const sx = -30 + i * 28; ctx.moveTo(sx, -42 * br); ctx.lineTo(sx + 10, -62 * br); ctx.lineTo(sx + 20, -42 * br); ctx.closePath(); }, '#FFB35C', 3);   // spikes
+  aShape(ctx, () => ctx.ellipse(-78, 6, 46, 38, -0.1, 0, TAU), '#7FD48A', 5);   // head resting on the ground
+  for (const d of [-1, 1]) aShape(ctx, () => { ctx.moveTo(-84 + d * 18, -26); ctx.lineTo(-90 + d * 26, -52); ctx.lineTo(-74 + d * 18, -30); ctx.closePath(); }, '#FFB35C', 3);   // horns
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(-80 + d * 16, 0, 8, 0.2, Math.PI - 0.2); ctx.stroke(); }   // closed eyes
+  aCheeks(ctx, 26, 16, 8);
+  ctx.fillStyle = A_INK; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(-110 + d * 0, 14 + d * 6, 2.8, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+function moSky(ctx, t, u, pan) {   // behind the ground: the dragon guess bubble and the explaining words
+  if (KEY !== 'mole') return;
+  const P = M.FORMAT.portrait, dy = pan * H * 0.9, g = MO_T();
+  if (dy > H) return;
+  if (T.animal1) {
+    const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx0, by0, R0, tails0] = MO_BUB, [bx, by] = MO_P(bx0, by0), r = R0 * q * MO_K(), tails = tails0.map(([a, b, c]) => [...MO_P(a, b), c]);
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      for (const [qx, qy, rr] of tails) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+      ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+      ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.78, by + Math.sin(ang) * r * 0.58, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.95), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+      const cs = r / 128;
+      ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.93), Math.max(0.5, r * 0.7), 0, 0, TAU); ctx.clip();
+      ctx.fillStyle = '#C9946A'; ctx.fillRect(bx - r, by + 40 * cs, 2 * r, r);   // a little underground floor
+      moDragon(ctx, bx + 6 * cs, by + 22 * cs, 0.78 * cs, t);
+      ctx.restore();
+      for (let i = 0; i < 3; i++) { const p = ((t * 0.55) + i / 3) % 1; ctx.save(); ctx.globalAlpha = Math.min(1, q) * Math.sin(Math.PI * p); otext(ctx, 'Z', bx - 60 * cs - p * 50 * cs, by - 30 * cs - p * 70 * cs, (26 + 18 * p) * cs, '#7A6CFF'); ctx.restore(); }
+      ctx.restore();
+    }
+  }
+  // words that explain it, in the clear sky between Kara and the mole; gone before the last chorus
+  if (t < g.a2) {
+    const [lx, ly] = P ? [540, 900] : MO_LABEL, fs = P ? 70 : 62, A2 = T.animal2 || { t0: g.tGrow - 2, t1: g.tGrow + 3 }, AL = T.all || { t0: A2.t1 + 2, t1: A2.t1 + 12 };
+    const fade = 1 - prog(t, Math.min(g.a2, AL.t1 + 1) - 1.2, Math.min(g.a2, AL.t1 + 1)); if (fade <= 0.01) return;
+    ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = fade;
+    const s1 = 1 - prog(t, A2.t0 - 0.4, A2.t0);
+    if (T.kara2 && t > T.kara2.t0 - 0.5 && s1 > 0.01) { ctx.save(); ctx.globalAlpha *= s1; moLabel(ctx, u, U(T.kara2.t0), lx - 20, ly, fs * 0.92, '#FFB870', 'UNDER THE GROUND', 'roots, seeds, worms and tunnels'); ctx.restore(); }
+    const s2 = 1 - prog(t, AL.t0 - 0.4, AL.t0);
+    if (t > A2.t0 - 0.4 && s2 > 0.01) { ctx.save(); ctx.globalAlpha *= s2; moLabel(ctx, u, U(A2.t0), lx - 20, ly, fs * 0.8, '#FF9FB0', 'WORMS HELP PLANTS GROW', 'their tunnels let in air and water'); ctx.restore(); }
+    if (t > AL.t0 - 0.4) moLabel(ctx, u, U(AL.t0), lx - 20, ly, fs * 0.92, '#9BE7FF', 'A BUSY WORLD BELOW!');
+    ctx.restore();
+  }
+}
+function moFore(ctx, t, u, pan) {   // in front of the mole: the beetle in the tunnel, dirt puffs when it digs, night sparkles over the burrow
+  if (KEY !== 'mole') return;
+  const g = MO_T(), dy = pan * H * 0.9, n = nightK(t);
+  if (dy > H) return;
+  ctx.save(); ctx.translate(0, dy); moXf(ctx);
+  // the beetle trundles along the left tunnel in the chorus ("beetles too") and stays
+  const bk = prog(t, g.tBeetle - 1.2, g.tBeetle + 3.5);
+  if (bk > 0) { const [x, y, a] = moAt(MO_TUN[1], 1 - 0.72 * E.inOutSine(bk)); moBeetle(ctx, x, y + 8, a + Math.PI, 0.9, n, bk < 1 ? t : 0); }
+  // dirt puffs at the molehill while the mole digs and dives
+  const [hx, hy] = MO_HILL;
+  const digT = [g.tPop, ...g.digs, g.tDive + 0.6];
+  for (const d0 of digT) { const p = prog(t, d0, d0 + 0.8); if (p <= 0 || p >= 1) continue; for (let j = 0; j < 6; j++) { const a = -Math.PI / 2 + (j - 2.5) * 0.4; ctx.save(); ctx.globalAlpha = 1 - p; aShape(ctx, () => ctx.arc(hx + Math.cos(a) * 110 * p, hy - 44 + Math.sin(a) * 90 * p + 120 * p * p, 9 - 4 * p, 0, TAU), moSoilCol(n, '#8C5A34'), 3); ctx.restore(); } }
+  // after the mole has dug down: dig dust in the chamber on every "dig", stars twinkling over the burrow at night
+  if (moLand(t) > 0.9) {
+    const [cx, cy, rx, ry] = MO_CH;
+    for (const d0 of [...g.digs, ...g.digs2]) { const p = prog(t, d0, d0 + 0.7); if (p <= 0 || p >= 1) continue; for (let j = 0; j < 5; j++) { const a = -Math.PI / 2 + (j - 2) * 0.5; ctx.save(); ctx.globalAlpha = 1 - p; ctx.fillStyle = moSoilCol(n, '#A0703F'); ctx.beginPath(); ctx.arc(cx - 30 + Math.cos(a) * 80 * p, cy + ry * 0.4 + Math.sin(a) * 60 * p + 60 * p * p, 6, 0, TAU); ctx.fill(); ctx.restore(); } }
+    if (n > 0.5) { const a = prog(n, 0.5, 0.9) * (1 - 0.6 * prog(t, PAN0 + 1, PAN0 + 3)); for (let j = 0; j < 5; j++) { ctx.globalAlpha = a * (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 2 + j * 1.7))); star5(ctx, cx - 150 + j * 75, MO_SURF(cx) - 60 - 30 * Math.sin(j * 1.3), 8, '#FFF4C7', j); } ctx.globalAlpha = 1; }
+  }
   ctx.restore();
 }

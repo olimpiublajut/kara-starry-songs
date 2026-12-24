@@ -1,0 +1,25 @@
+# Little Mole and the World Underground
+@ 18.4 29.0 kara1
+Little Mole, deep in the ground,
+what lives down where no light is found?
+@ 37.6 47.4 animal1
+Maybe a dragon, big and strong,
+is snoring down there all night long!
+@ 56.9 66.8 kara2
+Worms and roots and seeds that sleep,
+tiny tunnels, dark and deep!
+@ 76.0 85.8 animal2
+Wiggly worms help plants to grow,
+they're my friends down here below!
+@ 94.8 114.6 all
+Dig, dig, underground,
+so many friends down here we found,
+roots and worms and beetles too,
+a busy world beneath your shoe!
+@ 122.6 142.0 all2
+Dig, dig, underground,
+so many friends down here we found,
+roots and worms and beetles too,
+a busy world beneath your shoe!
+@ 141.9 146.0 outro
+Down below, goodnight!

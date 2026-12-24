@@ -974,5 +974,55 @@ function robin(ctx, x, y, s, st = {}) {   // small round brown robin with an ora
   aShape(ctx, () => { ctx.moveTo(-15, -160); ctx.lineTo(15, -160); ctx.lineTo(0, -141); ctx.closePath(); }, '#FFC23D', 4);   // upper beak
   ctx.restore();
 }
+function moPaw(ctx, d, pink) {   // one big pink digging paw (spade hand with five claws), drawn at the wrist (0, 0), palm facing out
+  aShape(ctx, () => { ctx.moveTo(-d * 4, -18); ctx.quadraticCurveTo(d * 46, -40, d * 62, -6); ctx.quadraticCurveTo(d * 66, 26, d * 40, 40); ctx.quadraticCurveTo(d * 10, 46, -d * 6, 22); ctx.closePath(); }, pink, 5);
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) {   // claws round the outer edge
+    const a = -0.95 + i * 0.45, bx = d * (34 + 28 * Math.cos(a)), by = 8 + 30 * Math.sin(a);
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + d * 14 * Math.cos(a), by + 14 * Math.sin(a)); ctx.stroke();
+    ctx.strokeStyle = '#FFF4E8'; ctx.lineWidth = 3; ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(160,60,90,0.35)'; ctx.lineWidth = 3;
+  for (const k2 of [-0.4, 0.1, 0.6]) { ctx.beginPath(); ctx.moveTo(d * 18, 8 + k2 * 20); ctx.lineTo(d * 44, 8 + k2 * 34); ctx.stroke(); }
+}
+function mole(ctx, x, y, s, st = {}) {   // small dark-grey velvety mole seen from the front: round body, pink nose on a little snout, big pink digging paws; st.dig (0..1) scoops the paws, st.dx/dy move it, st.sc scales it, st.clip(ctx) clips it (screen coords), st.sleep curls it up
+  x += st.dx || 0; y += st.dy || 0; s *= st.sc || 1;
+  const t = st.t || 0, n = st.night || 0, w = st.wave || 0, sl = st.sleep || 0, dig = st.dig || 0;
+  ctx.save(); if (st.clip) { ctx.beginPath(); st.clip(ctx); ctx.clip(); }
+  ctx.translate(x, y - (st.hop || 0) * 40 * s); ctx.scale(s, s); ctx.rotate((st.roll || 0) + 0.1 * sl);
+  const fur = aMix('#5E6278', '#4A4868', n * 0.45), furD = aMix('#454859', '#38364F', n * 0.45), belly = aMix('#8A8EA3', '#6E6C8C', n * 0.4);
+  const pink = aMix('#FFA9BE', '#D98FAE', n * 0.4), pinkD = aMix('#F07C9A', '#C0708F', n * 0.4);
+  // little pink feet with claws
+  for (const d of [-1, 1]) { aShape(ctx, () => ctx.ellipse(d * 40, -8, 28, 13, d * 0.12, 0, ATAU), pink, 5); ctx.strokeStyle = A_INK; ctx.lineWidth = 4; ctx.lineCap = 'round'; for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(d * 40 + k * 12, 2); ctx.lineTo(d * 40 + k * 13, 8); ctx.stroke(); } }
+  // round velvety body + head in one plump pear shape
+  const body = () => { ctx.moveTo(0, -214); ctx.bezierCurveTo(70, -214, 104, -150, 104, -84); ctx.bezierCurveTo(104, -30, 62, -6, 0, -6); ctx.bezierCurveTo(-62, -6, -104, -30, -104, -84); ctx.bezierCurveTo(-104, -150, -70, -214, 0, -214); ctx.closePath(); };
+  aShape(ctx, body, fur);
+  ctx.save(); ctx.beginPath(); body(); ctx.clip();
+  ctx.fillStyle = belly; ctx.beginPath(); ctx.ellipse(0, -48, 64, 56, 0, 0, ATAU); ctx.fill();   // lighter tummy
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 3; ctx.lineCap = 'round';           // velvet sheen
+  for (let i = 0; i < 6; i++) { const a = -2.5 + i * 0.22; ctx.beginPath(); ctx.arc(0, -120, 84, a, a + 0.12); ctx.stroke(); }
+  ctx.restore();
+  // fluffy tuft on top
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (const [dx, h, c] of [[-12, 20, -0.35], [2, 28, 0], [14, 19, 0.4]]) { ctx.beginPath(); ctx.moveTo(dx * 0.5, -212); ctx.quadraticCurveTo(dx + c * 18, -212 - h * 0.6, dx + c * 24 + 3, -212 - h); ctx.stroke(); }
+  // big pink paws: held up at the chest; they scoop in turn when digging, wave a little when singing
+  for (const d of [-1, 1]) {
+    const sc = dig * Math.sin(t * 12 + (d > 0 ? Math.PI : 0)), wv = (1 - dig) * w * 0.35 * Math.sin(t * 7 + d);
+    ctx.save(); ctx.translate(d * 78, -92 + 18 * sl); ctx.rotate(d * (0.15 + 0.5 * sc + wv) - d * 0.7 * sl);
+    ctx.scale(1 - 0.2 * sl, 1 - 0.2 * sl); moPaw(ctx, d, pink); ctx.restore();
+  }
+  // face: tiny happy eyes, rosy cheeks, a short snout with a round pink nose
+  const es = st.blink; if (sl > 0.5) st.blink = 1;
+  aEyes(ctx, 34, -166, 10, st); st.blink = es;
+  aCheeks(ctx, 56, -136, 12);
+  aShape(ctx, () => ctx.ellipse(0, -132, 30, 24, 0, 0, ATAU), furD, 5);   // snout
+  const nz = 1 + 0.06 * Math.sin(t * 5);
+  aShape(ctx, () => ctx.ellipse(0, -142, 19 * nz, 14 * nz, 0, 0, ATAU), pinkD, 4);   // pink nose
+  ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.ellipse(-6, -147, 6, 4, -0.3, 0, ATAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(46,51,96,0.6)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';   // whiskers
+  for (const d of [-1, 1]) for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * 24, -130 + k * 4); ctx.lineTo(d * 62, -134 + k * 12); ctx.stroke(); }
+  aMouth(ctx, 0, -101, 7, st.open || 0);
+  ctx.restore();
+}
 function lerpEl(a, b, k) { return a + (b - a) * k; }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin };
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole };
