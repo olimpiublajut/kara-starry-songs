@@ -1024,5 +1024,88 @@ function mole(ctx, x, y, s, st = {}) {   // small dark-grey velvety mole seen fr
   aMouth(ctx, 0, -101, 7, st.open || 0);
   ctx.restore();
 }
+const LB_SPOTS = [[-56, -118, 18], [56, -118, 18], [-80, -72, 20], [80, -72, 20], [-46, -30, 18], [46, -30, 18], [0, -78, 15]];   // ladybug spots (animal units): counting order 1..7
+function ladybug(ctx, x, y, s, st = {}) {   // round shiny red ladybug with seven black spots, seen from the front: dark head with big ringed eyes, curly antennae, six little legs; st.fly (0..1) opens the wing cases and flaps the wings, st.spots = how many spots show (counting), st.spotGlow(i) glows spot i, st.dx/dy move it, st.sc scales it, st.sleep
+  x += st.dx || 0; y += st.dy || 0; s *= st.sc || 1;
+  const t = st.t || 0, n = st.night || 0, w = st.wave || 0, sl = st.sleep || 0, fly = st.fly || 0;
+  ctx.save(); ctx.translate(x, y - (st.hop || 0) * 40 * s); ctx.scale(s, s); ctx.rotate((st.roll || 0) + 0.12 * sl);
+  const red = aMix('#EE3B3B', '#B04466', n * 0.45), redD = aMix('#C42A33', '#8E3A5E', n * 0.45), blk = aMix('#2A2638', '#262340', n * 0.3);
+  // six little legs under the shell (they patter when it walks or dances)
+  ctx.lineCap = 'round';
+  for (const d of [-1, 1]) for (let i = 0; i < 3; i++) {
+    const bx = d * (34 + i * 26), wig = (w * 0.6 + (st.walk || 0)) * 6 * Math.sin(t * 12 + i * 2 + (d > 0 ? 1 : 0)) * (1 - fly);
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(bx * 0.8, -20); ctx.quadraticCurveTo(bx * 1.05, -8 + wig * 0.3, bx * 1.12 + d * 6, 2 + wig * 0.4 - fly * 14); ctx.stroke();
+    ctx.strokeStyle = blk; ctx.lineWidth = 5; ctx.stroke();
+  }
+  // see-through flying wings behind the shell
+  if (fly > 0.02) {
+    const fl = Math.sin(t * 40) * 0.35;
+    for (const d of [-1, 1]) {
+      ctx.save(); ctx.translate(d * 20, -140); ctx.rotate(d * (0.35 + fl) * fly); ctx.globalAlpha = 0.85 * Math.min(1, fly * 2);
+      aShape(ctx, () => ctx.ellipse(d * 92, 40, 104, 46, d * 0.55, 0, ATAU), 'rgba(225,240,255,0.85)', 4);
+      ctx.strokeStyle = 'rgba(120,140,190,0.5)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(d * 10, 0); ctx.quadraticCurveTo(d * 80, 20, d * 170, 90); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  if (fly > 0.02) aShape(ctx, () => ctx.ellipse(0, -92, 74, 88, 0, 0, ATAU), blk);   // dark body under the open wing cases
+  // the shell: two shiny red wing cases that swing open when it flies
+  const nSp = st.spots ?? 7, sg = st.spotGlow;
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.translate(d * 14, -178); ctx.rotate(-d * 0.6 * fly); ctx.translate(-d * 14, 178);
+    const half = () => { ctx.moveTo(0, -192); ctx.ellipse(0, -96, 106, 96, 0, -Math.PI / 2, Math.PI / 2, d < 0); ctx.closePath(); };
+    aShape(ctx, half, red);
+    ctx.save(); ctx.beginPath(); half(); ctx.clip();
+    ctx.fillStyle = redD; ctx.beginPath(); ctx.ellipse(d * 30, -40, 110, 60, 0, 0, ATAU); ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1;   // soft shade underneath
+    LB_SPOTS.forEach(([sx, sy, r], i) => {
+      if (i === 6 || Math.sign(sx) !== d) return;
+      const k = clamp(nSp - i); if (k <= 0) return;
+      const gl = sg ? sg(i) : 0;
+      if (gl > 0.01) { ctx.save(); ctx.translate(sx, sy); aGlow(ctx, r * 1.2, '255,230,120', 0.9 * gl); ctx.restore(); }
+      ctx.fillStyle = blk; ctx.beginPath(); ctx.arc(sx, sy, r * E.outBack(k) * (1 + 0.18 * gl), 0, ATAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(sx - r * 0.3, sy - r * 0.35, r * 0.3, r * 0.2, -0.5, 0, ATAU); ctx.fill();
+    });
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(d * 52, -158, 22, 11, d * 0.6, 0, ATAU); ctx.fill();   // shine
+    ctx.restore();
+    ctx.restore();
+  }
+  // the seventh spot sits on the seam in the middle (hidden while the wing cases are open)
+  if (fly < 0.3 && nSp > 6) {
+    const [sx, sy, r] = LB_SPOTS[6], k = clamp(nSp - 6), gl = sg ? sg(6) : 0;
+    if (gl > 0.01) { ctx.save(); ctx.translate(sx, sy); aGlow(ctx, r * 1.2, '255,230,120', 0.9 * gl); ctx.restore(); }
+    ctx.fillStyle = blk; ctx.beginPath(); ctx.arc(sx, sy, r * E.outBack(k) * (1 + 0.18 * gl), 0, ATAU); ctx.fill();
+  }
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, -190); ctx.lineTo(0, -2); ctx.globalAlpha = 1 - fly; ctx.stroke(); ctx.globalAlpha = 1;   // the seam
+  // antennae with little round tips
+  for (const d of [-1, 1]) {
+    const sw = 0.1 * Math.sin(t * 3 + d) + 0.22 * w * Math.sin(t * 11 + d) - 0.35 * sl;
+    ctx.save(); ctx.translate(d * 20, -236); ctx.rotate(d * (0.32 + sw));
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(d * 4, -26, d * 18, -44); ctx.stroke();
+    aShape(ctx, () => ctx.arc(d * 20, -48, 10, 0, ATAU), blk, 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(d * 17, -51, 3.5, 0, ATAU); ctx.fill();
+    ctx.restore();
+  }
+  // round dark head with two white patches (like a real ladybug), big ringed eyes, pink cheeks
+  ctx.save(); ctx.translate(0, -186); ctx.rotate(0.06 * Math.sin(t * 1.6) * (1 - sl) + 0.1 * (st.look || 0) * (1 - sl));
+  aShape(ctx, () => ctx.ellipse(0, 0, 66, 58, 0, 0, ATAU), blk);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 63, 55, 0, 0, ATAU); ctx.clip();
+  ctx.fillStyle = aMix('#FFF6EA', '#DCD6EE', n * 0.35); for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(d * 62, 26, 26, 30, d * 0.4, 0, ATAU); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.ellipse(-20, -30, 26, 12, -0.3, 0, ATAU); ctx.fill();
+  ctx.restore();
+  const es = st.blink; if (sl > 0.5) st.blink = 1;
+  if ((st.blink || 0) > 0.6) {   // closed eyes: light arcs so they read on the dark head
+    for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 24, -2, 11, Math.PI * 1.1, Math.PI * 1.9); ctx.lineWidth = 6; ctx.strokeStyle = '#FFE9F0'; ctx.lineCap = 'round'; ctx.stroke(); }
+  } else aEyes(ctx, 24, -6, 12, st, '#FFFFFF');
+  st.blink = es;
+  aCheeks(ctx, 44, 22, 10, 'rgba(255,120,160,0.75)');
+  const o = st.open || 0;
+  if (o < 0.08) { ctx.beginPath(); ctx.arc(0, 18, 11, 0.35, Math.PI - 0.35); ctx.lineWidth = 5; ctx.strokeStyle = '#FF9FBF'; ctx.lineCap = 'round'; ctx.stroke(); }
+  else {
+    const h = 8 * (0.5 + 1.3 * o);
+    ctx.beginPath(); ctx.ellipse(0, 24 + h * 0.3, 9, h, 0, 0, ATAU); ctx.fillStyle = '#7A1F3D'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#FF9FBF'; ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(0, 24 + h * 0.3, 9, h, 0, 0, ATAU); ctx.clip(); ctx.beginPath(); ctx.ellipse(0, 24 + h, 7, h * 0.5, 0, 0, ATAU); ctx.fillStyle = '#FF7FA3'; ctx.fill(); ctx.restore();
+  }
+  ctx.restore();
+  ctx.restore();
+}
 function lerpEl(a, b, k) { return a + (b - a) * k; }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole };
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug };

@@ -23,6 +23,30 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  ladybug: {
+    animal: 'ladybug', tag: 'LITTLE LADYBUG', color: '#FF7A7A', title: [['Little', 'Ladybug'], ['and the', 'Spots']],
+    get pos16() { return LB_SEAT(); }, s16: 0.78, get pos9() { return LB_SEAT(); }, s9: 0.69, bye: 'Spot by spot, goodnight!',
+    groundExtra(ctx, t, n) { lbPlant(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = LB_T(), [x, y, k, fly] = lbPos(t), [ax, ay] = APOS;
+      st.dx = x - ax; st.dy = y - ay; st.sc = k; st.fly = fly; st.spots = 7; st.spotGlow = (i) => lbGlow(i, t);
+      st.hop = fly > 0.05 ? 0 : Math.max(0.45 * hopOn(g.counts.map(([t0]) => ({ t0 })), t, 0.4), 0.5 * hopOn(allWords(/^(hello|please|smile)/i), t, 0.45));
+      st.wave = Math.max(sc === 'animal' || sc === 'all' ? 0.4 : 0.08, hopOn(allWords(/^hello/i), t, 1.4));
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) st.look = -0.9;
+      else if (t > g.bird0 && t < g.bird3) st.look = -0.7;
+      else st.look = -0.3;
+      st.sleep = prog(t, g.tNight, g.tNight + 1.6);
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.wave = 0; }
+    },
+    lookAt(t, u) {
+      const g = LB_T(), [x, y, k] = lbPos(t);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) { const [bx, by] = LB_P(...LB_BUBBLE); return [bx, by]; }
+      if (t > g.bird0 + 0.6 && t < g.bird3 - 0.8) { const [bx, by] = lbBirdPos(t); return [bx, by]; }
+      return [x, y - 150 * ASC * k];
+    },
+    sky(ctx, t, u, pan) { lbSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { lbFore(ctx, t, u, pan); },
+  },
   mole: {
     animal: 'mole', tag: 'LITTLE MOLE', color: '#FF9FB0', get title() { return M.FORMAT.portrait ? [['Little', 'Mole'], ['and the World'], ['Underground']] : [['Little', 'Mole'], ['and the World', 'Underground']]; },
     pos16: [1290, 612], s16: 0.85, pos9: [519, 1330], s9: 0.75, bye: 'Down below, goodnight!',
@@ -3021,5 +3045,207 @@ function moFore(ctx, t, u, pan) {   // in front of the mole: the beetle in the t
     for (const d0 of [...g.digs, ...g.digs2]) { const p = prog(t, d0, d0 + 0.7); if (p <= 0 || p >= 1) continue; for (let j = 0; j < 5; j++) { const a = -Math.PI / 2 + (j - 2) * 0.5; ctx.save(); ctx.globalAlpha = 1 - p; ctx.fillStyle = moSoilCol(n, '#A0703F'); ctx.beginPath(); ctx.arc(cx - 30 + Math.cos(a) * 80 * p, cy + ry * 0.4 + Math.sin(a) * 60 * p + 60 * p * p, 6, 0, TAU); ctx.fill(); ctx.restore(); } }
     if (n > 0.5) { const a = prog(n, 0.5, 0.9) * (1 - 0.6 * prog(t, PAN0 + 1, PAN0 + 3)); for (let j = 0; j < 5; j++) { ctx.globalAlpha = a * (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 2 + j * 1.7))); star5(ctx, cx - 150 + j * 75, MO_SURF(cx) - 60 - 30 * Math.sin(j * 1.3), 8, '#FFF4C7', j); } ctx.globalAlpha = 1; }
   }
+  ctx.restore();
+}
+// ---------------------------------------------------------------- ladybug: Little Ladybug and the Spots
+// A tall daisy grows on the right of the meadow; the ladybug sits on its big leaf. Kara asks about the spots, the
+// ladybug guesses (thought bubble: it rolls into a paint pot and the splashes become dots); a bluebird flies close,
+// sees the bright spots, pulls a yucky face and flies away; in the choruses big numbers pop up as each spot glows
+// (1-2-3-4, then 5-6-7 on "count some more"); after the last chorus the ladybug flies up onto the daisy and sleeps.
+function LB_P(x, y) { return M.FORMAT.portrait ? [(x - 700) * 0.88, (y - 612) * 0.88 + 1330] : [x, y]; }   // scene (16:9 units) -> screen
+function lbXf(ctx) { if (M.FORMAT.portrait) { ctx.translate(-700 * 0.88, 1330 - 612 * 0.88); ctx.scale(0.88, 0.88); } }
+const LB_K = () => (M.FORMAT.portrait ? 0.88 : 1);
+const LB_STEM = [1645, 1010];             // stem foot (in the grass)
+const LB_FLOWER = [1735, 470, 1];         // daisy centre x, y, scale
+const LB_LEAF0 = [1628, 792], LB_LEAFTIP = [1205, 700];
+const LB_SEAT = () => LB_P(1420, 700);    // ladybug's feet on the leaf
+const LB_BED = () => LB_P(1735, 476);     // ladybug's feet on the daisy at night
+const LB_BUBBLE = [985, 440];
+const LB_LABEL = [905, 640];
+const LB_NUMCOL = ['#FFD166', '#FF8FB1', '#9BE7FF', '#A6E77A', '#FFB870', '#C9B6FF', '#FFFFFF'];
+const LB_NUMANG = [-2.2, -0.94, Math.PI, 0, 2.35, 0.79, Math.PI / 2];
+let _lbt = null;
+function LB_T() {   // when the key words are sung
+  if (_lbt) return _lbt;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const K1 = T.kara1 || { t0: 19, t1: 26.5 }, A1 = T.animal1 || { t0: 37.5, t1: 44.3 }, K2 = T.kara2 || { t0: 56, t1: 64 }, A2 = T.animal2 || { t0: 74.4, t1: 81.3 };
+  const tSpots1 = f('kara1', /^spots/i) ?? K1.t1 - 2;
+  const tRoll = f('animal1', /^roll/i) ?? A1.t0 + 1.2, tPaint = f('animal1', /^paint/i) ?? A1.t0 + 2.8, tSplash = f('animal1', /^splash/i) ?? A1.t1 - 1.6, tDot = f('animal1', /^dot/i) ?? A1.t1 - 0.4;
+  const tBright = f('kara2', /^bright/i) ?? K2.t0 + 0.5, tSay = f('kara2', /^say/i) ?? K2.t0 + 1.2, tDont = f('kara2', /^don/i) ?? K2.t0 + 2.3;
+  const tBirds = f('kara2', /^birds/i) ?? K2.t0 + 4.6, tSafe = f('kara2', /^safe/i) ?? K2.t1 - 1.8;
+  const tSpotty = f('animal2', /^spotty/i) ?? A2.t0 + 0.5, tSafe2 = f('animal2', /^safe/i) ?? A2.t1 - 1.7, tSmile = f('animal2', /^smile/i) ?? A2.t1 - 0.6;
+  const bird0 = K2.t0 - 0.9, bird1 = tSay, bird2 = tBirds + 0.1, bird3 = bird2 + 2.6;
+  const counts = [], shows = [];   // [time, spot index]; [section, from, to]
+  for (const sec of ['all', 'all2']) {
+    const S = sec === 'all' ? T.all : LINES.filter((L) => L.section === 'all2').length ? { lines: LINES.filter((L) => L.section === 'all2') } : null; if (!S) continue;
+    const ws = S.lines.flatMap((L) => L.words), fw = (re) => { const w = ws.find((x) => re.test(x.w)); return w ? w.t0 : null; };
+    const nums = [/^one/i, /^two/i, /^three/i, /^four/i].map(fw), more = fw(/^more/i), red = fw(/^red/i);
+    nums.forEach((t0, i) => { if (t0 != null) counts.push([t0, i]); });
+    if (more != null) for (let i = 4; i < 7; i++) counts.push([more + (i - 4) * 0.32, i]);
+    if (nums[0] != null) shows.push([nums[0] - 0.3, (red ?? nums[0] + 9) - 0.2]);
+  }
+  const shiny = allWords(/^shiny/i).map((w) => w.t0);
+  const A2L = LINES.filter((L) => L.section === 'all2'), endSing = A2L.length ? A2L[A2L.length - 1].t1 : (T.all ? T.all.t1 : 120);
+  const O = T.outro || { t0: endSing + 10 };
+  const tMove = Math.min(endSing + 1.6, O.t0 - 3.5);
+  const tNight = wordT(/^goodnight/i) ?? O.t0 + 1.2;
+  return (_lbt = { tSpots1, tRoll, tPaint, tSplash, tDot, tBright, tSay, tDont, tBirds, tSafe, tSpotty, tSafe2, tSmile, bird0, bird1, bird2, bird3, counts, shows, shiny, tMove, tNight });
+}
+function lbPos(t) {   // ladybug feet on screen (before the end pan): x, y, scale, flying (0..1)
+  const g = LB_T(), [sx, sy] = LB_SEAT(), [bx, by] = LB_BED(), m = E.inOutSine(prog(t, g.tMove, g.tMove + 1.7));
+  const fly = clamp(prog(t, g.tMove - 0.4, g.tMove)) * (1 - prog(t, g.tMove + 1.7, g.tMove + 2.1));
+  return [lerp(sx, bx, m) + 30 * Math.sin(Math.PI * 2 * m) * LB_K(), lerp(sy, by, m) - 170 * LB_K() * Math.sin(Math.PI * m) - 14 * fly * Math.sin(t * 6), lerp(1, 0.6, m), fly];
+}
+function lbGlow(i, t) {   // how bright spot i glows right now
+  const g = LB_T();
+  let v = 0.9 * bump(t, g.tSpots1 + 0.15 + i * 0.13, 0.28) + 0.8 * bump(t, g.tSpotty + 0.15 + i * 0.13, 0.28);
+  v = Math.max(v, 0.85 * prog(t, g.tBright - 0.1, g.tBright + 0.4) * (1 - prog(t, g.tBirds + 0.4, g.tBirds + 1.4)));
+  for (const s of g.shiny) v = Math.max(v, 0.7 * bump(t, s + 0.1 + i * 0.1, 0.25));
+  for (const [t0, j] of g.counts) if (j === i) v = Math.max(v, bump(t, t0 + 0.15, 0.4), 0.3 * (t > t0 && g.shows.some(([a, b]) => t0 >= a && t0 <= b && t < b) ? 1 : 0));
+  return Math.min(1, v);
+}
+function lbBirdPos(t) {   // the bluebird: x, y (screen), facing right?, flap speed
+  const g = LB_T(), K = LB_K();
+  const A = LB_P(-140, 250), B = LB_P(1185, 505), C = LB_P(-220, 110);
+  if (t < g.bird1) { const k = E.outCubic(prog(t, g.bird0, g.bird1)); return [lerp(A[0], B[0], k), lerp(A[1], B[1], k) - 60 * K * Math.sin(Math.PI * k), true, 1]; }
+  if (t < g.bird2) { const back = 34 * K * E.outBack(prog(t, g.tDont + 0.4, g.tDont + 0.9)); return [B[0] - back, B[1] + 10 * Math.sin(t * 5) - back * 0.6, true, 1]; }
+  const k = E.inCubic(prog(t, g.bird2 + 0.2, g.bird3)); return [lerp(B[0] - 34 * K, C[0], k), lerp(B[1] - 20 * K, C[1], k) - 80 * K * Math.sin(Math.PI * k), false, 1];
+}
+function lbBird(ctx, x, y, s, st) {   // a little round bluebird seen from the side, facing right (st.right) or left; st.yuck pulls a face
+  const t = st.t, yk = st.yuck || 0;
+  ctx.save(); ctx.translate(x, y); ctx.scale(st.right ? s : -s, s);
+  const blue = '#5AAAE8', blueD = '#3C86C9', belly = '#FFF1DC';
+  aShape(ctx, () => { ctx.moveTo(-50, -6); ctx.lineTo(-100, -30); ctx.lineTo(-96, 4); ctx.lineTo(-104, 22); ctx.closePath(); }, blueD, 5);   // tail
+  aShape(ctx, () => ctx.ellipse(0, 0, 62, 48, 0, 0, TAU), blue);                    // body
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 59, 45, 0, 0, TAU); ctx.clip(); ctx.fillStyle = belly; ctx.beginPath(); ctx.ellipse(18, 30, 46, 32, 0, 0, TAU); ctx.fill(); ctx.restore();
+  aShape(ctx, () => ctx.arc(46, -40, 36, 0, TAU), blue);                             // head
+  aShape(ctx, () => { ctx.moveTo(76, -48); ctx.lineTo(104, -38 + 4 * yk); ctx.lineTo(76, -30); ctx.closePath(); }, '#FFB13D', 4);   // beak
+  if (yk > 0.4) {   // squeezed-shut "yuck" eyes and a little tongue
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(48, -56); ctx.lineTo(60, -50); ctx.lineTo(48, -44); ctx.stroke();
+    aShape(ctx, () => ctx.ellipse(92, -28, 8, 6, 0.5, 0, TAU), '#FF7FA3', 3);
+  } else { ctx.fillStyle = '#16121C'; ctx.beginPath(); ctx.arc(56, -50, 8, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(53, -53, 3, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,120,150,0.55)'; ctx.beginPath(); ctx.ellipse(50, -26, 9, 6, 0, 0, TAU); ctx.fill();
+  ctx.save(); ctx.translate(-6, -14); ctx.rotate(-0.3 - 0.75 * Math.sin(t * 22) * (st.flap ?? 1));                  // wing
+  aShape(ctx, () => ctx.ellipse(-14, -26, 22, 44, -0.5, 0, TAU), blueD, 5); ctx.restore();
+  ctx.restore();
+}
+function lbBubble(ctx, t, u, dy) {   // the ladybug's guess: it rolls into a paint pot and every splash becomes a dot
+  if (!T.animal1) return;
+  const g = LB_T(), q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+  if (q <= 0.01) return;
+  const [bx, by] = LB_P(...LB_BUBBLE), K = LB_K(), r = 150 * q * K, tails = [LB_P(1240, 640), LB_P(1170, 588)];
+  ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+  tails.forEach(([qx, qy], j) => aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, (j ? 18 : 11) * q * K), 0, TAU), '#FFFFFF', 4));
+  ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const a = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(a) * r * 0.78, by + Math.sin(a) * r * 0.58, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const a = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(a) * r * 0.78, by + Math.sin(a) * r * 0.58, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+  ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.95), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+  const cs = r / 150;
+  ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.93), Math.max(0.5, r * 0.7), 0, 0, TAU); ctx.clip();
+  // the paint pot on the left, tipping over on "paint"
+  const tip = E.outBack(prog(t, g.tPaint - 0.2, g.tPaint + 0.4)), px = bx - 78 * cs, py = by + 30 * cs;
+  ctx.save(); ctx.translate(px, py + 40 * cs); ctx.rotate(1.1 * tip); ctx.translate(0, -40 * cs); ctx.scale(cs, cs);
+  aShape(ctx, () => { ctx.moveTo(-30, -38); ctx.lineTo(30, -38); ctx.lineTo(26, 40); ctx.lineTo(-26, 40); ctx.closePath(); }, '#9BB8D9', 4);
+  aShape(ctx, () => ctx.ellipse(0, -38, 30, 9, 0, 0, TAU), '#2A2638', 4);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = font(26, 800, UI); ctx.textAlign = 'center'; ctx.fillText('PAINT', 0, 10);
+  ctx.restore();
+  // black paint splashes flying from the pot onto the little ladybug
+  const sp = prog(t, g.tSplash - 0.4, g.tDot + 0.4);
+  if (sp > 0 && sp < 1) for (let j = 0; j < 7; j++) {
+    const k = clamp(sp * 1.6 - j * 0.09); if (k <= 0 || k >= 1) continue;
+    const [sx, sy] = LB_SPOTS[j], ex = bx + 40 * cs + sx * 0.36 * cs, ey = by + 62 * cs + sy * 0.36 * cs;
+    ctx.fillStyle = '#2A2638'; ctx.beginPath(); ctx.arc(lerp(px + 20 * cs, ex, k), lerp(py - 10 * cs, ey, k) - 70 * cs * Math.sin(Math.PI * k), 7 * cs, 0, TAU); ctx.fill();
+  }
+  // the little ladybug: rolls on "rolled", its spots pop in one by one as the splashes land
+  const roll = TAU * E.inOutSine(prog(t, g.tRoll - 0.1, g.tRoll + 1.0)), nSp = clamp(prog(t, g.tSplash, g.tDot + 0.3)) * 7;
+  ladybug(ctx, bx + 40 * cs, by + 62 * cs, 0.36 * cs, { t, roll, spots: nSp, look: -0.4, blink: 0, open: 0, wave: 0.3 });
+  ctx.restore(); ctx.restore();
+}
+function lbLabel(ctx, u, u0, x, y, s, size, col, sub) {   // like label(), but keeps the caller's fade for the small line too
+  const k = springU(u, u0, SPRING.bouncy); if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); otext(ctx, s, 0, 0, size, col); ctx.restore();
+  if (sub) { ctx.save(); ctx.globalAlpha *= Math.min(1, k); text(ctx, sub, x, y + size * 0.62, font(34, 800, UI), C.cyan, 'center', 3); ctx.restore(); }
+}
+function lbSky(ctx, t, u, pan) {   // thought bubble + the words that explain it (between Kara and the leaf)
+  if (KEY !== 'ladybug') return;
+  const P = M.FORMAT.portrait, dy = pan * H * 0.9, g = LB_T();
+  if (dy > H) return;
+  lbBubble(ctx, t, u, dy);
+  if (!T.kara2 || !T.all) return;
+  const [lx, ly] = LB_P(...LB_LABEL), fs = P ? 64 : 64;
+  const fade = 1 - prog(t, T.all.t0 - 1.4, T.all.t0 - 0.4); if (fade <= 0.01) return;
+  ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = fade;
+  const s1 = 1 - prog(t, g.tBirds - 0.3, g.tBirds + 0.1);
+  if (t > g.tBright - 0.4 && s1 > 0.01) { ctx.save(); ctx.globalAlpha *= s1; lbLabel(ctx, u, U(g.tBright), lx, ly, 'BRIGHT SPOTS', fs, '#FF8A8A', 'they say: please don\u2019t eat me!'); ctx.restore(); }
+  const s2 = 1 - prog(t, T.animal2 ? T.animal2.t0 - 0.4 : g.tSafe + 6, T.animal2 ? T.animal2.t0 : g.tSafe + 6.4);
+  if (t > g.tBirds - 0.3 && s2 > 0.01) { ctx.save(); ctx.globalAlpha *= s2; lbLabel(ctx, u, U(g.tBirds) + 0.1, lx, ly, 'BIRDS FLY BY', fs, '#9BE7FF', 'ladybugs taste yucky to birds'); ctx.restore(); }
+  const s3 = 1 - prog(t, g.tSafe2 - 0.4, g.tSafe2);
+  if (T.animal2 && t > T.animal2.t0 - 0.4 && s3 > 0.01) { ctx.save(); ctx.globalAlpha *= s3; lbLabel(ctx, u, U(T.animal2.t0), lx, ly, 'RED AND SPOTTY', fs, '#FF8A8A', 'a warning coat'); ctx.restore(); }
+  if (t > g.tSafe2 - 0.4) lbLabel(ctx, u, U(g.tSafe2), lx, ly, 'SAFE AND SOUND', fs, '#A6E77A', 'birds leave ladybugs alone');
+  ctx.restore();
+}
+function lbPlant(ctx, t, n) {   // the tall daisy: stem, a second small leaf, the big leaf the ladybug sits on, the flower head
+  if (KEY !== 'ladybug') return;
+  ctx.save(); lbXf(ctx);
+  const sw = 6 * Math.sin(t * 0.9), [fx0, fy0] = LB_FLOWER, fx = fx0 + sw, fy = fy0;
+  const green = mixh('#5DB55A', '#2E5A6E', n * 0.6), greenL = mixh('#7ED36A', '#3A6A7A', n * 0.6), [x0, y0] = LB_STEM;
+  // stem
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 26; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(1600, 700, fx, fy + 30); ctx.stroke();
+  ctx.strokeStyle = green; ctx.lineWidth = 16; ctx.stroke();
+  // small leaf on the right
+  aShape(ctx, () => { ctx.moveTo(1622, 900); ctx.quadraticCurveTo(1720, 820, 1830, 850); ctx.quadraticCurveTo(1740, 930, 1622, 900); ctx.closePath(); }, green, 5);
+  ctx.strokeStyle = 'rgba(46,51,96,0.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(1630, 896); ctx.quadraticCurveTo(1720, 860, 1820, 852); ctx.stroke();
+  // the big leaf the ladybug sits on
+  const [lx0, ly0] = LB_LEAF0, [lx1, ly1] = LB_LEAFTIP;
+  aShape(ctx, () => { ctx.moveTo(lx0, ly0); ctx.quadraticCurveTo(1420, 640, lx1, ly1); ctx.quadraticCurveTo(1430, 850, lx0, ly0); ctx.closePath(); }, greenL, 6);
+  ctx.save(); ctx.beginPath(); ctx.moveTo(lx0, ly0); ctx.quadraticCurveTo(1420, 640, lx1, ly1); ctx.quadraticCurveTo(1430, 850, lx0, ly0); ctx.closePath(); ctx.clip();
+  ctx.fillStyle = green; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.ellipse(1430, 800, 260, 60, -0.15, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.restore();
+  ctx.strokeStyle = 'rgba(46,51,96,0.4)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(lx0 - 10, ly0); ctx.quadraticCurveTo(1420, 735, lx1 + 20, ly1 + 2); ctx.stroke();
+  ctx.lineWidth = 3; for (const k of [0.25, 0.5, 0.72]) { const vx = lerp(lx0, lx1, k), vy = lerp(ly0, ly1, k) - 4; ctx.beginPath(); ctx.moveTo(vx, vy + 22); ctx.lineTo(vx - 40, vy + 52); ctx.stroke(); }
+  // the daisy: white petals round a big yellow middle; petals glow softly blue at night
+  ctx.save(); ctx.translate(fx, fy); ctx.rotate(0.03 * Math.sin(t * 0.9));
+  const pet = mixh('#FFFFFF', '#C9C6EE', n * 0.6), mid = mixh('#FFC93D', '#D9B24E', n * 0.4);
+  for (let i = 0; i < 14; i++) { const a = i * TAU / 14; ctx.save(); ctx.rotate(a); aShape(ctx, () => ctx.ellipse(0, -78, 22, 50, 0, 0, TAU), pet, 4.5); ctx.restore(); }
+  aShape(ctx, () => ctx.ellipse(0, 0, 52, 46, 0, 0, TAU), mid, 5);
+  ctx.fillStyle = 'rgba(200,120,20,0.35)'; for (let i = 0; i < 12; i++) { const a = i * 2.4, rr = 8 + (i % 4) * 9; ctx.beginPath(); ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr * 0.85, 4, 0, TAU); ctx.fill(); }
+  ctx.restore();
+  ctx.restore();
+}
+function lbFore(ctx, t, u, pan) {   // the bluebird, the counting numbers, sparkles, hearts, night sparkles
+  if (KEY !== 'ladybug') return;
+  const P = M.FORMAT.portrait, g = LB_T(), dy = pan * H * 0.9, n = nightK(t), K = LB_K();
+  if (dy > H) return;
+  ctx.save(); ctx.translate(0, dy);
+  const [x, y, k] = lbPos(t), S = ASC * k, bob = 6 * Math.sin(t * 2.2), cx = x, cy = y + bob - 96 * S;
+  // the bluebird comes close, sees the bright spots, says "yuck" and flies away
+  if (t > g.bird0 && t < g.bird3) {
+    const [bx, by, right] = lbBirdPos(t), yuck = prog(t, g.tDont + 0.45, g.tDont + 0.6);
+    lbBird(ctx, bx, by, 0.95 * K, { t, right, yuck, flap: 1 });
+    const ex = springU(u, U(g.tDont) + 0.2, SPRING.bouncy) * (1 - prog(t, g.bird2 - 0.3, g.bird2));
+    if (ex > 0.01) { ctx.save(); ctx.translate(bx + 40 * K, by - 110 * K); ctx.scale(ex, ex); otext(ctx, '!', 0, 0, 90, '#FFD166'); ctx.restore(); }
+    const yk = springU(u, U(g.tDont + 0.6), SPRING.bouncy) * (1 - prog(t, g.bird2, g.bird2 + 0.4));
+    if (yk > 0.01) { ctx.save(); ctx.translate(bx - 120 * K, by - 70 * K); ctx.scale(yk, yk); ctx.rotate(-0.08); otext(ctx, 'YUCK!', 0, 0, 56, '#A6E77A'); ctx.restore(); }
+  }
+  // counting: a big number pops out next to each spot as it is sung (and 5, 6, 7 on "count some more")
+  for (const [a, b] of g.shows) {
+    if (t < a || t > b + 0.6) continue;
+    const fo = 1 - prog(t, b, b + 0.5);
+    for (const [t0, i] of g.counts) {
+      if (t0 < a || t0 > b) continue;
+      const pk = springU(u, U(t0), SPRING.bouncy); if (pk <= 0.01) continue;
+      const ang = LB_NUMANG[i], R = (i === 6 ? 130 : 160) * S / 0.78, nx = cx + Math.cos(ang) * R, ny = cy + Math.sin(ang) * R * 0.92 + 30;
+      ctx.save(); ctx.globalAlpha = fo; ctx.translate(nx, ny); ctx.scale(pk, pk); ctx.rotate(0.08 * Math.sin(t * 3 + i)); otext(ctx, String(i + 1), 0, 0, 92, LB_NUMCOL[i]); ctx.restore();
+    }
+  }
+  // sparkles on "shiny"
+  for (const s of g.shiny) {
+    const sp = prog(t, s, s + 1.4); if (sp <= 0 || sp >= 1) continue;
+    for (let j = 0; j < 5; j++) { const a = -2.6 + j * 0.55, rr = 120 * S / 0.78 + 30 * sp; star5(ctx, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 12 * Math.sin(Math.PI * clamp(sp * 1.4 - j * 0.08)), '#FFF1A8', t + j); }
+  }
+  // hearts float up on "smile"
+  const hk = prog(t, g.tSmile, g.tSmile + 2.2);
+  if (hk > 0 && hk < 1) for (let j = 0; j < 3; j++) { const p = clamp(hk * 1.3 - j * 0.15); if (p <= 0 || p >= 1) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p); ctx.translate(cx + (j - 1) * 70 + 10 * Math.sin(t * 4 + j), cy - 140 - p * 130); aShape(ctx, () => { ctx.moveTo(0, 10); ctx.bezierCurveTo(-26, -6, -14, -26, 0, -12); ctx.bezierCurveTo(14, -26, 26, -6, 0, 10); ctx.closePath(); }, '#FF8FB1', 3); ctx.restore(); }
+  // slow sparkles round the sleeping ladybug at night
+  if (n > 0.5 && t > g.tMove + 1.8) { const a = prog(t, g.tMove + 1.8, g.tMove + 3) * (1 - 0.6 * prog(t, PAN0 + 1, PAN0 + 3)); for (let j = 0; j < 6; j++) { const ang = j * TAU / 6 + t * 0.4; ctx.globalAlpha = a * (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 2 + j * 1.7))); star5(ctx, cx + Math.cos(ang) * 150 * K, cy - 10 + Math.sin(ang) * 95 * K, 7, '#FFF4C7', j); } ctx.globalAlpha = 1; }
   ctx.restore();
 }
