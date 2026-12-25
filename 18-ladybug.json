@@ -1,0 +1,50 @@
+{
+ "key": "ladybug",
+ "animal": "ladybug (round shiny red ladybug with black spots and a friendly face)",
+ "topic": "spots",
+ "tag": "LITTLE LADYBUG",
+ "title": "Little Ladybug and the Spots",
+ "long_title": "Little Ladybug and the Spots 🐞 Why Do Ladybugs Have Spots? Counting Song for Kids | Kara's Starry Songs",
+ "short_title": "Why Do Ladybugs Have Spots? 🐞 Little Ladybug and Kara #shorts",
+ "mood": "bouncy",
+ "playlists": [
+  "All Songs"
+ ],
+ "fact": "The bright red colour and black spots of a ladybug tell birds that it tastes bad, so they leave it alone.",
+ "scene_idea": "A sunny meadow: the ladybug sits on a big leaf; on \"one spot, two spots\" big numbers pop up as each spot glows; a bird flies close, sees the bright spots and flies away; night with stars and a sleepy ladybug on a flower.",
+ "lyrics": {
+  "kara1": [
+   "Little Ladybug, red and round,",
+   "why do you have black spots all around?"
+  ],
+  "animal1": [
+   "Maybe I rolled in a paint pot,",
+   "and every splash became a dot!"
+  ],
+  "kara2": [
+   "Your bright spots say: don't eat me, please!",
+   "So birds fly by and you're safe in the trees!"
+  ],
+  "animal2": [
+   "Red and spotty, that's my style,",
+   "it keeps me safe and makes you smile!"
+  ],
+  "all": [
+   "One spot, two spots, three spots, four,",
+   "count the spots and count some more,",
+   "red and black and shiny too,",
+   "a little ladybug says hello to you!"
+  ],
+  "all2": [
+   "One spot, two spots, three spots, four,",
+   "count the spots and count some more,",
+   "red and black and shiny too,",
+   "a little ladybug says hello to you!"
+  ],
+  "outro": [
+   "Spot by spot, goodnight!"
+  ]
+ },
+ "note": "Sung as written; an extra \"One spot, two spots, three spots\" before the outro (~129 s); vocals end ~148 s.",
+ "added": "2026-12-14"
+}
