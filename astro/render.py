@@ -84,7 +84,7 @@ def moon_icon(c, x, y, R, illum, waxing, alpha):
     k = 1 - 2 * illum / 100  # terminator x-scale
     c.new_path(); side = 1 if waxing else -1
     c.arc(x, y, R, -math.pi / 2, math.pi / 2) if side > 0 else c.arc_negative(x, y, R, -math.pi / 2, math.pi / 2)
-    c.save(); c.translate(x, y); c.scale(k * side if k != 0 else 0.0001, 1)
+    c.save(); c.translate(x, y); c.scale(k if k != 0 else 0.0001, 1)
     c.arc_negative(0, 0, R, math.pi / 2, -math.pi / 2) if side > 0 else c.arc(0, 0, R, math.pi / 2, -math.pi / 2)
     c.restore(); c.close_path()
     c.set_source_rgba(0.99, 0.95, 0.80, alpha); c.fill()
