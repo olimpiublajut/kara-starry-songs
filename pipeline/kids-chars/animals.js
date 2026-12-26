@@ -1107,5 +1107,98 @@ function ladybug(ctx, x, y, s, st = {}) {   // round shiny red ladybug with seve
   ctx.restore();
   ctx.restore();
 }
+// ---- giraffe: gentle young giraffe with soft brown patches, small horns (ossicones), long eyelashes
+const GI_PATCH_B = [[-40, -14, 17, 13, 0.3], [-6, -30, 15, 11, -0.2], [30, -10, 18, 13, 0.5], [-28, 18, 14, 10, -0.4], [8, 8, 16, 12, 0.1], [44, 22, 12, 9, 0.2], [-56, 10, 10, 9, 0]];
+function giNeck(st) {   // neck length and angle (giraffe units) for the current state: st.stretch (0..1) reaches up, st.lean tips it right (+) / left (-), st.lie lowers it
+  const sk = st.stretch || 0, lie = st.lie || 0, sl = st.sleep || 0;
+  const L = lerpEl(lerpEl(150, 300, sk), lerpEl(118, 96, sl), lie), a = lerpEl((st.lean || 0) * 0.42 + 0.06 * Math.sin((st.t || 0) * 1.3) * (1 - lie), lerpEl(-0.32, -1.3, sl), lie);
+  const by = lerpEl(-176, -84, lie) + 26 * sl * lie;
+  return { L, a, bx: 0, by, hx: Math.sin(a) * L, hy: by - Math.cos(a) * L };
+}
+function giHead(st) { const N = giNeck(st); return [N.hx + Math.sin(N.a) * 34, N.hy - Math.cos(N.a) * 34]; }   // head centre (giraffe units, before s)
+function giLeaf(ctx, x, y, r, rot, col = '#7CCB5A') {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  aShape(ctx, () => { ctx.moveTo(-r, 0); ctx.quadraticCurveTo(0, -r * 0.8, r, 0); ctx.quadraticCurveTo(0, r * 0.8, -r, 0); }, col, 3);
+  ctx.strokeStyle = 'rgba(46,51,96,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-r * 0.8, 0); ctx.lineTo(r * 0.8, 0); ctx.stroke();
+  ctx.restore();
+}
+function giraffe(ctx, x, y, s, st = {}) {   // young giraffe seen from the front: four long legs, round body, long neck (st.stretch reaches up, st.lean tips it), head with ossicones, big ears and long eyelashes; st.munch chews, st.leaf = leaf in the mouth, st.lie (0..1) folds the legs and lies down, st.sleep
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, lie = st.lie || 0, sleep = st.sleep || 0;
+  ctx.save(); ctx.translate(x, y - hop * 30 * s); ctx.scale(s, s);
+  const coat = aMix('#F8C95E', '#B69A86', n * 0.55), coatD = aMix('#E9B24A', '#9C8478', n * 0.55), patch = aMix('#C7783A', '#7E6070', n * 0.5);
+  const cream = aMix('#FFEBC0', '#D8CCC8', n * 0.45), hoof = aMix('#6B4A3A', '#4A3E58', n * 0.4), earIn = aMix('#FFB7C5', '#C99CB8', n * 0.5);
+  const legH = lerpEl(104, 18, lie), bodyY = -legH - 46;
+  // tail with a dark tuft, swishing on the right
+  ctx.save(); ctx.translate(58, bodyY - 6); ctx.rotate(0.35 + 0.22 * Math.sin(t * 2.6) * (1 - sleep));
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(22, 20, 22, 56); ctx.stroke();
+  ctx.strokeStyle = coatD; ctx.lineWidth = 4; ctx.stroke();
+  aShape(ctx, () => ctx.ellipse(22, 64, 8, 13, 0, 0, ATAU), hoof, 3); ctx.restore();
+  // legs: back pair (darker, behind) then front pair; when lying the legs fold into little knees beside the body
+  const leg = (lx, top, h, col, w) => {
+    if (h > 26) {
+      aShape(ctx, () => ctx.roundRect(lx - w / 2, top, w, h, [8, 8, 6, 6]), col, 5);
+      ctx.fillStyle = patch; ctx.beginPath(); ctx.ellipse(lx, top + h * 0.38, w * 0.26, 6, 0, 0, ATAU); ctx.fill();   // knee spot
+      aShape(ctx, () => ctx.roundRect(lx - w / 2 - 1, top + h - 14, w + 2, 16, [3, 3, 7, 7]), hoof, 4);
+    }
+  };
+  if (lie < 0.6) { for (const d of [-1, 1]) leg(d * 50, bodyY + 20, -4 - (bodyY + 20) - 8, coatD, 24); for (const d of [-1, 1]) leg(d * 24, bodyY + 24, -(bodyY + 24), coat, 26); }
+  else for (const d of [-1, 1]) {   // folded legs: a knee and a hoof peeking out on each side
+    aShape(ctx, () => ctx.ellipse(d * 64, -16, 30, 15, d * 0.15, 0, ATAU), coatD, 5);
+    aShape(ctx, () => ctx.roundRect(d * 84 - 9, -27, 18, 22, 6), hoof, 4);
+  }
+  // the neck: a tapering tube from the body to the head, with patches and a little mane
+  const N = giNeck(st), ca = Math.cos(N.a), sa = Math.sin(N.a), px = ca, py = sa;   // (px, py) = sideways unit vector
+  const w0 = 26, w1 = 17, B = [N.bx, N.by + 14], Tp = [N.hx, N.hy];
+  const neckPath = () => { ctx.moveTo(B[0] - px * w0, B[1] - py * w0); ctx.lineTo(Tp[0] - px * w1, Tp[1] - py * w1); ctx.lineTo(Tp[0] + px * w1, Tp[1] + py * w1); ctx.lineTo(B[0] + px * w0, B[1] + py * w0); ctx.closePath(); };
+  // mane along the left edge
+  ctx.save(); ctx.strokeStyle = A_INK; ctx.lineWidth = 15; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(B[0] - px * (w0 - 2) + sa * 12, B[1] - py * (w0 - 2) - ca * 12); ctx.lineTo(Tp[0] - px * (w1 - 2), Tp[1] - py * (w1 - 2)); ctx.stroke();
+  ctx.strokeStyle = patch; ctx.lineWidth = 8; ctx.stroke(); ctx.restore();
+  aShape(ctx, neckPath, coat, 5);
+  ctx.save(); ctx.beginPath(); neckPath(); ctx.clip(); ctx.fillStyle = cream; ctx.beginPath(); ctx.moveTo(B[0] - px * 9, B[1] - py * 9); ctx.lineTo(Tp[0] - px * 5, Tp[1] - py * 5); ctx.lineTo(Tp[0] + px * 5, Tp[1] + py * 5); ctx.lineTo(B[0] + px * 9, B[1] + py * 9); ctx.fill();
+  ctx.fillStyle = patch; const np = Math.max(2, Math.round(N.L / 46));
+  for (let i = 0; i < np; i++) { const u = (i + 0.5) / np, cx = lerpEl(B[0], Tp[0], u), cy = lerpEl(B[1], Tp[1], u), side = i % 2 ? 1 : -1, w = lerpEl(w0, w1, u); ctx.beginPath(); ctx.ellipse(cx + px * side * w * 0.62, cy + py * side * w * 0.62, w * 0.42, 12, N.a + 0.3 * side, 0, ATAU); ctx.fill(); }
+  ctx.restore();
+  // round body with patches
+  const br = 1 + 0.015 * Math.sin(t * 2);
+  aShape(ctx, () => ctx.ellipse(0, bodyY, 76 * br, 52, 0, 0, ATAU), coat);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, bodyY, 73 * br, 49, 0, 0, ATAU); ctx.clip();
+  ctx.fillStyle = cream; ctx.beginPath(); ctx.ellipse(0, bodyY + 30, 44, 26, 0, 0, ATAU); ctx.fill();
+  ctx.fillStyle = patch; for (const [px, py, rx, ry, a] of GI_PATCH_B) { if (Math.abs(px) < 30 && py > 10) continue; ctx.beginPath(); ctx.ellipse(px * 1.2, bodyY + py, rx, ry, a, 0, ATAU); ctx.fill(); }
+  ctx.restore();
+  // the head
+  const chew = st.munch ? Math.max(0, Math.sin(t * 11)) * st.munch : 0;
+  ctx.save(); ctx.translate(N.hx + sa * 30, N.hy - ca * 30); ctx.rotate(N.a * 0.5 + 0.05 * Math.sin(t * 1.6) * (1 - lie) + 0.18 * sleep);
+  // ossicones (little horns) with dark round tips
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.translate(d * 15, -40); ctx.rotate(d * 0.16);
+    aShape(ctx, () => ctx.roundRect(-6, -26, 12, 30, 5), coatD, 4);
+    aShape(ctx, () => ctx.arc(0, -28, 9, 0, ATAU), patch, 4); ctx.restore();
+  }
+  // ears, out to the sides, flicking now and then
+  for (const d of [-1, 1]) {
+    const fl = 0.12 * Math.max(0, Math.sin(t * 1.7 + d * 2)) ** 8 * (1 - sleep);
+    ctx.save(); ctx.translate(d * 36, -24); ctx.rotate(d * (1.15 + fl + 0.25 * sleep));
+    aShape(ctx, () => ctx.ellipse(0, -18, 11, 22, 0, 0, ATAU), coat, 4);
+    ctx.fillStyle = earIn; ctx.beginPath(); ctx.ellipse(0, -16, 5.5, 14, 0, 0, ATAU); ctx.fill(); ctx.restore();
+  }
+  aShape(ctx, () => ctx.ellipse(0, -6, 40, 42, 0, 0, ATAU), coat);
+  ctx.fillStyle = patch; ctx.beginPath(); ctx.ellipse(-22, -26, 8, 6, 0.4, 0, ATAU); ctx.ellipse(24, -22, 7, 5, -0.3, 0, ATAU); ctx.fill();
+  // muzzle (chews with st.munch)
+  aShape(ctx, () => ctx.ellipse(0, 24 + chew * 3, 32, 22 + chew * 3, 0, 0, ATAU), cream, 5);
+  ctx.fillStyle = hoof; for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(d * 11, 17, 4, 3, d * 0.3, 0, ATAU); ctx.fill(); }
+  aMouth(ctx, 0, 32 + chew * 4, 8, Math.max(st.open || 0, chew * 0.45));
+  if ((st.leaf || 0) > 0.01) { ctx.save(); ctx.translate(16, 38 + chew * 4); ctx.scale(st.leaf, st.leaf); giLeaf(ctx, 14, 0, 16, 0.4 + 0.2 * Math.sin(t * 11)); ctx.restore(); }
+  // eyes with long lashes
+  const sl = Math.max(sleep > 0.5 ? 1 : 0, st.blink || 0);
+  aEyes(ctx, 19, -8, 9, { ...st, blink: sl });
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  for (const d of [-1, 1]) for (const k of [0, 1, 2]) {
+    const ex = d * 19, a0 = -Math.PI / 2 + d * (0.35 + k * 0.38), r0 = sl > 0.6 ? 7 : 10.5, oy = sl > 0.6 ? -6 : -9;
+    ctx.beginPath(); ctx.moveTo(ex + Math.cos(a0) * r0 * 0.9, oy + 9 - 9 + Math.sin(a0) * r0 * 0.9 + (sl > 0.6 ? 9 : 0)); ctx.lineTo(ex + Math.cos(a0) * (r0 + 7) , oy + Math.sin(a0) * (r0 + 7) + (sl > 0.6 ? 9 : 0)); ctx.stroke();
+  }
+  aCheeks(ctx, 28, 8, 8);
+  ctx.restore();
+  ctx.restore();
+}
 function lerpEl(a, b, k) { return a + (b - a) * k; }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug };
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe };

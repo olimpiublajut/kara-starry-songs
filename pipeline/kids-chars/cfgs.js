@@ -23,6 +23,32 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  giraffe: {
+    animal: 'giraffe', tag: 'LITTLE GIRAFFE', color: '#FFC24D', get title() { return M.FORMAT.portrait ? [['Little', 'Giraffe'], ['and the'], ['Tall', 'Trees']] : [['Little', 'Giraffe'], ['and the', 'Tall Trees']]; },
+    pos16: [1335, 975], s16: 1.08, pos9: [700, 1640], s9: 0.8, bye: 'Munch, munch, goodnight!', ground: '#D3CE78', ground2: '#BDBC62', noFlowers: true,
+    groundExtra(ctx, t, n) { giGround(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = GI_T(), s0 = giState(t);
+      st.stretch = s0.stretch; st.lean = s0.lean; st.lie = s0.lie; st.sleep = s0.sleep;
+      st.munch = giMunchK(t) * (1 - st.sleep);
+      st.leaf = (1 - prog(t, g.tHigh2 + 0.6, g.tHigh2 + 1.0)) * prog(t, g.tYummy - 0.3, g.tYummy) * (1 - st.sleep);
+      const yawn = Math.max(bump(t, g.tSleepy + 0.4, 0.7), T.outro ? 0.8 * bump(t, T.outro.t0 + 0.4, 0.6) : 0);
+      if (yawn > 0.05) st.open = Math.max(st.open || 0, yawn);
+      st.hop = st.lie > 0.05 ? 0 : 0.35 * hopOn(allWords(/^(tall|yumm)/i), t, 0.4);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) st.look = -0.8;
+      else if (st.stretch > 0.6 && st.lean > 0.3) st.look = 0.5;
+      else st.look = -0.6;
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.munch = 0; }
+    },
+    lookAt(t, u) {
+      const G = GI_GEO(), g = GI_T();
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) return [G.bubble[0], G.bubble[1]];
+      if (T.kara2 && t > g.tNeck2 - 0.3 && t < g.tSleepy) return giHeadXY(t);
+      return giHeadXY(t);
+    },
+    sky(ctx, t, u, pan) { giSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { giFore(ctx, t, u, pan); },
+  },
   ladybug: {
     animal: 'ladybug', tag: 'LITTLE LADYBUG', color: '#FF7A7A', title: [['Little', 'Ladybug'], ['and the', 'Spots']],
     get pos16() { return LB_SEAT(); }, s16: 0.78, get pos9() { return LB_SEAT(); }, s9: 0.69, bye: 'Spot by spot, goodnight!',
@@ -3247,5 +3273,229 @@ function lbFore(ctx, t, u, pan) {   // the bluebird, the counting numbers, spark
   if (hk > 0 && hk < 1) for (let j = 0; j < 3; j++) { const p = clamp(hk * 1.3 - j * 0.15); if (p <= 0 || p >= 1) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p); ctx.translate(cx + (j - 1) * 70 + 10 * Math.sin(t * 4 + j), cy - 140 - p * 130); aShape(ctx, () => { ctx.moveTo(0, 10); ctx.bezierCurveTo(-26, -6, -14, -26, 0, -12); ctx.bezierCurveTo(14, -26, 26, -6, 0, 10); ctx.closePath(); }, '#FF8FB1', 3); ctx.restore(); }
   // slow sparkles round the sleeping ladybug at night
   if (n > 0.5 && t > g.tMove + 1.8) { const a = prog(t, g.tMove + 1.8, g.tMove + 3) * (1 - 0.6 * prog(t, PAN0 + 1, PAN0 + 3)); for (let j = 0; j < 6; j++) { const ang = j * TAU / 6 + t * 0.4; ctx.globalAlpha = a * (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 2 + j * 1.7))); star5(ctx, cx + Math.cos(ang) * 150 * K, cy - 10 + Math.sin(ang) * 95 * K, 7, '#FFF4C7', j); } ctx.globalAlpha = 1; }
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- giraffe: Little Giraffe and the Tall Trees (savanna at sunset)
+// A tall acacia on the right; the giraffe's guess (stretching to count stars, peek at the moon and Mars) in a thought bubble;
+// on "neck" it stretches right up into the treetop and munches the top leaves; in the last chorus it lies down under the tree.
+const GI_GEO = () => (M.FORMAT.portrait
+  ? { tree: [800, 1150, 0.9, 1520], far: [[200, 1490, 0.3], [470, 1470, 0.24]], bubble: [470, 1060, 130, [[640, 1300, 12], [580, 1215, 18]]],
+      header: [540, 820], fact: [540, 940], moon: [300, 640, 54], top: [930, 1050] }
+  : { tree: [1730, 470, 1.25, 885], far: [[560, 860, 0.34], [930, 842, 0.26], [180, 880, 0.3]], bubble: [1010, 470, 140, [[1230, 610, 13], [1150, 548, 19]]],
+      header: [860, 580], fact: [860, 590], moon: [1120, 350, 56], top: [1575, 330] });
+let _git = null;
+function GI_T() {   // when the key words are sung
+  if (_git) return _git;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const K1 = T.kara1 || { t0: 20, t1: 30 }, A1 = T.animal1 || { t0: K1.t1 + 4, t1: K1.t1 + 12 }, K2 = T.kara2 || { t0: A1.t1 + 6, t1: A1.t1 + 16 }, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 10 };
+  const tNeck1 = f('kara1', /^neck/i) ?? K1.t0 + 3, tSky1 = f('kara1', /^sky/i) ?? K1.t1 - 0.5;
+  const tStretch = f('animal1', /^stretch/i) ?? A1.t0 + 0.8, tCount = f('animal1', /^count/i) ?? tStretch + 1, tStars = f('animal1', /^stars?/i) ?? tCount + 0.6;
+  const tPeek = f('animal1', /^peek/i) ?? A1.t1 - 2.5, tMoon = f('animal1', /^moon/i) ?? tPeek + 1, tMars = f('animal1', /^mars/i) ?? tMoon + 0.8;
+  const tNeck2 = f('kara2', /^neck/i) ?? K2.t0 + 1.4, tTrees = f('kara2', /^trees?/i) ?? tNeck2 + 1.5;
+  const tMunch = f('kara2', /^munch/i) ?? K2.t1 - 3, tTop = f('kara2', /^top/i) ?? tMunch + 0.8, tNobody = f('kara2', /^nobody/i) ?? tTop + 1;
+  const tYummy = f('animal2', /^yumm/i) ?? A2.t0, tHigh2 = f('animal2', /^high/i) ?? tYummy + 2, tSleepy = f('animal2', /^sleep/i) ?? A2.t1 - 2.5;
+  const A2L = LINES.filter((L) => L.section === 'all2'), w2 = (re, n = 0) => { const ws = []; for (const L of A2L) for (const w of L.words) if (re.test(w.w)) ws.push(w); return ws[n] ? ws[n].t0 : null; };
+  const tLie2 = w2(/^lie/i) ?? (A2L.length ? A2L[A2L.length - 1].t0 : (T.outro ? T.outro.t0 - 3 : T.end - 3));
+  const tLie1 = f('all', /^lie/i);
+  return (_git = { tNeck1, tSky1, tStretch, tCount, tStars, tPeek, tMoon, tMars, tNeck2, tTrees, tMunch, tTop, tNobody, tYummy, tHigh2, tSleepy, tLie1, tLie2, A2L, w2 });
+}
+const giA2 = () => (LINES.find((L) => L.section === 'all2') || T.outro || T.all).t0;
+let _gimunch = null;
+function giMunches() {   // [t0, t1] chewing windows
+  if (_gimunch) return _gimunch;
+  const g = GI_T(), out = [[g.tMunch - 0.1, (T.kara2 ? T.kara2.t1 : g.tMunch + 2) + 2.5], [g.tYummy - 3, g.tHigh2 + 1.0]];
+  for (const w of [...wordsIn('all', /^nibbl/i), ...g.A2L.flatMap((L) => L.words.filter((x) => /^nibbl/i.test(x.w)))]) out.push([w.t0 - 0.1, w.t0 + 1.6]);
+  for (const w of wordsIn('outro', /^munch/i)) out.push([w.t0 - 0.05, w.t0 + 0.7]);
+  return (_gimunch = out);
+}
+const giMunchK = (t) => { let m = 0; for (const [a, b] of giMunches()) m = Math.max(m, prog(t, a, a + 0.2) * (1 - prog(t, b - 0.2, b))); return m; };
+let _giev = null;
+function giEvents() {   // [start, end, {stretch, lean}] neck poses
+  if (_giev) return _giev;
+  const g = GI_T(), ev = [], add = (t0, t1, p) => { if (t0 != null && t1 != null && t1 > t0) ev.push([t0 - 0.3, t1, p]); };
+  add(g.tSky1, g.tSky1 + 1.6, { stretch: 0.35, lean: 0 });
+  if (T.animal1) add(g.tStretch, T.animal1.t1 + 0.6, { stretch: 0.55, lean: -0.25 });
+  add(g.tNeck2, g.tSleepy, { stretch: 1, lean: 0.8 });
+  const sw = [...wordsIn('all', /^stretch/i), ...g.A2L.flatMap((L) => L.words.filter((x) => /^stretch/i.test(x.w)))];
+  const all = T.all ? T.all : null;
+  const firsts = [];   // "tall, tall giraffe, reaching up so high": reach on "reaching"
+  for (const w of [...wordsIn('all', /^reach/i), ...g.A2L.flatMap((L) => L.words.filter((x) => /^reach/i.test(x.w)))]) add(w.t0, w.t0 + 1.8, { stretch: 0.85, lean: 0.7 });
+  for (const w of sw) add(w.t0, w.t0 + 0.9, { stretch: 0.75, lean: 0.35 });
+  ev.sort((a, b) => a[0] - b[0]);
+  return (_giev = ev);
+}
+function giPose(t) {
+  const out = { stretch: 0, lean: 0 };
+  for (const [s, e, p] of giEvents()) {
+    if (t < s || t > e + 0.6) continue;
+    const w = E.inOutSine(prog(t, s, s + 0.55)) * (1 - E.inOutSine(prog(t, e, e + 0.6)));
+    out.stretch = Math.max(out.stretch, w * p.stretch); out.lean += w * p.lean;
+  }
+  out.lean = clamp(out.lean, -1, 1);
+  return out;
+}
+function giLie(t) {
+  const g = GI_T(); let k = 0;
+  if (g.tLie1 != null && g.tLie1 < giA2() - 3) k = Math.max(k, 0.3 * E.inOutSine(prog(t, g.tLie1, g.tLie1 + 0.8)) * (1 - E.inOutSine(prog(t, g.tLie1 + 2.6, g.tLie1 + 3.6))));
+  k = Math.max(k, E.inOutSine(prog(t, g.tLie2, g.tLie2 + 1.4)));
+  return k;
+}
+function giState(t) {   // the giraffe's state for head-position maths (no wobble terms that matter)
+  const p = giPose(t), lie = giLie(t), sleep = T.outro ? prog(t, T.outro.t0 + 1.2, T.end + 0.6) : prog(t, T.end + 0.2, T.end + 1.4);
+  return { t, stretch: p.stretch * (1 - lie), lean: p.lean * (1 - lie), lie, sleep };
+}
+function giHeadXY(t) { const [hx, hy] = giHead(giState(t)), [ax, ay] = APOS; return [ax + hx * ASC, ay + hy * ASC]; }
+function giTree(ctx, x, y, s, gy, n, big) {   // an acacia: forked trunk and a flat umbrella crown
+  const dim = (c) => mixh(c, '#26346A', n * 0.75);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  aShape(ctx, () => { ctx.moveTo(-18, (gy - y) / s + 10); ctx.quadraticCurveTo(-12, 140, -44, 20); ctx.lineTo(-26, 14); ctx.quadraticCurveTo(-2, 78, 4, 66); ctx.quadraticCurveTo(10, 44, 50, 14); ctx.lineTo(62, 24); ctx.quadraticCurveTo(16, 100, 18, (gy - y) / s + 10); ctx.closePath(); }, dim('#9A6A44'), big ? 5 : 6);
+  for (const [dx, dyy, rx, ry] of [[-120, 6, 96, 36], [108, 2, 100, 38], [0, -14, 138, 46], [-44, -38, 84, 32], [60, -34, 86, 32]]) aShape(ctx, () => ctx.ellipse(dx, dyy, rx, ry, 0, 0, TAU), dim('#7DB85A'), big ? 5 : 7);
+  ctx.fillStyle = dim('#94CF6A'); for (const [dx, dyy, rx, ry] of [[-30, -46, 54, 12], [64, -40, 46, 10], [-128, -8, 42, 10]]) { ctx.beginPath(); ctx.ellipse(dx, dyy, rx, ry, 0, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+const GI_LEAVES = [[-180, -52, -0.5], [-156, -70, 0.3], [-130, -58, -0.2], [-190, -26, 0.6], [-166, -40, -0.9], [-142, -80, 0.1], [-118, -74, 0.7]];   // tasty top leaves near where the giraffe reaches (tree units)
+function giEaten(t) {   // how many top leaves have been eaten (grows while munching)
+  let s = 0; for (const [a, b] of giMunches()) s += Math.max(0, Math.min(t, b) - a);
+  return Math.min(GI_LEAVES.length - 2, Math.floor(s / 1.6));
+}
+function giGround(ctx, t, n) {   // (inside ground's pan translate) dry grass tufts and a few pebbles
+  if (KEY !== 'giraffe') return;
+  const P = M.FORMAT.portrait;
+  for (let i = 0; i < 18; i++) {
+    const x = hash01(i, 961) * W, y = (P ? 1560 : 905) + hash01(i, 962) * (P ? 330 : 160), h = 24 + 20 * hash01(i, 963), sw = 0.08 * Math.sin(t * 1.4 + i);
+    if (Math.abs(x - APOS[0]) < 130 && Math.abs(y - APOS[1]) < 70) continue;
+    if (x < 560 && y > 930) continue;   // under Kara's cloud
+    ctx.strokeStyle = mixh(i % 2 ? '#E1C766' : '#A9BE55', '#2E3F78', n * 0.85); ctx.lineWidth = 5; ctx.lineCap = 'round';
+    for (const d of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(x + d * 6, y); ctx.quadraticCurveTo(x + d * 10, y - h * 0.6, x + d * 18 + sw * h, y - h * (1 - 0.15 * Math.abs(d))); ctx.stroke(); }
+  }
+  // a low bush on the left of the giraffe (short animals' food)
+  const bx = P ? 380 : 980, by = P ? 1585 : 930;
+  for (const [dx, dyy, r] of [[-46, -18, 34], [0, -34, 42], [46, -16, 32]]) aShape(ctx, () => ctx.arc(bx + dx, by + dyy, r, 0, TAU), mixh('#86C25E', '#2C4B6E', n * 0.75), 5);
+  ctx.fillStyle = mixh('#A3D676', '#3A5C7E', n * 0.75); ctx.beginPath(); ctx.ellipse(bx - 6, by - 52, 22, 8, 0, 0, TAU); ctx.fill();
+}
+function giSky(ctx, t, u, pan) {   // far acacias, the moon, the big tree with its top leaves, the guess bubble, the labels
+  if (KEY !== 'giraffe') return;
+  const P = M.FORMAT.portrait, G = GI_GEO(), dy = pan * H * 0.9, n = nightK(t), g = GI_T(), a2 = giA2();
+  // moon (rises with the night, stays for the end card)
+  if (n > 0.02) { const [mx, my, mr] = G.moon, yy = skyY(my, pan) + 80 * (1 - n); ctx.save(); ctx.globalAlpha = n; ctx.translate(mx, yy); aGlow(ctx, mr, '255,246,200', 0.35); aShape(ctx, () => ctx.arc(0, 0, mr, 0, TAU), '#FFF3C4', 0.01); ctx.fillStyle = 'rgba(230,215,160,0.6)'; for (const [cx, cy, cr] of [[-0.3, -0.2, 0.18], [0.25, 0.25, 0.13], [0.2, -0.35, 0.09]]) { ctx.beginPath(); ctx.arc(cx * mr, cy * mr, cr * mr, 0, TAU); ctx.fill(); } ctx.restore(); }
+  ctx.save(); ctx.translate(0, dy);
+  for (const [fx, fy, fs] of G.far) giTree(ctx, fx, fy - 150 * fs, fs, fy, Math.min(1, n + 0.25), false);
+  const [tx, ty, ts, gy] = G.tree;
+  // sparkle the tree on "trees"
+  const tsp = bump(t, g.tTrees + 0.3, 0.7);
+  giTree(ctx, tx, ty, ts, gy, n, true);
+  // the tasty top leaves (they get eaten while the giraffe munches)
+  const eaten = giEaten(t);
+  GI_LEAVES.forEach(([lx, ly, la], i) => {
+    if (i < eaten) return;
+    const kp = springU(u, U(g.tNeck2 + 0.1 * i) - 0.2, SPRING.bouncy); if (kp <= 0.01) return;   // the top leaves sprout when Kara sings about the neck
+    const x = tx + lx * ts, y = ty + ly * ts + 2 * Math.sin(t * 2 + i), glow = bump(t, g.tTop + 0.4 + i * 0.05, 0.8);
+    ctx.save(); if (glow > 0.02) { ctx.translate(x, y); aGlow(ctx, 16, '255,240,150', 0.7 * glow); ctx.translate(-x, -y); }
+    giLeaf(ctx, x, y, 17 * ts * kp, la + 0.1 * Math.sin(t * 1.7 + i), mixh('#A6E36E', '#3F6E80', n * 0.75)); ctx.restore();
+  });
+  if (tsp > 0.02) for (let j = 0; j < 7; j++) { const a = j * TAU / 7 + t; star5(ctx, tx + Math.cos(a) * 200 * ts, ty - 10 + Math.sin(a) * 70 * ts, 13 * tsp, '#FFE36B', t + j); }
+  // a few stars twinkle right above the treetop at night ("beneath the starry sky")
+  if (n > 0.3) for (let j = 0; j < 5; j++) { ctx.save(); ctx.globalAlpha = prog(n, 0.3, 0.9) * (0.5 + 0.5 * Math.sin(t * 2.6 + j * 1.7)); star5(ctx, tx + (j - 2) * 90 * ts, ty - 110 * ts - 30 * (j % 2), 9 + 3 * (j % 2), '#FFF4C7', j); ctx.restore(); }
+  ctx.restore();
+  if (!T.kara2) return;
+  // the giraffe's guess: stretching up to count the stars and peek at the moon and Mars
+  if (T.animal1) {
+    const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = G.bubble, r = R0 * q;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      for (const [qx, qy, rr] of tails) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+      ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.8, by + Math.sin(ang) * r * 0.56, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+      ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.8, by + Math.sin(ang) * r * 0.56, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.98), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+      const cs = r / 120;
+      // inside: a little night sky
+      ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.86), Math.max(0.5, r * 0.6), 0, 0, TAU); ctx.clip();
+      const sg = ctx.createLinearGradient(0, by - r * 0.6, 0, by + r * 0.6); sg.addColorStop(0, '#1B2370'); sg.addColorStop(1, '#4A3FA8'); ctx.fillStyle = sg; ctx.fillRect(bx - r, by - r, 2 * r, 2 * r);
+      // counted stars 1-2-3
+      const sx = [[-58, -38], [-14, -56], [30, -36]];
+      sx.forEach(([px, py], i) => {
+        const k = springU(u, U(g.tCount + i * 0.45) - 0.1, SPRING.bouncy); if (k <= 0.01) return;
+        star5(ctx, bx + px * cs, by + py * cs, 13 * cs * k * (1 + 0.1 * Math.sin(t * 5 + i)), '#FFE36B', t * 0.5 + i);
+        if (t < g.tPeek) { ctx.save(); ctx.globalAlpha *= Math.min(1, k); text(ctx, String(i + 1), bx + px * cs, by + (py + 30) * cs, font(Math.max(8, 22 * cs), 800, UI), '#FFFFFF', 'center', 3); ctx.restore(); }
+      });
+      // the moon and red Mars peek out
+      const km = springU(u, U(g.tMoon) - 0.1, SPRING.bouncy);
+      if (km > 0.01) { ctx.save(); ctx.translate(bx + 70 * cs, by - 24 * cs); ctx.scale(cs * km, cs * km); aShape(ctx, () => { ctx.arc(0, 0, 24, 0.9, 5.4); ctx.arc(10, -4, 20, 5.0, 1.3, true); ctx.closePath(); }, '#FFF3C4', 3); ctx.restore(); }
+      const kM = springU(u, U(g.tMars) - 0.1, SPRING.bouncy);
+      if (kM > 0.01) { ctx.save(); ctx.translate(bx + 92 * cs, by + 22 * cs); ctx.scale(cs * kM, cs * kM); aShape(ctx, () => ctx.arc(0, 0, 14, 0, TAU), '#FF6B4A', 3); ctx.fillStyle = 'rgba(160,40,30,0.5)'; ctx.beginPath(); ctx.arc(-4, -3, 4, 0, TAU); ctx.arc(5, 5, 3, 0, TAU); ctx.fill(); ctx.restore(); }
+      // a tiny giraffe stretching up from the bottom of the bubble
+      const ks = E.inOutSine(prog(t, g.tStretch - 0.2, g.tStretch + 0.8));
+      giraffe(ctx, bx - 40 * cs, by + 140 * cs, 0.3 * cs, { t, stretch: 0.3 + 0.7 * ks, lean: 0.25, look: 0.6, blink: 0 });
+      ctx.restore();
+      ctx.restore();
+    }
+  }
+  if (t >= a2) return;
+  const A2 = T.animal2 || { t0: g.tYummy, t1: g.tSleepy + 2 }, AL = T.all || { t0: A2.t1 + 9, t1: A2.t1 + 30 };
+  ctx.save(); ctx.translate(0, dy);
+  // Kara's answer: "a long, long neck" ... "the top leaves!" with an arrow up to the treetop
+  const kOut = 1 - prog(t, A2.t1 + 0.1, A2.t1 + 0.8);
+  if (kOut > 0.01 && t > g.tNeck2 - 0.6) {
+    ctx.save(); ctx.globalAlpha = kOut;
+    const [hx, hy] = G.header;
+    tuLabel(ctx, u, U(g.tNeck2) - 0.1, hx, hy - 40, 'A LONG, LONG NECK', P ? 62 : 60, '#FFE36B');
+    tuLabel(ctx, u, U(g.tTop) - 0.1, hx, hy + 44, 'REACHES THE TOP LEAVES!', P ? 52 : 50, '#A6E36E');
+    // a dotted arrow from the ground up to the treetop
+    const ka = E.outCubic(prog(t, g.tNeck2, g.tNeck2 + 1.2));
+    if (ka > 0.01) {
+      const [ax0, ay0] = P ? [960, 1500] : [1855, 870], [ax1, ay1] = P ? [960, 1080] : [1855, 385], yy = lerp(ay0, ay1, ka);
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 6; ctx.setLineDash([4, 14]); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ax0, ay0); ctx.lineTo(ax1, yy); ctx.stroke(); ctx.setLineDash([]);
+      aShape(ctx, () => { ctx.moveTo(ax1, yy - 22); ctx.lineTo(ax1 + 16, yy + 4); ctx.lineTo(ax1 - 16, yy + 4); ctx.closePath(); }, '#FFFFFF', 4);
+    }
+    ctx.restore();
+  }
+  // the fact, after the dialogue, faded out before the last chorus
+  const f0 = A2.t1 + 0.9, fOut = 1 - prog(t, Math.min(a2, AL.t0 + 16) - 1.2, Math.min(a2, AL.t0 + 16));
+  if (t > f0 - 0.2 && fOut > 0.01) {
+    ctx.save(); ctx.globalAlpha = fOut; const [fx, fy] = G.fact;
+    tuLabel(ctx, u, U(f0), fx, fy - 44, 'A LONG NECK REACHES', P ? 60 : 58, '#FFE36B');
+    tuLabel(ctx, u, U(f0 + 1.1), fx, fy + 40, 'THE TREETOPS!', P ? 66 : 64, '#A6E36E', "where other animals can't reach");
+    ctx.restore();
+  }
+  ctx.restore();
+}
+const GI_FLIES = Array.from({ length: 10 }, (_, i) => [hash01(i, 971), hash01(i, 972), hash01(i, 973) * TAU, 0.6 + 0.6 * hash01(i, 974)]);
+function giFore(ctx, t, u, pan) {   // leaf bits while munching, "munch!", little hearts on "neck", fireflies at night, z's when asleep
+  if (KEY !== 'giraffe') return;
+  const P = M.FORMAT.portrait, g = GI_T(), dy = pan * H * 0.9, n = nightK(t);
+  if (dy > H) return;
+  ctx.save(); ctx.translate(0, dy);
+  const [hx, hy] = giHeadXY(t), m = giMunchK(t);
+  // leaf crumbs falling from the mouth
+  if (m > 0.05) for (let i = 0; i < 4; i++) {
+    const p = ((t * 0.9 + i / 4) % 1), x = hx + 30 * ASC + 24 * Math.sin(t * 3 + i * 2) + i * 6, y = hy + 40 * ASC + p * 160;
+    ctx.save(); ctx.globalAlpha = m * (1 - p); giLeaf(ctx, x, y, 8, t * 3 + i, mixh('#A6E36E', '#3F6E80', n * 0.75)); ctx.restore();
+  }
+  // "munch!" pops
+  for (const t0 of [g.tMunch, ...wordsIn('outro', /^munch/i).map((w) => w.t0)]) {
+    if (t0 == null) continue; const q = prog(t, t0 - 0.05, t0 + 1.2); if (q <= 0 || q >= 1) continue;
+    const k = springU(u, U(t0), SPRING.bouncy) * (1 - prog(q, 0.7, 1));
+    ctx.save(); ctx.translate(hx + 110 * ASC, hy - 40 - 30 * q); ctx.scale(k, k); ctx.rotate(0.08 * Math.sin(t * 9)); otext(ctx, 'munch!', 0, 0, P ? 50 : 54, '#A6E36E'); ctx.restore();
+  }
+  // little hearts float up along the neck when Kara sings about it
+  for (const t0 of [g.tNeck1]) {
+    const q = prog(t, t0, t0 + 2.2); if (q <= 0 || q >= 1) continue;
+    const [ax, ay] = APOS;
+    for (let i = 0; i < 4; i++) { const p = clamp(q * 1.3 - i * 0.12); if (p <= 0 || p >= 1) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p); ctx.translate(ax + (i % 2 ? 40 : -40) * ASC + 10 * Math.sin(t * 4 + i), ay - (180 + p * 220) * ASC); ctx.scale(0.8, 0.8); ctx.fillStyle = '#FF8FB1'; ctx.strokeStyle = A_INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 8); ctx.bezierCurveTo(-18, -6, -10, -20, 0, -10); ctx.bezierCurveTo(10, -20, 18, -6, 0, 8); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  }
+  // fireflies around the tree at night
+  if (n > 0.3) {
+    const [tx, , , gy] = GI_GEO().tree, a = prog(n, 0.3, 0.8) * (1 - 0.5 * prog(t, PAN0 + 2, PAN0 + 4));
+    for (const [fx0, fy0, ph, sp] of GI_FLIES) {
+      const fx = tx + (fx0 - 0.5) * (P ? 420 : 520) + 40 * Math.sin(t * 0.5 * sp + ph), fy = gy - 60 - fy0 * (P ? 260 : 300) + 25 * Math.sin(t * 0.8 * sp + ph * 2);
+      const gl = a * (0.5 + 0.5 * Math.sin(t * 3 * sp + ph));
+      ctx.save(); ctx.translate(fx, fy); aGlow(ctx, 10, '255,240,120', 0.8 * gl); ctx.fillStyle = `rgba(255,250,190,${gl})`; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, TAU); ctx.fill(); ctx.restore();
+    }
+  }
+  // z's over the sleeping giraffe
+  const st = giState(t);
+  if (st.sleep > 0.5) for (let i = 0; i < 3; i++) { const p = ((t - T.end) / 2.4 + i / 3) % 1; if (p < 0) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * prog(st.sleep, 0.5, 1); otext(ctx, 'z', hx + 50 * ASC + p * 70, hy - 50 * ASC - p * 130, 34 + p * 26, C.white); ctx.restore(); }
   ctx.restore();
 }

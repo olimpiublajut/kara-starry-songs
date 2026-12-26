@@ -1,0 +1,25 @@
+# Little Giraffe and the Tall Trees (Giraffe Lullaby Duet A)
+@ 22.9 32.4 kara1
+Little Giraffe, so tall and high,
+why does your neck reach up to the sky?
+@ 34.6 44.2 animal1
+Maybe I stretched to count the stars,
+or tried to peek at the moon and Mars!
+@ 56.9 66.9 kara2
+Your long, long neck reaches up to the trees,
+to munch the top leaves that nobody sees!
+@ 80.0 89.6 animal2
+Yummy green leaves, way up high,
+now I'm sleepy, goodnight, sky!
+@ 92.5 114.1 all
+Tall, tall giraffe, reaching up so high,
+nibbling leaves beneath the starry sky,
+stretch up, stretch up, slow and sweet,
+then lie down soft and rest your feet.
+@ 121.2 142.7 all2
+Tall, tall giraffe, reaching up so high,
+nibbling leaves beneath the starry sky,
+stretch up, stretch up, stretch up, slow and sweet,
+then lie down soft and rest your feet.
+@ 144.6 148.9 outro
+Munch, munch, goodnight!
