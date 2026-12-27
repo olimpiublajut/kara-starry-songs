@@ -1,0 +1,25 @@
+# Little Whale's Song (Lullaby of the Ocean Moon, take A)
+@ 24.4 35.6 kara1
+Little Whale in the deep blue sea,
+how do you talk to your family?
+@ 42.2 54.0 animal1
+Maybe I write them a bubble note,
+or send a letter on a little boat!
+@ 66.0 78.2 kara2
+You sing long songs that travel far,
+through the water, wherever they are!
+@ 89.8 101.8 animal2
+I'll sing to Mama, soft and low,
+goodnight, waves, rocking slow!
+@ 113.4 137.5 all
+Ooo, ooo, hear the whale song,
+floating, floating all night long,
+deep and gentle, soft and slow,
+the ocean rocks us to and fro.
+@ 137.5 161.7 all2
+Ooo, ooo, hear the whale song,
+floating, floating all night long,
+deep and gentle, soft and slow,
+the ocean rocks us to and fro.
+@ 167.4 177.2 outro
+Ooo, ooo, goodnight!

@@ -23,6 +23,31 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  whale: {
+    animal: 'whale', tag: 'LITTLE WHALE', color: '#8FD3FF', get title() { return M.FORMAT.portrait ? [['Little', 'Whale\u2019s'], ['Song']] : [['Little', 'Whale\u2019s', 'Song']]; },
+    pos16: [1380, 960], s16: 0.95, pos9: [760, 1700], s9: 0.78, bye: 'Ooo, ooo, goodnight!', noFlowers: true, noButterflies: true,
+    ground: '#5EC0EA', ground2: '#3E9FD6',
+    groundExtra(ctx, t, n) { whSea(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = WH_T();
+      st.wave = Math.max(0.9 * hopOn(allWords(/^(family|mama)/i), t, 1.0), sc === 'animal' ? 0.25 : 0.05);
+      st.hop = 0.3 * hopOn(allWords(/^(boat|far)$/i), t, 0.5);
+      st.spout = bump(t, g.tSing + 0.3, 1.0) + bump(t, g.AL.t0 + 0.5, 1.0) + bump(t, g.tNote + 0.2, 0.7) * 0.6;
+      st.rock = whRock(t);
+      st.sleep = whSleep(t);
+      st.look = -0.7;
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.wave = 0; st.spout = 0; }
+    },
+    lookAt(t, u) {
+      const g = WH_T(), G = WH_GEO();
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) return [G.bubble[0], G.bubble[1]];
+      if (T.kara2 && t > g.tSing && t < g.A2.t1 + 2) { const [mx, my] = whMouth(true, t); return [mx, my - 40]; }
+      if (T.all && t > T.all.t0 && t < T.all.t1 + 2) { const [mx, my] = whMouth(true, t); return [mx, my - 60]; }
+      return M.FORMAT.portrait ? [760, 1500] : [1330, 800];
+    },
+    sky(ctx, t, u, pan) { whSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { whFore(ctx, t, u, pan); },
+  },
   giraffe: {
     animal: 'giraffe', tag: 'LITTLE GIRAFFE', color: '#FFC24D', get title() { return M.FORMAT.portrait ? [['Little', 'Giraffe'], ['and the'], ['Tall', 'Trees']] : [['Little', 'Giraffe'], ['and the', 'Tall Trees']]; },
     pos16: [1335, 975], s16: 1.08, pos9: [700, 1640], s9: 0.8, bye: 'Munch, munch, goodnight!', ground: '#D3CE78', ground2: '#BDBC62', noFlowers: true,
@@ -3497,5 +3522,194 @@ function giFore(ctx, t, u, pan) {   // leaf bits while munching, "munch!", littl
   // z's over the sleeping giraffe
   const st = giState(t);
   if (st.sleep > 0.5) for (let i = 0; i < 3; i++) { const p = ((t - T.end) / 2.4 + i / 3) % 1; if (p < 0) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * prog(st.sleep, 0.5, 1); otext(ctx, 'z', hx + 50 * ASC + p * 70, hy - 50 * ASC - p * 130, 34 + p * 26, C.white); ctx.restore(); }
+  ctx.restore();
+}
+// ---- whale: a calm ocean at sunset turning to a moonlit night; the little whale's song travels through the water to Mama far away, she sings back and swims close
+const WH_GEO = () => (M.FORMAT.portrait
+  ? { hz: 1400, far: [300, 1408, 0.26], near: [430, 1690, 0.78], moon: [820, 560, 54], bubble: [520, 1060, 130, [[700, 1330, 12], [640, 1240, 18]]], header: [540, 900] }
+  : { hz: 800, far: [720, 806, 0.32], near: [1010, 985, 1.02], moon: [1600, 290, 56], bubble: [940, 460, 165, [[1190, 705, 13], [1105, 635, 20]]], header: [840, 470] });
+let _wht = null;
+function WH_T() {   // when the key words are sung
+  if (_wht) return _wht;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const K1 = T.kara1 || { t0: 20, t1: 30 }, A1 = T.animal1 || { t0: K1.t1 + 4, t1: K1.t1 + 12 }, K2 = T.kara2 || { t0: A1.t1 + 6, t1: A1.t1 + 16 }, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 10 };
+  const tFamily = f('kara1', /^family/i) ?? K1.t1 - 0.8;
+  const tNote = f('animal1', /^note/i) ?? A1.t0 + 1.5, tBoat = f('animal1', /^boat/i) ?? A1.t1 - 0.8;
+  const tLetter = f('animal1', /^letter/i) ?? tBoat - 1.2;
+  const tSing = f('kara2', /^sing/i) ?? K2.t0 + 0.3, tFar = f('kara2', /^far/i) ?? tSing + 2, tWater = f('kara2', /^water/i) ?? (K2.lines[1] || K2.lines[0]).t0 + 0.6;
+  const tMama = f('animal2', /^mama/i) ?? A2.t0 + 0.6, tLow = f('animal2', /^low/i) ?? tMama + 1.5, tRock = f('animal2', /^rock/i) ?? A2.t1 - 1;
+  const AL = T.all || { t0: A2.t1 + 6, t1: A2.t1 + 26 };
+  return (_wht = { K1, A1, K2, A2, AL, tFamily, tNote, tBoat, tLetter, tSing, tFar, tWater, tMama, tLow, tRock });
+}
+function whMamaPos(t) {   // Mama whale: far away on the horizon, swims close during the first chorus
+  const G = WH_GEO(), g = WH_T(), k = E.inOutSine(prog(t, g.AL.t0 + 0.5, g.AL.t1 - 1));
+  return [lerp(G.far[0], G.near[0], k), lerp(G.far[1], G.near[1], E.inQuad(k)), lerp(G.far[2], G.near[2], E.inQuad(k)), k];
+}
+function whMouth(isMama, t) {   // screen position of a whale's mouth (before the pan)
+  if (isMama) { const [x, y, s] = whMamaPos(t); return [x + 62 * s, y - 76 * s]; }
+  const [ax, ay] = APOS; return [ax - 62 * ASC, ay - 76 * ASC];
+}
+function whRock(t) { const g = WH_T(); return 0.07 * Math.sin(t * 1.5) * prog(t, g.AL.t0, g.AL.t0 + 3); }
+function whSleep(t) { return T.outro ? prog(t, T.outro.t0 + 1.0, T.end + 0.6) : prog(t, T.end + 0.2, T.end + 1.4); }
+function whNote(ctx, x, y, r, col, rot = 0, two = false) {   // a little music note
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.lineWidth = Math.max(2, r * 0.22); ctx.strokeStyle = C.ink; ctx.lineJoin = 'round';
+  const heads = two ? [[-r * 0.9, 0], [r * 0.9, -r * 0.4]] : [[0, 0]];
+  ctx.fillStyle = col;
+  if (two) { ctx.beginPath(); ctx.moveTo(-r * 0.9 + r * 0.55, -r * 2.4); ctx.lineTo(r * 0.9 + r * 0.55, -r * 2.8); ctx.lineTo(r * 0.9 + r * 0.55, -r * 2.2); ctx.lineTo(-r * 0.9 + r * 0.55, -r * 1.8); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  for (const [hx, hy] of heads) {
+    ctx.beginPath(); ctx.moveTo(hx + r * 0.55, hy); ctx.lineTo(hx + r * 0.55, hy - r * 2.4); ctx.stroke();
+    if (!two) { ctx.beginPath(); ctx.moveTo(hx + r * 0.55, hy - r * 2.4); ctx.quadraticCurveTo(hx + r * 1.5, hy - r * 1.9, hx + r * 1.2, hy - r * 1.1); ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(hx, hy, r * 0.7, r * 0.5, -0.4, 0, TAU); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+function whWaves(ctx, t, from, to, t0, t1, rgb, sizeA = 1) {   // glowing song waves travelling along the water from one whale to the other
+  if (t < t0 - 0.1 || t > t1 + 2.6) return;
+  const dx = to[0] - from[0], dy = to[1] - from[1], L = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), travel = 2.4;
+  for (let i = 0; ; i++) {
+    const ts = t0 + i * 0.42; if (ts > t1) break;
+    const p = (t - ts) / travel; if (p <= 0 || p >= 1) continue;
+    const x = from[0] + dx * p, y = from[1] + dy * p, r = (22 + 34 * Math.sin(Math.PI * Math.min(1, p * 1.4))) * sizeA, a = Math.min(1, p * 6, (1 - p) * 5);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.lineCap = 'round';
+    ctx.strokeStyle = `rgba(${rgb},${0.25 * a})`; ctx.lineWidth = 16 * sizeA; ctx.beginPath(); ctx.arc(-r, 0, r, -0.75, 0.75); ctx.stroke();
+    ctx.strokeStyle = `rgba(${rgb},${0.95 * a})`; ctx.lineWidth = 6 * sizeA; ctx.beginPath(); ctx.arc(-r, 0, r, -0.75, 0.75); ctx.stroke();
+    ctx.restore();
+    if (i % 3 === 0) { ctx.save(); ctx.globalAlpha = a; whNote(ctx, x + 8 * Math.sin(t * 3 + i), y - 34 * sizeA - 14 * Math.sin(p * Math.PI), 9 * sizeA + 3, `rgb(${rgb})`, 0.2 * Math.sin(t * 2 + i), i % 2 === 1); ctx.restore(); }
+  }
+}
+function whHeart(ctx, x, y, k, col = '#FF8FB1') {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = col; ctx.strokeStyle = C.ink; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(0, 12); ctx.bezierCurveTo(-26, -8, -14, -30, 0, -14); ctx.bezierCurveTo(14, -30, 26, -8, 0, 12); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+function whSea(ctx, t, n) {   // (inside ground's pan translate) the open sea, sun glitter by day, moon path and reflected stars at night, Mama whale and the song waves
+  const P = M.FORMAT.portrait, G = WH_GEO(), hz = G.hz;
+  const gr = ctx.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, mixh('#8FDBF6', '#2B3D8A', n)); gr.addColorStop(1, mixh('#2E8ED0', '#141D58', n));
+  ctx.fillStyle = gr; ctx.fillRect(0, hz, W, H + 400 - hz);
+  ctx.fillStyle = `rgba(255,255,255,${0.55 - 0.35 * n})`; ctx.fillRect(0, hz - 2, W, 5);
+  const sy = lerp(pick(420, 880), pick(1150, 1900), E.inOutSine(prog(t, NIGHT0 - 15, NIGHT0 + 25))), sx = pick(1500, 820);
+  const sa = (1 - n) * clamp((hz + 60 - sy) / 200 + 0.6) * clamp((hz + 120 - sy) / 120);
+  if (sa > 0.01) for (let i = 0; i < 16; i++) { const yy = hz + 12 + i * (P ? 22 : 13), wd = (30 + i * 9) * (0.6 + 0.4 * Math.sin(t * 2 + i * 1.7)); ctx.fillStyle = `rgba(255,220,130,${sa * (0.75 - i * 0.035)})`; ctx.fillRect(sx - wd / 2 + 12 * Math.sin(t * 1.3 + i), yy, wd, 4); }
+  // silver moon path at night
+  if (n > 0.05) { const mx = G.moon[0]; for (let i = 0; i < 34; i++) { const yy = hz + 8 + i * (P ? 15 : 8), wd = (30 + i * 5) * (0.5 + 0.5 * Math.sin(t * 1.7 + i * 1.9)); ctx.fillStyle = `rgba(255,246,200,${n * (0.42 - i * 0.011)})`; ctx.beginPath(); ctx.ellipse(mx + 10 * Math.sin(t * 1.1 + i), yy, Math.max(0.5, wd / 2), 2.2, 0, 0, TAU); ctx.fill(); } }
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 24; i++) {
+    const y = hz + 24 + hash01(i, 721) * (H - hz - 30), x = ((hash01(i, 722) * W + t * (6 + 8 * hash01(i, 723))) % (W + 200)) - 100, w = 22 + 40 * (y - hz) / (H - hz);
+    ctx.strokeStyle = `rgba(255,255,255,${(0.35 + 0.25 * Math.sin(t * 1.4 + i)) * (1 - 0.6 * n)})`; ctx.lineWidth = 3 + 3 * (y - hz) / (H - hz);
+    ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x, y - 8, x + w, y); ctx.stroke();
+  }
+  if (n > 0.01) for (let i = 0; i < 26; i++) { ctx.globalAlpha = n * (0.35 + 0.45 * Math.sin(t * 2 + i * 1.3)); star5(ctx, hash01(i, 731) * W, hz + 18 + hash01(i, 732) * (H - hz - 20), 3 + 3 * hash01(i, 733), '#FFF4C7', t * 0.3 + i); }
+  ctx.globalAlpha = 1;
+  if (!T.kara2) return;
+  const g = WH_T(), [mx, my, ms, mk] = whMamaPos(t), u = U(t);
+  // Mama whale (fades in on the horizon when the song reaches her)
+  const vis = mk > 0 ? 1 : E.outCubic(prog(t, g.tSing + 0.6, g.tSing + 2.0));
+  if (vis > 0.01) {
+    const answer = Math.max(bump(t, g.tLow + 0.6, 0.9), T.all ? 0.8 * bump(t, (T.all.lines[0] || T.all).t0 + 0.6, 0.9) : 0);
+    const st = { t: t + 1.3, mama: true, flip: true, night: n, look: -0.6, blink: ((t + 1.1) % 3.7) < 0.13 ? 1 : 0, open: answer * (0.75 + 0.25 * Math.sin(t * 7)),
+      spout: bump(t, g.tWater + 0.9, 1.0) + bump(t, g.AL.t1 - 0.4, 1.0), rock: whRock(t + 0.4), sleep: whSleep(t), wave: 0.4 * bump(t, g.tLow + 0.8, 1.0) };
+    ctx.save(); ctx.globalAlpha = vis; whale(ctx, mx, my + 3 * Math.sin(t * 1.4), ms, st); ctx.restore();
+  }
+  // the little whale's song goes out to Mama; hers comes back
+  const bm = whMouth(false, t), mm = whMouth(true, t);
+  whWaves(ctx, t, [bm[0] - 20, bm[1] + 30], [mm[0] + 20, mm[1] + 6], g.tSing - 0.1, g.K2.t1 - 0.6, '170,235,255', 1);
+  whWaves(ctx, t, [bm[0] - 20, bm[1] + 30], [mm[0] + 20, mm[1] + 6], g.tMama - 0.2, g.tLow + 0.3, '170,235,255', 0.9);
+  whWaves(ctx, t, [mm[0] + 16, mm[1] + 6], [bm[0] - 30, bm[1] + 30], g.tLow + 0.6, g.A2.t1 + 0.8, '255,190,215', 0.9);
+  // hearts: when the song arrives, and when the whales are together
+  const hk = springU(u, U(g.A2.t1 + 2.0), SPRING.bouncy) * (1 - prog(t, g.A2.t1 + 4.5, g.A2.t1 + 5.3));
+  whHeart(ctx, bm[0] - 30, bm[1] - 150 * ASC, hk);
+  const hk2 = springU(u, U(g.AL.t1 - 0.5), SPRING.bouncy) * (1 - prog(t, g.AL.t1 + 3.5, g.AL.t1 + 4.3));
+  whHeart(ctx, (bm[0] + mm[0]) / 2, Math.min(bm[1], mm[1]) - 170, hk2 * 1.3);
+}
+const WH_GULLS = [[0.32, 0.36, 0], [0.42, 0.3, 1.7], [0.62, 0.4, 3.1]];
+function whSky(ctx, t, u, pan) {   // the moon, seagulls by day, the guess bubble, the labels
+  if (KEY !== 'whale') return;
+  const P = M.FORMAT.portrait, G = WH_GEO(), dy = pan * H * 0.9, n = nightK(t);
+  if (n > 0.02) { const [mx, my, mr] = G.moon, yy = skyY(my, pan) + 80 * (1 - n); ctx.save(); ctx.globalAlpha = n; ctx.translate(mx, yy); aGlow(ctx, mr, '255,246,200', 0.35); aShape(ctx, () => ctx.arc(0, 0, mr, 0, TAU), '#FFF3C4', 0.01); ctx.fillStyle = 'rgba(230,215,160,0.6)'; for (const [cx, cy, cr] of [[-0.3, -0.2, 0.18], [0.25, 0.25, 0.13], [0.2, -0.35, 0.09]]) { ctx.beginPath(); ctx.arc(cx * mr, cy * mr, cr * mr, 0, TAU); ctx.fill(); } ctx.restore(); }
+  // seagulls gliding while it is still day
+  const ga = 1 - nightK(t + 6);
+  if (ga > 0.01) WH_GULLS.forEach(([gx, gy, ph], i) => {
+    const x = ((gx * W + t * 28 + 60 * Math.sin(t * 0.3 + ph)) % (W + 200)) - 100, y = gy * H * (P ? 0.7 : 1) + 18 * Math.sin(t * 0.8 + ph), f = 10 * Math.sin(t * 4 + ph);
+    ctx.save(); ctx.globalAlpha = ga; ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(x - 30, y - 6 - f); ctx.quadraticCurveTo(x - 14, y - 16 - f * 0.5, x, y); ctx.quadraticCurveTo(x + 14, y - 16 - f * 0.5, x + 30, y - 6 - f); ctx.stroke(); ctx.restore();
+  });
+  if (!T.kara2) return;
+  const g = WH_T(), a2 = a2T();
+  // the whale's guess: a bubble note floating up, then a letter sailing on a little paper boat
+  if (T.animal1) {
+    const q = springU(u, U(T.animal1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, T.animal1.t1 + 0.8, T.animal1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = G.bubble, r = R0 * q;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      for (const [qx, qy, rr] of tails) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+      ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.8, by + Math.sin(ang) * r * 0.56, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+      ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.8, by + Math.sin(ang) * r * 0.56, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.98), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+      const cs = r / 120;
+      ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.88), Math.max(0.5, r * 0.62), 0, 0, TAU); ctx.clip();
+      ctx.translate(bx, by); ctx.scale(cs, cs);
+      const sg = ctx.createLinearGradient(0, -80, 0, 80); sg.addColorStop(0, '#FFE6B0'); sg.addColorStop(1, '#FFC4A0'); ctx.fillStyle = sg; ctx.fillRect(-130, -90, 260, 180);
+      // little sea
+      ctx.fillStyle = '#5EC0EA'; ctx.beginPath(); ctx.moveTo(-140, 90); ctx.lineTo(-140, 30); for (let i = 0; i < 7; i++) { const xx = -140 + i * 40; ctx.quadraticCurveTo(xx + 20, 18 + 6 * Math.sin(t * 3 + i), xx + 40, 30); } ctx.lineTo(150, 90); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.stroke();
+      // a tiny whale in the corner
+      whale(ctx, -62, 40, 0.3, { t, look: 0.7, open: 0.3 + 0.3 * Math.sin(t * 6), night: 0 });
+      // bubble note: a soap bubble with a folded note inside, floating up and away
+      const kn = prog(t, g.tNote - 0.5, g.tNote + 2.6), nb = kn > 0 && kn < 1 ? 1 : 0;
+      if (nb) {
+        const x = -20 + 60 * kn + 8 * Math.sin(t * 3), y = 10 - 110 * kn, rr = 30;
+        ctx.save(); ctx.globalAlpha *= Math.min(1, kn * 8, (1 - kn) * 5);
+        ctx.fillStyle = 'rgba(190,235,255,0.45)'; ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fill(); ctx.strokeStyle = '#7FC8EE'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.ellipse(x - 11, y - 12, 7, 4, -0.6, 0, TAU); ctx.fill();
+        ctx.save(); ctx.translate(x, y + 2); ctx.rotate(0.15 * Math.sin(t * 2)); aShape(ctx, () => ctx.rect(-14, -10, 28, 20), '#FFFFFF', 2.5); ctx.strokeStyle = '#8A93C8'; ctx.lineWidth = 2; for (const ly of [-4, 1, 6]) { ctx.beginPath(); ctx.moveTo(-9, ly); ctx.lineTo(9, ly); ctx.stroke(); } ctx.restore();
+        ctx.restore();
+      }
+      // paper boat with a letter, bobbing along the waves
+      const kb = springU(u, U(g.tLetter) - 0.2, SPRING.bouncy);
+      if (kb > 0.01) {
+        const x = 40 + 30 * prog(t, g.tLetter, g.tLetter + 4) , y = 24 + 4 * Math.sin(t * 3);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(0.08 * Math.sin(t * 3)); ctx.scale(kb, kb);
+        aShape(ctx, () => { ctx.moveTo(-40, -6); ctx.lineTo(40, -6); ctx.lineTo(26, 14); ctx.lineTo(-26, 14); ctx.closePath(); }, '#FFFFFF', 3.5);
+        aShape(ctx, () => { ctx.moveTo(-22, -6); ctx.lineTo(0, -40); ctx.lineTo(22, -6); ctx.closePath(); }, '#F2F4FF', 3.5);
+        ctx.save(); ctx.translate(2, -20); ctx.rotate(-0.12); aShape(ctx, () => ctx.rect(-15, -10, 30, 20), '#FFE08A', 2.5); ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-15, -10); ctx.lineTo(0, 2); ctx.lineTo(15, -10); ctx.stroke(); whHeart(ctx, 0, 4, 0.22); ctx.restore();
+        ctx.restore();
+      }
+      ctx.restore();
+      for (let j = 0; j < 4; j++) star5(ctx, bx + (j < 2 ? -1 : 1) * r * (0.64 + 0.12 * (j % 2)), by - r * (0.25 - 0.3 * (j % 2)), 9 * cs * (0.8 + 0.3 * Math.sin(t * 5 + j)), '#FFD84A', t + j);
+      ctx.restore();
+    }
+  }
+  if (t >= a2) return;
+  ctx.save(); ctx.translate(0, dy);
+  const [hx, hy] = G.header, A2 = g.A2;
+  // Kara's answer: whales SING
+  const k1 = 1 - prog(t, A2.t0 - 0.4, A2.t0 + 0.2);
+  if (k1 > 0.01 && t > g.tSing - 0.6) { ctx.save(); ctx.globalAlpha = k1; tuLabel(ctx, u, U(g.tSing) - 0.1, hx, hy - 30, 'WHALES SING!', P ? 70 : 68, '#9FE0FF', 'their songs travel far through the water'); ctx.restore(); }
+  // Mama hears it and sings back
+  const k2 = 1 - prog(t, A2.t1 + 0.5, A2.t1 + 1.1);
+  if (k2 > 0.01 && t > A2.t0 - 0.2) { ctx.save(); ctx.globalAlpha = k2; tuLabel(ctx, u, U(g.tLow) + 0.4, hx, hy - 30, 'MAMA SINGS BACK!', P ? 64 : 62, '#FFB3CF', 'she hears her baby from far away'); ctx.restore(); }
+  // the fact, after the dialogue; gone before the last chorus
+  const f0 = A2.t1 + 1.3, fOut = 1 - prog(t, Math.min(a2, g.AL.t0 + 16) - 1.2, Math.min(a2, g.AL.t0 + 16));
+  if (t > f0 - 0.2 && fOut > 0.01) {
+    ctx.save(); ctx.globalAlpha = fOut;
+    tuLabel(ctx, u, U(f0), hx, hy - 50, 'WHALES TALK', P ? 60 : 60, '#FFE36B');
+    tuLabel(ctx, u, U(f0 + 1.0), hx, hy + 30, 'WITH SONGS!', P ? 66 : 64, '#9FE0FF', 'they can be heard very, very far away');
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function whFore(ctx, t, u, pan) {   // music notes when the little whale sings, z's when the whales are asleep
+  if (KEY !== 'whale') return;
+  const P = M.FORMAT.portrait, dy = pan * H * 0.9; if (dy > H) return;
+  const sc = sectionAt(t), sing = (sc === 'animal' || sc === 'all') ? 1 : 0;
+  ctx.save(); ctx.translate(0, dy);
+  const [mx, my] = whMouth(false, t);
+  if (sing) {
+    for (let i = 0; i < 5; i++) {
+      const p = (t * 0.45 + i / 5) % 1, x = mx - 30 - p * 120 + 20 * Math.sin(t * 2 + i * 2), y = my - 60 - p * 170;
+      ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * 0.95; whNote(ctx, x, y, 11, ['#FFE36B', '#9FE0FF', '#FFB3CF'][i % 3], 0.25 * Math.sin(t * 2 + i), i % 2 === 0); ctx.restore();
+    }
+  }
+  const sl = whSleep(t);
+  if (sl > 0.5) for (let i = 0; i < 3; i++) { const p = ((t - T.end) / 2.4 + i / 3) % 1; if (p < 0) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * prog(sl, 0.5, 1); otext(ctx, 'z', APOS[0] + 40 * ASC + p * 70, APOS[1] - 230 * ASC - p * 130, 34 + p * 26, C.white); ctx.restore(); }
   ctx.restore();
 }

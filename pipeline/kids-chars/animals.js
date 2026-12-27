@@ -1201,4 +1201,67 @@ function giraffe(ctx, x, y, s, st = {}) {   // young giraffe seen from the front
   ctx.restore();
 }
 function lerpEl(a, b, k) { return a + (b - a) * k; }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe };
+function whFluke(ctx, col, sw) {   // humpback tail flukes, notch at (0, 0), lobes spread up and out
+  aShape(ctx, () => { ctx.moveTo(0, 6); ctx.bezierCurveTo(-18, -8, -52, -30, -78, -26); ctx.bezierCurveTo(-66, -10, -40, 10, -8, 18); ctx.quadraticCurveTo(0, 22, 8, 18); ctx.bezierCurveTo(40, 10, 66, -10, 78, -26); ctx.bezierCurveTo(52, -30, 18, -8, 0, 6); ctx.closePath(); }, col, sw);
+}
+function whale(ctx, x, y, s, st = {}) {   // small round blue baby humpback whale in the sea, facing left, seen 3/4 from the front: y = water line; long white flippers, throat grooves, little head bumps, tail flukes up behind; st.spout = water spout, st.rock tilts it on the waves, st.mama = bigger grown-up colours, st.flip faces right, st.sleep
+  const t = st.t || 0, n = st.night || 0, w = st.wave || 0, sleep = st.sleep || 0, hop = st.hop || 0, mama = st.mama ? 1 : 0;
+  const skin = aMix(mama ? '#4F86CF' : '#6FB0EE', mama ? '#3D5FA8' : '#5878C8', n * 0.55), skinD = aMix(mama ? '#3A6CB4' : '#4E92DA', mama ? '#2E4A8E' : '#4060AE', n * 0.55);
+  const belly = aMix('#E4F4FF', '#BFCBEE', n * 0.5), fin = aMix('#D6EEFF', '#A9B9E6', n * 0.5);
+  const water = aMix('#3FA9DD', '#22357A', n * 0.75), waterL = aMix('#8FD6F5', '#4A5FA8', n * 0.7);
+  const rock = (st.rock || 0) + 0.04 * Math.sin(t * 1.6) + 0.05 * sleep;
+  ctx.save(); ctx.translate(x + (st.dx || 0) * s, y - hop * 26 * s); ctx.scale(s * (st.flip ? -1 : 1), s); ctx.rotate(rock);
+  // tail stock rising out of the water behind, flukes swishing up
+  const sw = 0.18 * Math.sin(t * 1.8 + 0.6) * (1 - 0.6 * sleep);
+  aShape(ctx, () => { ctx.moveTo(118, 8); ctx.quadraticCurveTo(206, 6, 238, -62); ctx.lineTo(258, -52); ctx.quadraticCurveTo(232, 28, 124, 38); ctx.closePath(); }, skinD, 5);
+  ctx.save(); ctx.translate(248, -60); ctx.rotate(-0.35 + sw); whFluke(ctx, skinD, 5); ctx.restore();
+  // far flipper (behind the body)
+  ctx.save(); ctx.translate(96, -46); ctx.rotate(-0.5 - 0.25 * w * Math.sin(t * 6 + 1)); aShape(ctx, () => ctx.ellipse(34, 8, 46, 15, 0.35, 0, ATAU), fin, 5); ctx.restore();
+  // body: a big round head-and-back rising out of the water
+  const body = () => { ctx.moveTo(-156, 30); ctx.bezierCurveTo(-176, -70, -128, -204, -12, -208); ctx.bezierCurveTo(96, -212, 156, -126, 150, -30); ctx.lineTo(148, 30); ctx.closePath(); };
+  aShape(ctx, body, skin);
+  ctx.save(); ctx.beginPath(); body(); ctx.clip();
+  // pale throat with grooves
+  ctx.fillStyle = belly; ctx.beginPath(); ctx.ellipse(-44, 2, 118, 64, -0.05, 0, ATAU); ctx.fill();
+  ctx.strokeStyle = aMix('#A9CBEB', '#8090C8', n * 0.5); ctx.lineWidth = 4; ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-138 + i * 6, -14 + i * 13); ctx.quadraticCurveTo(-40, -4 + i * 15, 48 - i * 8, -18 + i * 13); ctx.stroke(); }
+  // shine on the head
+  ctx.fillStyle = 'rgba(255,255,255,0.33)'; ctx.beginPath(); ctx.ellipse(-30, -182, 46, 14, -0.12, 0, ATAU); ctx.fill();
+  ctx.restore();
+  ctx.beginPath(); body(); ctx.lineWidth = 6; ctx.strokeStyle = A_INK; ctx.lineJoin = 'round'; ctx.stroke();
+  // little knobbly bumps on the head (humpbacks have them)
+  for (const [bx, by, br] of [[-108, -150, 7], [-84, -176, 8], [-54, -192, 7], [-120, -122, 6], [-26, -200, 6]]) aShape(ctx, () => ctx.arc(bx, by, br, 0, ATAU), skinD, 3);
+  // blowhole
+  ctx.fillStyle = A_INK; ctx.beginPath(); ctx.ellipse(10, -204, 9, 4, 0.05, 0, ATAU); ctx.fill();
+  // face
+  const sl = Math.max(sleep > 0.5 ? 1 : 0, st.blink || 0);
+  ctx.save(); ctx.translate(-62, -116); aEyes(ctx, 34, 0, mama ? 12 : 14, { ...st, blink: sl });
+  if (mama) { ctx.strokeStyle = A_INK; ctx.lineWidth = 4; ctx.lineCap = 'round'; for (const d of [-1, 1]) for (let k = 0; k < 3; k++) { const a = -2.2 + k * 0.4 + (d > 0 ? 0 : 0); ctx.beginPath(); ctx.moveTo(d * 34 + Math.cos(a) * 14 * d, Math.sin(a) * 14 - 2); ctx.lineTo(d * 34 + Math.cos(a) * 22 * d, Math.sin(a) * 22 - 4); ctx.stroke(); } }
+  aCheeks(ctx, 54, 26, 12); ctx.restore();
+  aMouth(ctx, -62, -76, mama ? 18 : 20, st.open || 0);
+  // near flipper: long and pale, waves hello
+  ctx.save(); ctx.translate(-118, -34); ctx.rotate(0.55 - 1.0 * w * (0.6 + 0.4 * Math.sin(t * 9)) + 0.08 * Math.sin(t * 2)); aShape(ctx, () => ctx.ellipse(-30, 30, 17, 54, 0.6, 0, ATAU), fin, 5);
+  ctx.fillStyle = aMix('#B9DBF5', '#8E9FD6', n * 0.5); for (const [px, py] of [[-46, 52], [-30, 30], [-16, 10]]) { ctx.beginPath(); ctx.arc(px, py, 4, 0, ATAU); ctx.fill(); }
+  ctx.restore();
+  // water spout from the blowhole
+  const sp = st.spout || 0;
+  if (sp > 0.01) {
+    ctx.save(); ctx.translate(10, -210); ctx.globalAlpha = Math.min(1, sp * 1.5);
+    const h = 100 * sp;
+    aShape(ctx, () => { ctx.moveTo(-8, 0); ctx.quadraticCurveTo(-4, -h * 0.6, -10, -h); ctx.lineTo(10, -h); ctx.quadraticCurveTo(4, -h * 0.6, 8, 0); ctx.closePath(); }, waterL, 3.5);
+    for (const [dx, dy, r] of [[-28, -h - 6, 15], [0, -h - 18, 18], [28, -h - 6, 15], [-44, -h + 18, 10], [44, -h + 18, 10]]) aShape(ctx, () => ctx.arc(dx * (0.6 + 0.4 * sp), dy, Math.max(0.5, r * sp), 0, ATAU), waterL, 3.5);
+    ctx.restore();
+  }
+  ctx.restore();
+  // waves in front at the water line (they stay level)
+  ctx.save(); ctx.translate(x + (st.dx || 0) * s, y); ctx.scale(s, s);
+  const crest = () => { ctx.moveTo(-190, 16); for (let i = 0; i < 9; i++) { const xx = -190 + i * 420 / 9, yy = (i === 8 ? 16 : -2 + 6 * Math.sin(t * 2.4 + (i + 1) * 1.3)); ctx.quadraticCurveTo(xx + 210 / 9, -16 + 5 * Math.sin(t * 2.4 + i * 1.3), xx + 420 / 9, yy); } };
+  const wg = ctx.createLinearGradient(0, -10, 0, 80); wg.addColorStop(0, water); wg.addColorStop(0.55, water); wg.addColorStop(1, 'rgba(63,169,221,0)');
+  ctx.beginPath(); crest(); ctx.quadraticCurveTo(20, 100, -190, 16); ctx.closePath(); ctx.fillStyle = wg; ctx.fill();
+  ctx.beginPath(); crest(); ctx.lineWidth = 5; ctx.strokeStyle = A_INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.beginPath(); crest(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.stroke();
+  ctx.strokeStyle = waterL; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) { const xx = -130 + i * 70 + 10 * Math.sin(t * 1.3 + i); ctx.beginPath(); ctx.moveTo(xx, 24 + (i % 2) * 8); ctx.lineTo(xx + 30, 24 + (i % 2) * 8); ctx.stroke(); }
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe, whale };
