@@ -1,0 +1,51 @@
+{
+ "key": "whale",
+ "animal": "little whale (small round blue baby humpback whale with a friendly smile)",
+ "topic": "singing whales",
+ "tag": "LITTLE WHALE",
+ "title": "Little Whale's Song",
+ "long_title": "Little Whale's Song 🐋🌊 How Do Whales Talk to Each Other? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "How Do Whales Talk to Each Other? 🌊🐋 Little Whale and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "Bedtime",
+  "All Songs"
+ ],
+ "fact": "Whales talk to each other with long songs and calls that travel very far through the water.",
+ "scene_idea": "A calm moonlit ocean: the little whale sings and soft glowing sound waves travel through the water to Mama whale far away, who sings back; they swim together and rock gently on the waves.",
+ "lyrics": {
+  "kara1": [
+   "Little Whale in the deep blue sea,",
+   "how do you talk to your family?"
+  ],
+  "animal1": [
+   "Maybe I write them a bubble note,",
+   "or send a letter on a little boat!"
+  ],
+  "kara2": [
+   "You sing long songs that travel far,",
+   "through the water, wherever they are!"
+  ],
+  "animal2": [
+   "I'll sing to Mama, soft and low,",
+   "goodnight, waves, rocking slow!"
+  ],
+  "all": [
+   "Ooo, ooo, hear the whale song,",
+   "floating, floating all night long,",
+   "deep and gentle, soft and slow,",
+   "the ocean rocks us to and fro."
+  ],
+  "all2": [
+   "Ooo, ooo, hear the whale song,",
+   "floating, floating all night long,",
+   "deep and gentle, soft and slow,",
+   "the ocean rocks us to and fro."
+  ],
+  "outro": [
+   "Ooo, ooo, goodnight!"
+  ]
+ },
+ "note": "Sung as written (ElevenMusic take A, \"Lullaby of the Ocean Moon\"); long intro (first words ~20 s); the outro is followed by extra \"The ocean rocks us to and fro\" repeats (~177-195 s); long song (186 s). Whisper looped on the first minute; verses 1-2 were confirmed with a second pass.",
+ "added": "2026-12-17"
+}
