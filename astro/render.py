@@ -113,7 +113,9 @@ class Film:
     def frame(self, t):
         s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(s)
         drift = 8 * math.sin(t / 9)
-        c.set_source_surface(self.bg, drift, 0); c.paint()
+        c.set_source_surface(self.bg, drift, 0)
+        c.get_source().set_extend(cairo.EXTEND_REFLECT)  # no empty strip at the edge while drifting
+        c.paint()
         for x, y, r, ph in self.twinkle:
             a = 0.5 + 0.5 * math.sin(t * 2.3 + ph)
             g = cairo.RadialGradient(x + drift, y, 0, x + drift, y, r * 5); g.add_color_stop_rgba(0, 1, 0.97, 0.85, 0.5 * a); g.add_color_stop_rgba(1, 1, 1, 1, 0)
