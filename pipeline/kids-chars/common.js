@@ -59,7 +59,7 @@ function lyrics(ctx, t, u) {
       const w = L.words[wd.i];
       const sung = t >= w.t0 - 0.04, cur = sung && t <= w.t1 + 0.05;
       const pop = sung ? springU(u, U(w.t0 - 0.04), SPRING.bouncy) : 0;
-      const sc = 1 + 0.14 * bump(t, (w.t0 + w.t1) / 2, (w.t1 - w.t0) / 2 + 0.12) * pop;
+      const sc = 1 + Math.min(0.14, 44 / Math.max(1, wd.wid)) * bump(t, (w.t0 + w.t1) / 2, (w.t1 - w.t0) / 2 + 0.12) * pop;   // long words (cock-a-doodle-doo) grow less so they never touch their neighbours
       const dy = (1 - inK) * 50 - outK * 40 - 9 * bump(t, w.t0 + 0.06, 0.18);
       ctx.save(); ctx.globalAlpha = al; ctx.translate(wd.x + wd.wid / 2, wd.y + dy); ctx.scale(sc, sc);
       otext(ctx, wd.w, 0, 0, lay.size, cur ? hc : sung ? C.white : 'rgba(255,255,255,0.78)');

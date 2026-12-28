@@ -23,6 +23,34 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  rooster: {
+    animal: 'rooster', tag: 'LITTLE ROOSTER', color: '#FFA36B', get title() { return M.FORMAT.portrait ? [['Little', 'Rooster'], ['and the'], ['Morning', 'Sun']] : [['Little', 'Rooster'], ['and the', 'Morning Sun']]; },
+    pos16: [1312, 975], s16: 0.95, pos9: [700, 1640], s9: 0.8, bye: 'Doodle-doo, goodnight!',
+    groundExtra(ctx, t, n) { roGround(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = RO_T(), [px, py, k] = roPos(t), [ax, ay] = APOS, m = roMove(t);
+      st.dx = px - ax; st.dy = py - ay; st.sc = k;
+      st.crow = roCrowK(t);
+      st.clock = roClockK(t, u); st.clockA = t * 5;
+      const inFlight = m > 0.02 && m < 0.98;
+      st.wave = inFlight ? 1 : Math.max(sc === 'animal' || sc === 'all' ? 0.2 : 0.04, 0.7 * hopOn(allWords(/^(party|play)/i), t, 0.8));
+      st.hop = inFlight || st.crow > 0.3 ? 0 : 0.4 * hopOn(allWords(/^(proud|loud|cows?|everyone)/i), t, 0.4);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) st.look = -0.8;
+      else if (st.clock > 0.3) st.look = 0;
+      else st.look = -0.6;
+      st.sleep = roSleep(t); st.sit = prog(st.sleep, 0.2, 0.7);
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.wave = 0; }
+    },
+    lookAt(t, u) {
+      const G = RO_GEO(), g = RO_T(), [x, y, k] = roPos(t);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) return [G.bubble[0], G.bubble[1]];
+      if (T.kara2 && t > g.tCrow - 0.9 && t < g.A2.t0 + 0.5) return [G.kbubble[0], G.kbubble[1]];
+      if (T.kara2 && t > g.tBody - 0.3 && t < g.tCrow) return [x, y - 80 * ASC];
+      return [x, y - 190 * ASC * k];
+    },
+    sky(ctx, t, u, pan) { roSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { roFore(ctx, t, u, pan); },
+  },
   whale: {
     animal: 'whale', tag: 'LITTLE WHALE', color: '#8FD3FF', get title() { return M.FORMAT.portrait ? [['Little', 'Whale\u2019s'], ['Song']] : [['Little', 'Whale\u2019s', 'Song']]; },
     pos16: [1380, 960], s16: 0.95, pos9: [760, 1700], s9: 0.78, bye: 'Ooo, ooo, goodnight!', noFlowers: true, noButterflies: true,
@@ -3711,5 +3739,262 @@ function whFore(ctx, t, u, pan) {   // music notes when the little whale sings, 
   }
   const sl = whSleep(t);
   if (sl > 0.5) for (let i = 0; i < 3; i++) { const p = ((t - T.end) / 2.4 + i / 3) % 1; if (p < 0) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * prog(sl, 0.5, 1); otext(ctx, 'z', APOS[0] + 40 * ASC + p * 70, APOS[1] - 230 * ASC - p * 130, 34 + p * 26, C.white); ctx.restore(); }
+  ctx.restore();
+}
+// ---------------------------------------------------------------- rooster: Little Rooster and the Morning Sun
+// A farm: red barn on the right, a wooden fence behind the little rooster. Kara asks why he sings so loud; his guess
+// (calling the cows to play, a party for the sun) pops up in a bubble; Kara explains the body clock: a glowing clock
+// lights up on his tummy and a sunrise picture shows him crowing at dawn. At "night" he flutters up onto a fence post,
+// the moon rises, he crows the choruses from the post and falls asleep there under the stars.
+const RO_GEO = () => (M.FORMAT.portrait
+  ? { barn: [760, 1520, 0.8], fence: [430, 1080, 1440], post: [900, 1430], bubble: [560, 1100, 140, [[720, 1380, 13], [670, 1300, 20]]],
+      kbubble: [560, 1100, 150, [[380, 1380, 13], [430, 1300, 20]]], label: [540, 880], fact: [540, 900], moon: [860, 640, 54] }
+  : { barn: [1790, 872, 1.0], fence: [990, 1640, 830], post: [1562, 772], bubble: [985, 448, 138, [[1222, 640, 13], [1150, 575, 20]]],
+      kbubble: [985, 440, 150, [[640, 640, 13], [720, 580, 20]]], label: [860, 690], fact: [860, 640], moon: [1690, 345, 56] });
+let _rot = null;
+function RO_T() {   // when the key words are sung
+  if (_rot) return _rot;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const K1 = T.kara1 || { t0: 15, t1: 25 }, A1 = T.animal1 || { t0: K1.t1 + 4, t1: K1.t1 + 12 }, K2 = T.kara2 || { t0: A1.t1 + 6, t1: A1.t1 + 16, lines: [] }, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 10 };
+  const AL = T.all || { t0: A2.t1 + 6, t1: A2.t1 + 20 };
+  const tCows = f('animal1', /^cow/i) ?? A1.t0 + 1.5, tSun = f('animal1', /^sun/i) ?? A1.t1 - 2, tParty = f('animal1', /^party/i) ?? tSun + 0.8;
+  const tBody = f('kara2', /^body/i) ?? K2.t0 + 0.4, tCrow = f('kara2', /^crow/i) ?? K2.t0 + 4, tWake = f('kara2', /^wake/i) ?? tCrow + 0.6, tDay = f('kara2', /^day/i) ?? tWake + 1.2;
+  const tNight = f('animal2', /^night/i) ?? A2.t0 + 0.6, tSunrise = f('animal2', /^sunrise/i) ?? A2.t1 - 1, tCrow2 = f('animal2', /^crow/i) ?? tSunrise - 1;
+  const tPerch = tNight + 0.4;
+  const cocks = allWords(/^cock/i).map((w) => w.t0).filter((x) => x > A2.t1);
+  const moons = allWords(/^moon/i).map((w) => w.t0);
+  return (_rot = { K1, A1, K2, A2, AL, tCows, tSun, tParty, tBody, tCrow, tWake, tDay, tNight, tSunrise, tCrow2, tPerch, cocks, moons });
+}
+const roA2 = () => (LINES.find((L) => L.section === 'all2') || T.outro || T.all).t0;
+function roMove(t) { const g = RO_T(); return E.inOutSine(prog(t, g.tPerch, g.tPerch + 1.1)); }
+function roPos(t) {   // rooster feet on screen (before the end pan) and its scale factor
+  const [ax, ay] = APOS, [px, py] = RO_GEO().post, m = roMove(t);
+  return [lerp(ax, px, m), lerp(ay, py, m) - 170 * ASC * Math.sin(Math.PI * m), lerp(1, 0.86, m)];
+}
+function roCrowK(t) {   // how much he is crowing: once at the start, on "crow"/"wake" in Kara's answer, on every "cock-a-doodle-doo" in the choruses
+  const g = RO_T(), sl = roSleep(t);
+  let k = bump(t, Math.min(4.2, g.K1.t0 - 2), 0.9);
+  k = Math.max(k, bump(t, g.tCrow + 0.35, 0.5), bump(t, g.tWake + 0.4, 0.55), 0.7 * bump(t, g.tCrow2 + 0.3, 0.45));
+  for (const c of g.cocks) { const out = T.outro && c > T.outro.t0 - 0.2 ? 0.55 : 1; k = Math.max(k, out * clamp(prog(t, c - 0.15, c + 0.1) * (1 - prog(t, c + 1.7, c + 2.1)))); }
+  return k * (1 - sl);
+}
+function roSleep(t) { return T.outro ? prog(t, T.outro.t0 + 2.6, T.end + 0.8) : prog(t, T.end + 0.2, T.end + 1.4); }
+function roClockK(t, u) {   // the body clock on the tummy: in Kara's answer, and again on "sunrise"
+  const g = RO_T();
+  const a = springU(u, U(g.tBody) - 0.1, SPRING.bouncy) * (1 - prog(t, g.tCrow - 0.2, g.tCrow + 0.3));
+  const b = springU(u, U(g.tSunrise) - 0.1, SPRING.bouncy) * (1 - prog(t, g.tSunrise + 2.2, g.tSunrise + 2.8));
+  return Math.max(a, b);
+}
+function roBeak(t) {   // where the beak is on screen (before the pan)
+  const [x, y, k] = roPos(t), s = ASC * k, cr = roCrowK(t);
+  return [x, y - (182 + 14 * cr) * s];
+}
+function roBubble(ctx, bx, by, r, q, tails) {   // white cloud-shaped thought bubble with trailing dots
+  for (const [qx, qy, rr] of tails) aShape(ctx, () => ctx.arc(lerp(bx, qx, q), lerp(by, qy, q), Math.max(0.5, rr * q), 0, TAU), '#FFFFFF', 4);
+  ctx.fillStyle = C.ink; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.8, by + Math.sin(ang) * r * 0.56, Math.max(0.5, r * 0.42 + 3), 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#FFFFFF'; for (let j = 0; j < 8; j++) { const ang = j * TAU / 8; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * r * 0.8, by + Math.sin(ang) * r * 0.56, Math.max(0.5, r * 0.42 - 3), 0, TAU); ctx.fill(); }
+  ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.98), Math.max(0.5, r * 0.72), 0, 0, TAU); ctx.fill();
+}
+function roCow(ctx, x, y, s, t, hop) {   // a little black-and-white cow seen from the front, jumping for joy
+  ctx.save(); ctx.translate(x, y - hop * 40 * s); ctx.scale(s, s); ctx.rotate(0.12 * hop * Math.sin(t * 9));
+  ctx.strokeStyle = A_INK; ctx.lineCap = 'round';
+  for (const d of [-1, 1]) { ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(d * 30, -40); ctx.lineTo(d * (34 + 10 * hop), -2); ctx.stroke(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = A_INK; }
+  aShape(ctx, () => ctx.ellipse(0, -70, 62, 48, 0, 0, TAU), '#FFFFFF', 5);
+  ctx.fillStyle = '#2E3360'; ctx.beginPath(); ctx.ellipse(-30, -80, 18, 14, 0.4, 0, TAU); ctx.ellipse(34, -58, 14, 11, -0.3, 0, TAU); ctx.fill();
+  for (const d of [-1, 1]) { aShape(ctx, () => ctx.ellipse(d * 56, -148, 22, 11, d * 0.4, 0, TAU), '#FFFFFF', 4); aShape(ctx, () => { ctx.moveTo(d * 22, -168); ctx.quadraticCurveTo(d * 30, -192, d * 40, -196); ctx.quadraticCurveTo(d * 38, -180, d * 32, -164); ctx.closePath(); }, '#FFE6A8', 3.5); }
+  aShape(ctx, () => ctx.ellipse(0, -140, 44, 42, 0, 0, TAU), '#FFFFFF', 5);
+  ctx.fillStyle = '#2E3360'; ctx.beginPath(); ctx.ellipse(22, -158, 14, 12, 0.3, 0, TAU); ctx.fill();
+  aShape(ctx, () => ctx.ellipse(0, -112, 30, 20, 0, 0, TAU), '#FFB3C7', 4);
+  ctx.fillStyle = A_INK; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 10, -112, 4, 0, TAU); ctx.fill(); }
+  aEyes(ctx, 18, -146, 8, { look: 0.2 });
+  ctx.restore();
+}
+function roSunFace(ctx, x, y, r, t, hat) {   // a smiling sun with rays, optionally wearing a party hat
+  ctx.save(); ctx.translate(x, y);
+  ctx.strokeStyle = '#FFB830'; ctx.lineWidth = r * 0.16; ctx.lineCap = 'round';
+  for (let i = 0; i < 10; i++) { const a = i * TAU / 10 + t * 0.6; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 1.25, Math.sin(a) * r * 1.25); ctx.lineTo(Math.cos(a) * r * 1.6, Math.sin(a) * r * 1.6); ctx.stroke(); }
+  aShape(ctx, () => ctx.arc(0, 0, r, 0, TAU), '#FFD84A', 4);
+  cuteFace(ctx, r, { open: 0.25 + 0.2 * Math.sin(t * 5) });
+  if (hat > 0.01) {
+    ctx.save(); ctx.translate(r * 0.25, -r * 0.82); ctx.rotate(0.3); ctx.scale(hat, hat);
+    aShape(ctx, () => { ctx.moveTo(-r * 0.5, 0); ctx.lineTo(0, -r * 1.2); ctx.lineTo(r * 0.5, 0); ctx.closePath(); }, '#FF6FA8', 3.5);
+    ctx.fillStyle = '#FFFFFF'; for (const k of [0.25, 0.55]) { ctx.beginPath(); ctx.arc(0, -r * 1.2 * k, r * 0.08, 0, TAU); ctx.fill(); }
+    aShape(ctx, () => ctx.arc(0, -r * 1.22, r * 0.14, 0, TAU), '#9BE7FF', 3);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function roFence(ctx, n) {   // wooden fence behind the rooster, from behind Kara's cloud to the barn
+  const [x0, x1, y0] = RO_GEO().fence, P = M.FORMAT.portrait, wood = mixh('#C8935C', '#4A4470', n * 0.7), dark = mixh('#9A6A40', '#3A3560', n * 0.7);
+  for (const ry of [y0 - 10, y0 + 36]) aShape(ctx, () => ctx.rect(x0 - 40, ry, x1 - x0 + 60, 18), wood, 4);
+  const [px] = RO_GEO().post;
+  for (let x = x0; x <= x1 + 1; x += P ? 150 : 143) {
+    const tall = Math.abs(x - px) < 40, top = y0 - (tall ? 58 : 50);
+    aShape(ctx, () => { ctx.moveTo(x - 17, y0 + 110); ctx.lineTo(x - 17, top + 8); ctx.quadraticCurveTo(x, top - 6, x + 17, top + 8); ctx.lineTo(x + 17, y0 + 110); ctx.closePath(); }, wood, 4);
+    ctx.strokeStyle = dark; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 5, top + 20); ctx.lineTo(x - 5, top + 60); ctx.stroke();
+  }
+}
+function roBarn(ctx, t, n) {   // a red barn with white trim, hay-loft window and big X door
+  const [bx, by, bs] = RO_GEO().barn, dim = (c) => mixh(c, '#2E3C6E', n * 0.62);
+  ctx.save(); ctx.translate(bx, by); ctx.scale(bs, bs);
+  aShape(ctx, () => { ctx.moveTo(-200, 10); ctx.lineTo(-200, -220); ctx.lineTo(0, -350); ctx.lineTo(200, -220); ctx.lineTo(200, 10); ctx.closePath(); }, dim('#D9484A'), 6);
+  ctx.strokeStyle = dim('#B83A40'); ctx.lineWidth = 3; for (let x = -170; x < 200; x += 34) { ctx.beginPath(); ctx.moveTo(x, -200 - (170 - Math.abs(x)) * 0.0); ctx.lineTo(x, 0); ctx.stroke(); }
+  // roof
+  aShape(ctx, () => { ctx.moveTo(-232, -206); ctx.lineTo(0, -372); ctx.lineTo(232, -206); ctx.lineTo(214, -192); ctx.lineTo(0, -344); ctx.lineTo(-214, -192); ctx.closePath(); }, dim('#6E4E7A'), 5);
+  // hay-loft window with a little hay
+  aShape(ctx, () => ctx.rect(-40, -270, 80, 64), dim('#FFF3DC'), 5);
+  ctx.fillStyle = dim('#F2C45A'); ctx.beginPath(); ctx.moveTo(-34, -212); ctx.quadraticCurveTo(0, -246, 34, -212); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-40, -270); ctx.lineTo(40, -206); ctx.moveTo(40, -270); ctx.lineTo(-40, -206); ctx.stroke();
+  // big door with white X trim
+  aShape(ctx, () => ctx.rect(-110, -150, 220, 160), dim('#B83A40'), 5);
+  ctx.strokeStyle = dim('#FFF3DC'); ctx.lineWidth = 12; ctx.lineCap = 'butt';
+  ctx.strokeRect(-104, -144, 208, 148); ctx.beginPath(); ctx.moveTo(0, -150); ctx.lineTo(0, 8);
+  for (const d of [-1, 1]) { ctx.moveTo(d * 104, -144); ctx.lineTo(0, 4); ctx.moveTo(d * 104, 4); ctx.lineTo(0, -144); }
+  ctx.stroke();
+  ctx.strokeStyle = dim('#FFF3DC'); ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(-200, -214); ctx.lineTo(0, -342); ctx.lineTo(200, -214); ctx.stroke();
+  // a warm lamp over the door at night
+  if (n > 0.3) { ctx.save(); ctx.translate(0, -176); aGlow(ctx, 30, '255,220,140', 0.6 * prog(n, 0.3, 0.8)); ctx.restore(); }
+  aShape(ctx, () => ctx.arc(0, -176, 12, 0, TAU), mixh('#FFE9A8', '#FFE08A', n), 4);
+  ctx.restore();
+}
+function roGround(ctx, t, n) {   // behind the rooster: the barn and the fence (a hay bale and two sunflowers by the fence)
+  if (KEY !== 'rooster') return;
+  const P = M.FORMAT.portrait, [x0, x1, y0] = RO_GEO().fence;
+  roBarn(ctx, t, n);
+  roFence(ctx, n);
+  // hay bale leaning on the fence
+  const hx = P ? 500 : 1070, hy = P ? 1205 : 935;
+  aShape(ctx, () => { ctx.moveTo(hx - 70, hy); ctx.lineTo(hx - 64, hy - 70); ctx.quadraticCurveTo(hx, hy - 84, hx + 64, hy - 70); ctx.lineTo(hx + 70, hy); ctx.closePath(); }, mixh('#F2C45A', '#5C5470', n * 0.7), 5);
+  ctx.strokeStyle = mixh('#C99A30', '#45405C', n * 0.7); ctx.lineWidth = 3; for (const k of [-36, 0, 36]) { ctx.beginPath(); ctx.moveTo(hx + k, hy - 74); ctx.lineTo(hx + k * 1.05, hy - 4); ctx.stroke(); }
+  // two sunflowers that open by day and droop at night
+  for (const [sx, sy, sh] of (P ? [[310, 1160, 150]] : [[1205, 905, 150], [1660, 905, 130]])) {
+    const droop = n * 0.5, hx2 = sx + 10 * droop * 4, hy2 = sy - sh + 18 * droop;
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(sx, sy + 10); ctx.quadraticCurveTo(sx - 6, sy - sh * 0.5, hx2, hy2); ctx.stroke();
+    ctx.strokeStyle = mixh('#5DB55A', '#2E4E6E', n * 0.7); ctx.lineWidth = 5; ctx.stroke();
+    aShape(ctx, () => ctx.ellipse(sx - 22, sy - sh * 0.45, 20, 9, 0.5, 0, TAU), mixh('#6CC760', '#2E4E6E', n * 0.7), 3.5);
+    ctx.save(); ctx.translate(hx2, hy2); ctx.rotate(0.15 * Math.sin(t * 1.5 + sx) + droop * 0.6);
+    for (let k = 0; k < 12; k++) { const a = k * TAU / 12; aShape(ctx, () => ctx.ellipse(Math.cos(a) * 30, Math.sin(a) * 30, 18 * (1 - 0.3 * droop), 8, a, 0, TAU), mixh('#FFD23F', '#7A6A70', n * 0.65), 3); }
+    aShape(ctx, () => ctx.arc(0, 0, 22, 0, TAU), mixh('#8A5A34', '#3E3550', n * 0.6), 4);
+    ctx.restore();
+  }
+}
+function roSky(ctx, t, u, pan) {   // the moon, the rooster's guess bubble, Kara's sunrise picture, the labels and the fact
+  if (KEY !== 'rooster') return;
+  const P = M.FORMAT.portrait, G = RO_GEO(), dy = pan * H * 0.9, n = nightK(t), g = RO_T(), a2 = roA2();
+  // moon: rises with the night, glows on "moon", stays in the sky for the end card
+  if (n > 0.02) {
+    const [mx, my, mr] = G.moon, yy = skyY(my, pan) + 80 * (1 - n), gl = Math.max(0, ...g.moons.map((m) => bump(t, m + 0.4, 1.0)));
+    ctx.save(); ctx.globalAlpha = n; ctx.translate(mx, yy); aGlow(ctx, mr * (1 + 0.4 * gl), '255,246,200', 0.35 + 0.35 * gl);
+    aShape(ctx, () => ctx.arc(0, 0, mr, 0, TAU), '#FFF3C4', 0.01);
+    ctx.fillStyle = 'rgba(230,215,160,0.6)'; for (const [cx, cy, cr] of [[-0.3, -0.2, 0.18], [0.25, 0.25, 0.13], [0.2, -0.35, 0.09]]) { ctx.beginPath(); ctx.arc(cx * mr, cy * mr, cr * mr, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  if (!T.kara2) return;
+  // the rooster's guess: calling the cows to play, a party day for the sun
+  {
+    const q = springU(u, U(g.A1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, g.A1.t1 + 0.8, g.A1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = G.bubble, r = R0 * q, cs = r / 138;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      roBubble(ctx, bx, by, r, q, tails);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.9), Math.max(0.5, r * 0.64), 0, 0, TAU); ctx.clip();
+      ctx.translate(bx, by); ctx.scale(cs, cs);
+      const sg = ctx.createLinearGradient(0, -90, 0, 90); sg.addColorStop(0, '#9FDCFF'); sg.addColorStop(1, '#D8F3FF'); ctx.fillStyle = sg; ctx.fillRect(-140, -100, 280, 200);
+      ctx.fillStyle = '#86CF7E'; ctx.beginPath(); ctx.moveTo(-150, 100); ctx.lineTo(-150, 40); ctx.quadraticCurveTo(0, 14, 150, 36); ctx.lineTo(150, 100); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.stroke();
+      // the cow comes bouncing in on "cows" and keeps jumping to the beat
+      const kc = springU(u, U(g.tCows) - 0.2, SPRING.bouncy);
+      if (kc > 0.01) roCow(ctx, -44, 66, 0.42 * kc, t, Math.abs(Math.sin(TAU * u / 2)));
+      // the sun puts on a party hat on "sun"; confetti on "party"
+      const ks = springU(u, U(g.tSun) - 0.3, SPRING.bouncy);
+      if (ks > 0.01) roSunFace(ctx, 56, -30, 28 * ks, t, springU(u, U(g.tParty) - 0.2, SPRING.bouncy));
+      const kp = prog(t, g.tParty - 0.1, g.tParty + 2.4);
+      if (kp > 0) for (let i = 0; i < 16; i++) {
+        const p = (kp * 1.3 + hash01(i, 931) * 0.6) % 1, x = -120 + 240 * hash01(i, 932) + 14 * Math.sin(t * 3 + i), y = -96 + p * 190, c = ['#FF6FA8', '#FFD84A', '#7FE3FF', '#8BE08A'][i % 4];
+        ctx.save(); ctx.translate(x, y); ctx.rotate(t * 4 + i); ctx.fillStyle = c; ctx.fillRect(-5, -3, 10, 6); ctx.restore();
+      }
+      // a tiny rooster crowing at the edge
+      rooster(ctx, 96, 92, 0.24, { t, crow: 0.5 + 0.5 * Math.sin(t * 3), look: -0.5 });
+      ctx.restore();
+      ctx.restore();
+    }
+  }
+  // Kara's answer: the sunrise picture. Dark early sky, the sun peeks over the hill, the little rooster crows: wake up!
+  {
+    const q = springU(u, U(g.tCrow) - 0.9, SPRING.bouncy) * (1 - prog(t, g.A2.t0 + 0.3, g.A2.t0 + 1.0));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = G.kbubble, r = R0 * q, cs = r / 150;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      roBubble(ctx, bx, by, r, q, tails);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.9), Math.max(0.5, r * 0.64), 0, 0, TAU); ctx.clip();
+      ctx.translate(bx, by); ctx.scale(cs, cs);
+      const rise = E.outCubic(prog(t, g.tCrow - 0.6, g.tWake + 0.6));
+      const sg = ctx.createLinearGradient(0, -100, 0, 100); sg.addColorStop(0, mixh('#3A3A8E', '#7FC8FF', rise)); sg.addColorStop(0.7, mixh('#8E5AA8', '#FFD9A0', rise)); sg.addColorStop(1, mixh('#E0708A', '#FFF0C0', rise));
+      ctx.fillStyle = sg; ctx.fillRect(-150, -110, 300, 220);
+      // fading stars
+      for (let i = 0; i < 7; i++) { ctx.globalAlpha = Math.min(1, q) * (1 - rise); star5(ctx, -120 + i * 38, -70 + 30 * hash01(i, 941), 5, '#FFF4C7', i); }
+      ctx.globalAlpha = Math.min(1, q);
+      // the sun climbing over the hill, rays turning
+      const sy = lerp(70, -10, rise);
+      ctx.save(); ctx.translate(20, sy); aGlow(ctx, 40, '255,220,120', 0.7 * rise); ctx.restore();
+      roSunFace(ctx, 20, sy, 36, t, 0);
+      ctx.fillStyle = mixh('#3E6A5E', '#86CF7E', rise); ctx.beginPath(); ctx.moveTo(-160, 110); ctx.lineTo(-160, 36); ctx.quadraticCurveTo(10, 4, 160, 40); ctx.lineTo(160, 110); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.stroke();
+      // a fence post with the little rooster crowing on top
+      aShape(ctx, () => ctx.rect(-104, 14, 22, 80), mixh('#7A5A50', '#C8935C', rise), 3.5);
+      const cr = clamp(Math.max(bump(t, g.tCrow + 0.35, 0.6), bump(t, g.tWake + 0.4, 0.7), 0.6 * bump(t, g.tDay + 0.3, 0.5)));
+      rooster(ctx, -93, 16, 0.3, { t, crow: cr, look: 0.5, night: 0.6 * (1 - rise) });
+      // little sound waves from his beak
+      if (cr > 0.2) { ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 4; ctx.lineCap = 'round'; for (let j = 0; j < 3; j++) { const p = (t * 1.8 + j / 3) % 1; ctx.globalAlpha = Math.min(1, q) * cr * (1 - p); ctx.beginPath(); ctx.arc(-93, -42, 18 + p * 60, -1.2, 0.2); ctx.stroke(); } ctx.globalAlpha = Math.min(1, q); }
+      ctx.restore();
+      ctx.restore();
+    }
+  }
+  // words that explain it, in the clear space between Kara and the rooster; gone before the last chorus
+  if (t < a2) {
+    const [lx, ly] = G.label, fs = P ? 70 : 62, AL = g.AL;
+    ctx.save(); ctx.translate(0, dy);
+    const s1 = 1 - prog(t, g.tCrow - 0.5, g.tCrow - 0.1);
+    if (t > g.tBody - 0.3 && s1 > 0.01) { ctx.save(); ctx.globalAlpha = s1; tuLabel(ctx, u, U(g.tBody) + 0.1, lx, ly, 'A CLOCK INSIDE!', fs, '#FFE36B', 'his body knows when morning is near'); ctx.restore(); }
+    const s2 = 1 - prog(t, g.A2.t0 + 0.2, g.A2.t0 + 0.7);
+    if (t > g.tCrow - 0.3 && s2 > 0.01) { ctx.save(); ctx.globalAlpha = s2; tuLabel(ctx, u, U(g.tCrow), lx, ly, 'SUN UP: WAKE UP!', fs, '#FFB870', 'the rooster crows at sunrise'); ctx.restore(); }
+    const s3 = 1 - prog(t, g.tSunrise - 0.5, g.tSunrise - 0.1);
+    if (t > g.tNight - 0.3 && s3 > 0.01) { ctx.save(); ctx.globalAlpha = s3; tuLabel(ctx, u, U(g.tNight), lx, ly, 'NIGHT: SLEEP TIME', fs, '#B9C6FF', 'roosters rest when it is dark'); ctx.restore(); }
+    const s4 = 1 - prog(t, g.A2.t1 + 0.6, g.A2.t1 + 1.1);
+    if (t > g.tSunrise - 0.3 && s4 > 0.01) { ctx.save(); ctx.globalAlpha = s4; tuLabel(ctx, u, U(g.tSunrise), lx, ly, 'MORNING: CROW AGAIN!', fs * 0.94, '#FFE36B', 'cock-a-doodle-doo!'); ctx.restore(); }
+    // the fact, after the dialogue
+    const f0 = g.A2.t1 + 1.2, fOut = 1 - prog(t, Math.min(a2, AL.t0 + 16) - 1.2, Math.min(a2, AL.t0 + 16));
+    if (t > f0 - 0.2 && fOut > 0.01) {
+      const [fx, fy] = G.fact;
+      ctx.save(); ctx.globalAlpha = fOut;
+      tuLabel(ctx, u, U(f0), fx, fy - 44, 'ROOSTERS HAVE', P ? 60 : 58, '#FFE36B');
+      tuLabel(ctx, u, U(f0 + 1.0), fx, fy + 40, 'A BODY CLOCK!', P ? 66 : 64, '#FFB870', 'so they crow when the sun comes up');
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+}
+function roFore(ctx, t, u, pan) {   // sound waves and notes when he crows, sparkles on the tummy clock, z's when asleep
+  if (KEY !== 'rooster') return;
+  const P = M.FORMAT.portrait, dy = pan * H * 0.9; if (dy > H) return;
+  ctx.save(); ctx.translate(0, dy);
+  const cr = roCrowK(t), [bx, by] = roBeak(t), [, , k] = roPos(t);
+  if (cr > 0.15) {
+    ctx.lineCap = 'round';
+    for (let j = 0; j < 3; j++) {
+      const p = (t * 1.7 + j / 3) % 1, r = (40 + p * 150) * k;
+      ctx.globalAlpha = cr * (1 - p) * 0.95; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 7 - 3 * p;
+      ctx.beginPath(); ctx.arc(bx, by, r, Math.PI * 0.95, Math.PI * 1.45); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bx, by, r, Math.PI * 1.55, Math.PI * 1.98); ctx.stroke();
+    }
+    for (let i = 0; i < 3; i++) {
+      const p = (t * 0.7 + i / 3) % 1, x = bx + (i - 1) * 80 * k + 20 * Math.sin(t * 3 + i), y = by - 70 * k - p * 140;
+      ctx.save(); ctx.globalAlpha = cr * Math.sin(Math.PI * p); ctx.translate(x, y); ctx.rotate(0.2 * Math.sin(t * 2 + i));
+      const c = ['#FFE36B', '#FF9E6B', '#9FE0FF'][i];
+      aShape(ctx, () => ctx.ellipse(0, 0, 11, 8, -0.4, 0, TAU), c, 3.5); ctx.strokeStyle = A_INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(9, -3); ctx.lineTo(9, -34); ctx.lineTo(20, -28); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+  const sl = roSleep(t);
+  if (sl > 0.5) for (let i = 0; i < 3; i++) { const p = ((t - T.end) / 2.4 + i / 3) % 1; if (p < 0) continue; const [x, y, kk] = roPos(t); ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * prog(sl, 0.5, 1); otext(ctx, 'z', x + 50 * ASC * kk + p * 70, y - 250 * ASC * kk - p * 130, 34 + p * 26, C.white); ctx.restore(); }
   ctx.restore();
 }

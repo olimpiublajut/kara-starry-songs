@@ -1264,4 +1264,86 @@ function whale(ctx, x, y, s, st = {}) {   // small round blue baby humpback whal
   for (let i = 0; i < 4; i++) { const xx = -130 + i * 70 + 10 * Math.sin(t * 1.3 + i); ctx.beginPath(); ctx.moveTo(xx, 24 + (i % 2) * 8); ctx.lineTo(xx + 30, 24 + (i % 2) * 8); ctx.stroke(); }
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe, whale };
+function roSickle(ctx, len, bend, col, w) {   // one long arched tail feather, root at (0, 0), curling up and over to the right
+  aShape(ctx, () => { ctx.moveTo(-w * 0.5, 0); ctx.bezierCurveTo(-w * 0.6, -len * 0.7, len * 0.35 * bend, -len * 1.05, len * 0.62 * bend, -len * 0.55); ctx.bezierCurveTo(len * 0.7 * bend, -len * 0.4, len * 0.62 * bend, -len * 0.28, len * 0.55 * bend - w * 0.2, -len * 0.42); ctx.bezierCurveTo(len * 0.3 * bend, -len * 0.82, w * 0.4, -len * 0.62, w * 0.5, 0); ctx.closePath(); }, col, 4.5);
+}
+function roClock(ctx, r, k, ang, t, n) {   // the body clock on the rooster's tummy: a glowing round face, a little sun at twelve, spinning hands
+  if (k <= 0.01) return;
+  ctx.save(); ctx.scale(k, k);
+  aGlow(ctx, r * 1.1, '255,214,110', 0.6 * Math.min(1, k));
+  aShape(ctx, () => ctx.arc(0, 0, r, 0, ATAU), aMix('#FFF6D8', '#E8E2FF', n * 0.4), 5);
+  ctx.strokeStyle = A_INK; ctx.lineCap = 'round'; ctx.lineWidth = 3.5;
+  for (let i = 1; i < 12; i++) { if (i % 3) continue; const a = i * ATAU / 12; ctx.beginPath(); ctx.moveTo(Math.sin(a) * r * 0.72, -Math.cos(a) * r * 0.72); ctx.lineTo(Math.sin(a) * r * 0.86, -Math.cos(a) * r * 0.86); ctx.stroke(); }
+  // a tiny sun in place of the twelve
+  ctx.save(); ctx.translate(0, -r * 0.66); ctx.fillStyle = '#FFB830'; ctx.beginPath(); ctx.arc(0, 0, r * 0.14, 0, ATAU); ctx.fill();
+  ctx.strokeStyle = '#FFB830'; ctx.lineWidth = 2.5; for (let i = 0; i < 8; i++) { const a = i * ATAU / 8 + t; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.19, Math.sin(a) * r * 0.19); ctx.lineTo(Math.cos(a) * r * 0.27, Math.sin(a) * r * 0.27); ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(ang / 12) * r * 0.42, -Math.cos(ang / 12) * r * 0.42); ctx.stroke();
+  ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(ang) * r * 0.62, -Math.cos(ang) * r * 0.62); ctx.stroke();
+  ctx.fillStyle = '#E8383D'; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, ATAU); ctx.fill();
+  ctx.restore();
+}
+function rooster(ctx, x, y, s, st = {}) {   // little cheerful rooster seen from the front: golden body, red comb and wattles, rainbow sickle tail; st.crow (0..1) puffs up and crows (head back, wings up), st.clock = body clock on the tummy (st.clockA = hand angle), st.sit (0..1) perches with tucked legs, st.dx/dy move it, st.sleep
+  x += st.dx || 0; y += st.dy || 0; s *= st.sc || 1;
+  const t = st.t || 0, n = st.night || 0, w = st.wave || 0, sit = st.sit || 0, sl = st.sleep || 0, cr = st.crow || 0;
+  ctx.save(); ctx.translate(x, y - (st.hop || 0) * 44 * s); ctx.scale(s, s); ctx.rotate((st.roll || 0) + 0.08 * sl);
+  const body = aMix('#F7B24A', '#9C7A8E', n * 0.45), chest = aMix('#FFD98A', '#C8B4C8', n * 0.42), wing = aMix('#D9742E', '#7A5470', n * 0.45), hack = aMix('#F0882C', '#8E5E78', n * 0.45);
+  const red = aMix('#E8383D', '#A8406A', n * 0.4), leg = aMix('#FFB21E', '#C49060', n * 0.4);
+  // sturdy legs + three toes forward and one back (tucked when perched)
+  if (sit < 0.5) {
+    ctx.lineCap = 'round';
+    for (const d of [-1, 1]) {
+      ctx.strokeStyle = A_INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(d * 24, -40); ctx.lineTo(d * 26, -2); ctx.stroke();
+      ctx.lineWidth = 9; for (const a of [-0.6, 0, 0.6]) { ctx.beginPath(); ctx.moveTo(d * 26, -2); ctx.lineTo(d * 26 + Math.sin(a) * 22 - d * 3, 2 + Math.cos(a) * 2); ctx.stroke(); }
+      ctx.strokeStyle = leg; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(d * 24, -38); ctx.lineTo(d * 26, -3); ctx.stroke();
+      ctx.lineWidth = 4; for (const a of [-0.6, 0, 0.6]) { ctx.beginPath(); ctx.moveTo(d * 26, -2); ctx.lineTo(d * 26 + Math.sin(a) * 21 - d * 3, 2 + Math.cos(a) * 2); ctx.stroke(); }
+    }
+  }
+  ctx.translate(0, sit * 10); ctx.scale(1 + 0.05 * sit + 0.04 * cr, 1 - 0.06 * sit + 0.03 * cr);
+  // rainbow sickle tail, rising behind the body on the right; it fans up when crowing
+  ctx.save(); ctx.translate(46, -110); ctx.rotate(-0.12 + 0.06 * Math.sin(t * 2.1) - 0.22 * cr + 0.1 * sl);
+  const TAILC = [['#2E9C6E', 142, 1.0], ['#3FB7C8', 128, 1.12], ['#4A72D8', 118, 1.25], ['#F2913A', 104, 1.35], ['#FFC53D', 90, 1.45]];
+  TAILC.forEach(([c, len, b], i) => { ctx.save(); ctx.rotate(-0.55 + i * 0.26 + 0.05 * Math.sin(t * 2.4 + i) + 0.15 * w * Math.sin(t * 8 + i)); roSickle(ctx, len, b, aMix(c, '#5A4E78', n * 0.45), 24); ctx.restore(); });
+  ctx.restore();
+  // wings at the sides: they spread up and out to crow and flap on wave
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.translate(d * 74, -122); ctx.rotate(d * (0.1 + 1.05 * cr + 0.9 * w * Math.abs(Math.sin(t * 10 + d))));
+    aShape(ctx, () => ctx.ellipse(d * 12, 38, 30, 60, d * 0.2, 0, ATAU), wing, 5);
+    ctx.strokeStyle = 'rgba(46,51,96,0.4)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (const k of [0, 16, 32]) { ctx.beginPath(); ctx.moveTo(d * (2 + k * 0.2), 46 + k); ctx.quadraticCurveTo(d * 16, 62 + k, d * 30, 54 + k); ctx.stroke(); }
+    ctx.restore();
+  }
+  // plump body with a light chest
+  aShape(ctx, () => ctx.ellipse(0, -100, 84, 92, 0, 0, ATAU), body);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, -100, 81, 89, 0, 0, ATAU); ctx.clip();
+  ctx.fillStyle = chest; ctx.beginPath(); ctx.ellipse(0, -60, 58, 66, 0, 0, ATAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(200,120,40,0.35)'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) { const fx = -36 + i * 18, fy = -36 + (i % 2) * 18; ctx.beginPath(); ctx.arc(fx, fy, 8, 0.25, Math.PI - 0.25); ctx.stroke(); }
+  ctx.restore();
+  if (st.clock) { ctx.save(); ctx.translate(0, -72); roClock(ctx, 38, st.clock, st.clockA || 0, t, n); ctx.restore(); }
+  // head: tips back a little when crowing
+  ctx.save(); ctx.translate(0, -150); ctx.rotate(0.06 * Math.sin(t * 1.7) * (1 - cr) * (1 - sl)); ctx.translate(0, -14 * cr + 6 * sl); ctx.scale(1, 1 - 0.04 * cr);
+  // hackle collar: a ring of soft rounded neck feathers peeking out round the head
+  aShape(ctx, () => { const N = 14; for (let i = 0; i <= N; i++) { const a = Math.PI * 0.92 - (i / N) * Math.PI * 1.84 + Math.PI / 2, r0 = 58, cx = Math.sin(a) * r0, cy = -34 + Math.cos(a) * r0 * 0.9; if (i === 0) ctx.moveTo(cx, cy); else { const am = a + Math.PI * 1.84 / N / 2; ctx.quadraticCurveTo(Math.sin(am) * (r0 + 20), -34 + Math.cos(am) * (r0 + 20) * 0.9, cx, cy); } } ctx.closePath(); }, hack, 4.5);
+  aShape(ctx, () => ctx.arc(0, -40, 56, 0, ATAU), body);
+  // red comb with five round lobes on top
+  ctx.save(); ctx.translate(0, -92); ctx.rotate(0.05 * Math.sin(t * 3) + 0.12 * cr * Math.sin(t * 14));
+  aShape(ctx, () => { ctx.moveTo(-34, 8); for (const [cx, cy, r] of [[-26, -6, 13], [-13, -22, 15], [2, -30, 16], [17, -22, 14], [29, -6, 12]]) ctx.arc(cx, cy, r, Math.PI * 0.9, Math.PI * 2.1); ctx.lineTo(34, 10); ctx.closePath(); }, red, 5);
+  ctx.restore();
+  // face
+  const ey = -46;
+  if (sl > 0.5 || cr > 0.55) {   // closed: asleep, or happy squint while crowing
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    for (const d of [-1, 1]) { ctx.beginPath(); if (sl > 0.5) ctx.arc(d * 23, ey + 2, 10, Math.PI * 0.15, Math.PI * 0.85); else ctx.arc(d * 23, ey + 6, 10, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+  } else aEyes(ctx, 23, ey, 12, st);
+  aCheeks(ctx, 38, -22, 10);
+  const o = Math.max(st.open || 0, cr);
+  // wattles under the beak
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 7, -10 + 12 * o, 7, 11, d * 0.2, 0, ATAU), red, 3.5);
+  if (o > 0.08) aShape(ctx, () => { ctx.moveTo(-15, -30); ctx.lineTo(15, -30); ctx.lineTo(0, -16 + 26 * o); ctx.closePath(); }, '#7A1F3D', 3);   // open beak inside
+  aShape(ctx, () => { ctx.moveTo(-13, -29 + 15 * o); ctx.quadraticCurveTo(0, -27 + 15 * o, 13, -29 + 15 * o); ctx.quadraticCurveTo(4, -16 + 20 * o, 0, -14 + 20 * o); ctx.quadraticCurveTo(-4, -16 + 20 * o, -13, -29 + 15 * o); ctx.closePath(); }, aMix('#F2A12E', '#C08A50', n * 0.4), 4);   // lower beak drops with the voice
+  aShape(ctx, () => { ctx.moveTo(-18, -40); ctx.quadraticCurveTo(0, -46, 18, -40); ctx.quadraticCurveTo(6, -26, 0, -20); ctx.quadraticCurveTo(-6, -26, -18, -40); ctx.closePath(); }, aMix('#FFC23D', '#D0A060', n * 0.4), 4);   // upper beak
+  ctx.restore();
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe, whale, rooster };
