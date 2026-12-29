@@ -1346,4 +1346,81 @@ function rooster(ctx, x, y, s, st = {}) {   // little cheerful rooster seen from
   ctx.restore();
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe, whale, rooster };
+function prog01(x, a, b) { return Math.min(1, Math.max(0, (x - a) / (b - a))); }
+function btWing(ctx, d, col, bone, fold) {   // one soft bat wing, root at the shoulder (0, 0): a rounded sail with three finger bones and a scalloped lower edge; fold (0..1) tucks it in
+  const sx = 1 - 0.62 * fold;
+  ctx.save(); ctx.scale(d * sx, 1);
+  const P = [[0, -6], [62, -58], [150, -66], [176, -30], [150, 22], [104, 44], [56, 46], [14, 34]];
+  aShape(ctx, () => {
+    ctx.moveTo(0, -10); ctx.quadraticCurveTo(54, -78, 150, -68); ctx.quadraticCurveTo(178, -58, 178, -30);
+    ctx.quadraticCurveTo(160, -8, 152, 24); ctx.quadraticCurveTo(130, 14, 106, 44); ctx.quadraticCurveTo(84, 26, 58, 48); ctx.quadraticCurveTo(36, 28, 10, 36); ctx.closePath();
+  }, col, 5);
+  ctx.strokeStyle = bone; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  for (const [bx, by] of [[176, -30], [152, 24], [106, 44], [58, 48]]) { ctx.beginPath(); ctx.moveTo(8, -6); ctx.quadraticCurveTo(bx * 0.5, by * 0.5 - 22, bx, by); ctx.stroke(); }
+  aShape(ctx, () => ctx.arc(150, -68, 7, 0, ATAU), bone, 3);   // little thumb claw at the top of the wing
+  ctx.restore();
+}
+function batLamp(ctx, t, beam) {   // a tiny head-lamp on a strap (the bat's guess), centred at (0, 0)
+  if (beam > 0.01) { ctx.save(); ctx.globalAlpha *= beam; const g = ctx.createLinearGradient(0, 0, -260, 40); g.addColorStop(0, 'rgba(255,245,170,0.85)'); g.addColorStop(1, 'rgba(255,245,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-10, -6); ctx.lineTo(-260, -70); ctx.lineTo(-260, 110); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  aShape(ctx, () => ctx.ellipse(0, 4, 72, 12, 0, 0, ATAU), '#4A7BD8', 4);
+  aShape(ctx, () => ctx.roundRect(-22, -20, 44, 36, 10), '#FFD84A', 4);
+  aShape(ctx, () => ctx.arc(0, -2, 11, 0, ATAU), '#FFFBE0', 3);
+}
+function bat(ctx, x, y, s, st = {}) {   // tiny friendly brown bat seen from the front: round fuzzy body, big round ears, soft purple wings; (x, y) = feet. st.fly (0..1) spreads + flaps the wings, st.flap = flap phase speed, st.hang (0..1) turns it upside down (hanging by the feet from a branch), st.wrap (0..1) wraps the wings round it, st.squeak (0..1) opens the mouth for a squeak, st.earGlow lights the ears (hearing the echo), st.lamp / st.glasses (the guess), st.dx/dy move it, st.sc scales it, st.sleep
+  x += st.dx || 0; y += st.dy || 0; s *= st.sc || 1;
+  const t = st.t || 0, n = st.night || 0, fly = st.fly || 0, hang = st.hang || 0, wrap = st.wrap || 0, sl = st.sleep || 0, sq = st.squeak || 0;
+  const fur = aMix('#9A6A4A', '#7A6078', n * 0.4), dark = aMix('#6E4A36', '#54465E', n * 0.4), belly = aMix('#E8C39A', '#BFA8B8', n * 0.4);
+  const wing = aMix('#7E5A8C', '#5C4C7E', n * 0.35), bone = aMix('#5A3A66', '#3E3460', n * 0.3), pink = aMix('#FF9FB8', '#D98AAE', n * 0.35);
+  ctx.save(); ctx.translate(x, y - (st.hop || 0) * 40 * s); ctx.rotate(Math.PI * hang + (st.roll || 0)); ctx.scale(s, s);
+  // little hooked feet (the bat holds the branch with them when it hangs)
+  ctx.strokeStyle = A_INK; ctx.lineCap = 'round'; ctx.lineWidth = 7;
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * 18, -26); ctx.lineTo(d * 16, -4); ctx.stroke(); ctx.lineWidth = 5; for (const k of [-6, 0, 6]) { ctx.beginPath(); ctx.moveTo(d * 16 + k, -4); ctx.quadraticCurveTo(d * 16 + k, 4, d * 16 + k - d * 5, 4); ctx.stroke(); } ctx.lineWidth = 7; }
+  // wings behind: flap while flying, rest half open, fold when wrapped
+  const fl = fly * Math.sin(t * (st.flap || 9));
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.globalAlpha *= 1 - prog01(wrap, 0.45, 0.8); ctx.translate(d * 52, -118); ctx.rotate(d * (-0.15 * fly + (0.55 * fl) + 0.5 * (1 - fly) * (1 - wrap) + 0.9 * wrap)); ctx.scale(1, 1 - 0.22 * Math.max(0, fl));
+    btWing(ctx, d, wing, bone, Math.max(0.35 * (1 - fly), wrap));
+    ctx.restore();
+  }
+  // round fuzzy body with a light tummy
+  aShape(ctx, () => ctx.ellipse(0, -82, 64, 62, 0, 0, ATAU), fur);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, -82, 61, 59, 0, 0, ATAU); ctx.clip();
+  ctx.fillStyle = belly; ctx.beginPath(); ctx.moveTo(-40, -110); for (let i = 0; i <= 8; i++) ctx.lineTo(-40 + i * 10, -110 + (i % 2 ? -8 : 0)); ctx.lineTo(40, -60); ctx.quadraticCurveTo(0, -10, -40, -60); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // big round ears (pink inside); they perk up and glow when the echo comes back
+  const eg = st.earGlow || 0;
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.translate(d * 44, -196); ctx.rotate(d * (0.32 - 0.12 * eg) + 0.05 * Math.sin(t * 2.3 + d) * (1 - sl));
+    if (eg > 0.01) aGlow(ctx, 46, '255,236,140', 0.7 * eg);
+    aShape(ctx, () => ctx.ellipse(0, -30, 34, 54, 0, 0, ATAU), fur);
+    aShape(ctx, () => ctx.ellipse(0, -24, 20, 38, 0, 0, ATAU), aMix(n > 0.5 && eg < 0.01 ? '#D98AAE' : '#FF9FB8', '#FFE98A', eg * 0.6), 3.5);
+    ctx.restore();
+  }
+  // head
+  aShape(ctx, () => ctx.ellipse(0, -168, 72, 62, 0, 0, ATAU), fur);
+  ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(-14, -228); ctx.quadraticCurveTo(0, -246, 6, -229); ctx.quadraticCurveTo(14, -240, 18, -226); ctx.closePath(); ctx.fill();   // fluffy tuft
+  // face: eyes, cheeks, a small pink snout, mouth with two tiny white fangs
+  if (sl > 0.5) { const b = st.blink; st.blink = 1; aEyes(ctx, 28, -176, 13, st); st.blink = b; } else aEyes(ctx, 28, -176, 13, st);
+  if (st.glasses) { ctx.save(); ctx.strokeStyle = A_INK; ctx.lineWidth = 5; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 28, -176, 22, 0, ATAU); ctx.fillStyle = 'rgba(200,235,255,0.35)'; ctx.fill(); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(-7, -178); ctx.quadraticCurveTo(0, -184, 7, -178); ctx.stroke(); ctx.restore(); }
+  aCheeks(ctx, 48, -148, 11);
+  aShape(ctx, () => ctx.ellipse(0, -158, 13, 9, 0, 0, ATAU), pink, 3.5);
+  ctx.fillStyle = A_INK; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 5, -159, 2.6, 0, ATAU); ctx.fill(); }
+  const o = Math.max(st.open || 0, sq);
+  aMouth(ctx, 0, -138, 10, o);
+  ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = A_INK; ctx.lineWidth = 2.5;
+  for (const d of [-1, 1]) { const fy = o > 0.08 ? -138 + 10 * 0.2 : -141; ctx.beginPath(); ctx.moveTo(d * 9 - 3, fy); ctx.lineTo(d * 9 + 3, fy); ctx.lineTo(d * 9, fy + 7); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  if (st.lamp) { ctx.save(); ctx.translate(0, -212); ctx.scale(st.lamp, st.lamp); batLamp(ctx, t, st.beam || 0); ctx.restore(); }
+  // wrapped wings: two soft panels close over the tummy like a blanket (face stays out)
+  if (wrap > 0.01) {
+    for (const d of [-1, 1]) {
+      ctx.save(); ctx.globalAlpha *= clamp((wrap - 0.1) / 0.5);
+      const cx = d * lerpA(110, 4, E.inOutSine(wrap));
+      aShape(ctx, () => { ctx.moveTo(d * 70, -150); ctx.quadraticCurveTo(cx + d * 30, -150, cx, -132); ctx.quadraticCurveTo(cx - d * 8, -70, cx + d * 6, -18); ctx.quadraticCurveTo(d * 40, -2, d * 66, -30); ctx.quadraticCurveTo(d * 82, -90, d * 70, -150); ctx.closePath(); }, wing, 5);
+      ctx.strokeStyle = bone; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(d * 64, -140); ctx.quadraticCurveTo(d * 40, -80, cx + d * 10, -30); ctx.stroke();
+      aShape(ctx, () => ctx.arc(d * 66, -150, 6, 0, ATAU), bone, 3);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe, whale, rooster, bat };

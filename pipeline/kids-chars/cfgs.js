@@ -23,6 +23,27 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  bat: {
+    animal: 'bat', tag: 'LITTLE BAT', color: '#C9A2FF', get title() { return M.FORMAT.portrait ? [['Little', 'Bat'], ['and the'], ['Echoes']] : [['Little', 'Bat'], ['and the', 'Echoes']]; },
+    pos16: [1290, 820], s16: 0.88, pos9: [720, 1560], s9: 0.78, bye: 'Squeak, squeak, goodnight!', noButterflies: true,
+    groundExtra(ctx, t, n) { btTree(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const [ax, ay] = APOS, p = btPos(t), enter = springU(u, 4, SPRING.bouncy);
+      st.dx = p.x - ax; st.dy = p.y - ay - (1 - enter) * 400 - 6 * Math.sin(t * 2.2); st.sc = p.sc;
+      st.hang = p.hang; st.fly = p.fly; st.flap = p.flap; st.roll = p.roll; st.wrap = p.wrap;
+      st.squeak = btSqueakK(t); st.earGlow = btEarGlow(t);
+      st.look = p.hang > 0.5 ? 0 : (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) ? -0.8 : -0.6;
+      st.sleep = p.sleep;
+      if (p.sleep > 0.5) { st.blink = 1; st.open = 0; st.squeak = 0; }
+    },
+    lookAt(t, u) {
+      const G = BT_GEO(), p = btPos(t);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) return [G.bubble[0], G.bubble[1]];
+      return [p.x, p.y - (p.hang > 0.5 ? -120 : 160) * ASC * p.sc];
+    },
+    sky(ctx, t, u, pan) { btSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { btFore(ctx, t, u, pan); },
+  },
   rooster: {
     animal: 'rooster', tag: 'LITTLE ROOSTER', color: '#FFA36B', get title() { return M.FORMAT.portrait ? [['Little', 'Rooster'], ['and the'], ['Morning', 'Sun']] : [['Little', 'Rooster'], ['and the', 'Morning Sun']]; },
     pos16: [1312, 975], s16: 0.95, pos9: [700, 1640], s9: 0.8, bye: 'Doodle-doo, goodnight!',
@@ -3996,5 +4017,216 @@ function roFore(ctx, t, u, pan) {   // sound waves and notes when he crows, spar
   }
   const sl = roSleep(t);
   if (sl > 0.5) for (let i = 0; i < 3; i++) { const p = ((t - T.end) / 2.4 + i / 3) % 1; if (p < 0) continue; const [x, y, kk] = roPos(t); ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * prog(sl, 0.5, 1); otext(ctx, 'z', x + 50 * ASC * kk + p * 70, y - 250 * ASC * kk - p * 130, 34 + p * 26, C.white); ctx.restore(); }
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- Little Bat and the Echoes
+// A meadow at sunset with an old tree on the right. The little bat sleeps hanging from the long branch, wakes at dusk
+// and flutters down to Kara. Her question: how do you see without light? Its guess (a head-lamp, glasses, a camp)
+// pops up in a bubble. Kara's answer: squeak rings fly out to the tree and gold echo rings bounce back to the big ears
+// (the tree lights up as if "seen"); a dotted track shows the way home. In the choruses it loops through the starry
+// sky squeaking; in the outro it flies home to the branch, hangs upside down, wraps its wings and sleeps.
+const BT_GEO = () => (M.FORMAT.portrait
+  ? { tree: [930, 1520], home: [760, 1132], trunkX: 880, bubble: [520, 1060, 140, [[650, 1330, 13], [600, 1260, 20]]], label: [540, 900], fact: [540, 880], moon: [300, 640, 52] }
+  : { tree: [1760, 905], home: [1450, 512], trunkX: 1700, bubble: [900, 470, 168, [[1150, 650, 13], [1080, 590, 21]]], label: [800, 562], fact: [820, 515], moon: [640, 300, 52] });
+let _btt = null;
+function BT_T() {   // when the key words are sung
+  if (_btt) return _btt;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const K1 = T.kara1 || { t0: 23, t1: 33 }, A1 = T.animal1 || { t0: K1.t1 + 10, t1: K1.t1 + 22 }, K2 = T.kara2 || { t0: A1.t1 + 6, t1: A1.t1 + 16 }, A2 = T.animal2 || { t0: K2.t1 + 12, t1: K2.t1 + 22 };
+  const AL = T.all || { t0: A2.t1 + 12, t1: A2.t1 + 28 }, AL2s = LINES.filter((L) => L.section === 'all2'), AL2 = AL2s.length ? { t0: AL2s[0].t0, t1: AL2s[AL2s.length - 1].t1 } : null;
+  const tLamp = f('animal1', /^lamp/i) ?? A1.t0 + 3, tGlasses = f('animal1', /^glasses/i) ?? A1.t0 + 5.5, tCamp = f('animal1', /^camp/i) ?? A1.t1 - 0.8;
+  const tSq = f('kara2', /^squeak/i) ?? K2.t0 + 0.3, tEcho = f('kara2', /^echo/i) ?? tSq + 1, tBounce = f('kara2', /^bounce/i) ?? tEcho + 1.2;
+  const tWay = f('kara2', /^way/i) ?? K2.t1 - 3, tTrack = f('kara2', /^track/i) ?? K2.t1 - 0.5;
+  const tSq2 = f('animal2', /^squeak/i) ?? A2.t0 + 0.2, tListen = f('animal2', /^listen/i) ?? tSq2 + 0.8, tHome = f('animal2', /^home/i) ?? A2.t1 - 4;
+  const squeaks = allWords(/^squeak/i).map((w) => w.t0);
+  const emits = [tSq, tEcho, tBounce, ...squeaks.filter((x) => x > A2.t0 - 1 && x < (T.outro ? T.outro.t0 - 0.5 : 1e9)), ...allWords(/^echo/i).map((w) => w.t0).filter((x) => x > A2.t1)].sort((a, b) => a - b)
+    .filter((x, i, a) => i === 0 || x - a[i - 1] > 0.3);
+  const tOut = T.outro ? T.outro.t0 : T.end - 4;
+  return (_btt = { K1, A1, K2, A2, AL, AL2, tLamp, tGlasses, tCamp, tSq, tEcho, tBounce, tWay, tTrack, tSq2, tListen, tHome, squeaks, emits, tOut,
+    tWake: Math.min(12, K1.t0 - 9), tDrop: K1.t0 - 2.7, tFly0: tOut - 0.3, tFly1: tOut + 1.9 });
+}
+const btA2 = () => (LINES.find((L) => L.section === 'all2') || T.outro || T.all).t0;
+function btHover(t) { const [ax, ay] = APOS; return [ax + 16 * Math.sin(t * 1.3), ay - 12 - 14 * Math.sin(t * 2.0)]; }
+function btPos(t) {   // where the bat's feet are (screen, before the end pan) + pose
+  const g = BT_T(), [hx, hy] = BT_GEO().home, [ax, ay] = APOS;
+  let x, y, hang = 0, fly = 1, flap = 9, roll = 0, wrap = 0, sleep = 0;
+  if (t < g.tDrop) {   // asleep on the branch, then awake and ready
+    x = hx; y = hy; hang = 1; fly = 0; roll = 0.05 * Math.sin(t * 1.2);
+    wrap = 1 - E.inOutSine(prog(t, g.tWake, g.tWake + 1.2)); sleep = 1 - prog(t, g.tWake - 0.4, g.tWake);
+    roll += 0.12 * bump(t, g.tWake + 1.6, 0.5) * Math.sin(t * 9);   // a little wiggle when it wakes
+  } else if (t < g.tFly0) {
+    const [vx, vy] = btHover(t);
+    x = vx; y = vy;
+    const k = E.inOutSine(prog(t, g.tDrop, g.tDrop + 2.6));
+    if (k < 1) {   // lets go, flips over and swoops down to Kara
+      x = lerp(hx, vx, k) - 170 * Math.sin(Math.PI * k); y = lerp(hy + 40 * prog(t, g.tDrop, g.tDrop + 0.5), vy, k);
+      hang = 1 - E.inOutSine(prog(t, g.tDrop, g.tDrop + 0.8)); fly = prog(t, g.tDrop + 0.15, g.tDrop + 0.6); roll = -0.25 * Math.sin(Math.PI * k);
+    }
+    // loops through the sky in the two choruses (a small one in the first, a bigger one in the second)
+    const loops = [[g.AL.t0 - 0.5, g.AL.t1 + 0.4, 260, 150, 1], ...(g.AL2 ? [[g.AL2.t0 - 0.5, g.AL2.t1 + 0.4, 330, 170, 0]] : [])];
+    for (const [a, b, rx, ry, right] of loops) {
+      const p = E.inOutSine(prog(t, a, b)); if (p <= 0 || p >= 1) continue;
+      x += right ? rx * 0.5 * (Math.sin(TAU * p) + 1 - Math.cos(TAU * p)) : rx * Math.sin(TAU * p);   // the first loop stays right of the fact label y -= ry * (1 - Math.cos(TAU * p)); roll = 0.22 * Math.cos(TAU * p) * Math.sin(Math.PI * p);
+    }
+    if (t > g.tHome - 0.2 && t < g.A2.t1 + 1) flap = 6;   // "nice and slow"
+  } else {   // flies home to the branch, hangs upside down, wraps its wings and sleeps
+    const [vx, vy] = btHover(g.tFly0), k = E.inOutSine(prog(t, g.tFly0, g.tFly1));
+    x = lerp(vx, hx, k) - 70 * Math.sin(Math.PI * k); y = lerp(vy, hy, k) - 130 * Math.sin(Math.PI * k);
+    hang = E.inOutSine(prog(t, g.tFly1 - 0.5, g.tFly1 + 0.5)); fly = 1 - prog(t, g.tFly1 - 0.1, g.tFly1 + 0.5); roll = -0.15 * Math.sin(Math.PI * k);
+    wrap = E.inOutSine(prog(t, g.tFly1 + 0.6, g.tFly1 + 1.6)); sleep = prog(t, g.tFly1 + 1.3, g.tFly1 + 1.8);
+    roll += 0.04 * Math.sin(t * 1.2) * hang;
+    flap = 7;
+  }
+  const sc = lerp(1, 0.84, clamp((ay - y) / (ay - hy)));
+  return { x, y, hang, fly, flap, roll, wrap, sleep, sc };
+}
+function btMouth(t) { const p = btPos(t), s = ASC * p.sc, up = 1 - 2 * p.hang; return [p.x, p.y - 140 * s * up]; }
+function btSqueakK(t) { let k = 0; for (const s of BT_T().squeaks) k = Math.max(k, bump(t, s + 0.1, 0.3)); return k; }
+const BT_V = 820;   // speed of the sound rings, px/s
+function btEcho(te) {   // one squeak: where it starts, where it bounces (the tree trunk), how far
+  const [sx, sy] = btMouth(te), tx = BT_GEO().trunkX, ty = clamp(sy, M.FORMAT.portrait ? 1150 : 560, M.FORMAT.portrait ? 1480 : 860);
+  const D = Math.hypot(tx - sx, ty - sy);
+  return { sx, sy, tx, ty, D, a: Math.atan2(ty - sy, tx - sx) };
+}
+function btEarGlow(t) { let k = 0; for (const te of BT_T().emits) { const e = btEcho(te); if (e.D < 130) continue; k = Math.max(k, bump(t, te + 2 * e.D / BT_V + 0.2, 0.5)); } return k; }
+function btTreeGlow(t) { let k = 0; for (const te of BT_T().emits) { const e = btEcho(te); if (e.D < 130) continue; k = Math.max(k, bump(t, te + e.D / BT_V + 0.25, 0.55)); } return k; }
+function btTreePath(ctx) {   // trunk + long branch to the left, one outline (tree units: base centre at 0, 0)
+  ctx.moveTo(-70, 0); ctx.quadraticCurveTo(-48, -150, -46, -300); ctx.lineTo(-46, -360);
+  ctx.quadraticCurveTo(-140, -392, -258, -400); ctx.quadraticCurveTo(-380, -400, -470, -384); ctx.quadraticCurveTo(-478, -398, -462, -406);
+  ctx.quadraticCurveTo(-360, -426, -250, -424); ctx.quadraticCurveTo(-120, -420, -40, -400);
+  ctx.quadraticCurveTo(-36, -470, -50, -540); ctx.lineTo(48, -540); ctx.quadraticCurveTo(44, -300, 60, -150); ctx.quadraticCurveTo(70, -40, 90, 0); ctx.closePath();
+}
+function btTree(ctx, t, n) {   // the old tree on the right (behind the bat): trunk, long branch, a hollow, leafy crown
+  if (KEY !== 'bat') return;
+  const [bx, by] = BT_GEO().tree, s = M.FORMAT.portrait ? 0.8 : 1, gl = btTreeGlow(t);
+  const bark = mixh('#8A5E3C', '#3A3262', n * 0.75), barkD = mixh('#6E4A2E', '#2C2650', n * 0.75), leaf = mixh('#5DB55A', '#23406A', n * 0.7), leafL = mixh('#7CCB66', '#2E5280', n * 0.7);
+  ctx.save(); ctx.translate(bx, by); ctx.scale(s, s);
+  // roots
+  for (const d of [-1, 1]) aShape(ctx, () => { ctx.moveTo(d * 40, -40); ctx.quadraticCurveTo(d * 90, -10, d * 130, 6); ctx.lineTo(d * 60, 8); ctx.closePath(); }, bark, 5);
+  aShape(ctx, () => btTreePath(ctx), bark, 6);
+  // bark lines + the hollow
+  ctx.strokeStyle = barkD; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  for (const [x0, y0, x1, y1] of [[-14, -60, -22, -170], [22, -120, 18, -240], [-20, -260, -12, -330], [-200, -410, -320, -406]]) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2 + 8, (y0 + y1) / 2, x1, y1); ctx.stroke(); }
+  aShape(ctx, () => ctx.ellipse(8, -200, 20, 30, 0, 0, TAU), mixh('#3A2618', '#14122E', n), 4);
+  // a little twig with two leaves on the branch
+  ctx.strokeStyle = bark; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(-190, -420); ctx.quadraticCurveTo(-200, -446, -212, -468); ctx.stroke();
+  for (const [lx, ly, r] of [[-218, -478, 0.6], [-196, -472, -0.7]]) aShape(ctx, () => ctx.ellipse(lx, ly, 16, 8, r, 0, TAU), leafL, 3.5);
+  // the "seen by sound" glow: the tree outline lights up when an echo bounces off it
+  if (gl > 0.01) { ctx.save(); ctx.globalAlpha = gl; ctx.shadowColor = 'rgba(160,240,255,0.9)'; ctx.shadowBlur = 24; ctx.beginPath(); btTreePath(ctx); ctx.lineWidth = 7; ctx.strokeStyle = '#BFF3FF'; ctx.stroke(); ctx.restore(); }
+  // leafy crown (sways a little)
+  const sw = 4 * Math.sin(t * 0.9);
+  for (const [cx, cy, r, c] of [[-120, -560, 100, leaf], [40, -640, 132, leaf], [150, -540, 116, leaf], [-40, -520, 96, leafL], [100, -470, 92, leafL], [-110, -470, 74, leafL]]) aShape(ctx, () => ctx.arc(cx + sw, cy, r, 0, TAU), c, 6);
+  if (gl > 0.01) { ctx.save(); ctx.globalAlpha = gl * 0.5; for (const [cx, cy, r] of [[-120, -560, 100], [40, -640, 132], [150, -540, 116]]) { ctx.beginPath(); ctx.arc(cx + sw, cy, r, 0, TAU); ctx.lineWidth = 6; ctx.strokeStyle = '#BFF3FF'; ctx.stroke(); } ctx.restore(); }
+  ctx.restore();
+}
+function btTent(ctx, x, y, s, t, fire) {   // a little tent with a tiny campfire (the bat's "night-time camp")
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  aShape(ctx, () => { ctx.moveTo(-60, 0); ctx.lineTo(0, -80); ctx.lineTo(60, 0); ctx.closePath(); }, '#FF8A5C', 4);
+  aShape(ctx, () => { ctx.moveTo(-16, 0); ctx.lineTo(0, -44); ctx.lineTo(16, 0); ctx.closePath(); }, '#7A3A3A', 3);
+  if (fire > 0.01) {
+    ctx.translate(96, 0); ctx.scale(fire, fire);
+    ctx.strokeStyle = '#7A4A2A'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(20, -8); ctx.moveTo(20, 0); ctx.lineTo(-20, -8); ctx.stroke();
+    aGlow(ctx, 24, '255,200,90', 0.6);
+    const fl = 1 + 0.15 * Math.sin(t * 13);
+    aShape(ctx, () => { ctx.moveTo(-14, -6); ctx.quadraticCurveTo(-16, -30 * fl, 0, -46 * fl); ctx.quadraticCurveTo(16, -30 * fl, 14, -6); ctx.closePath(); }, '#FFB830', 3);
+    ctx.fillStyle = '#FFF1A0'; ctx.beginPath(); ctx.ellipse(0, -16, 6, 12 * fl, 0, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+function btSky(ctx, t, u, pan) {   // the moon, the bat's guess bubble, the labels and the fact
+  if (KEY !== 'bat') return;
+  const P = M.FORMAT.portrait, G = BT_GEO(), dy = pan * H * 0.9, n = nightK(t), g = BT_T(), a2 = btA2();
+  if (n > 0.02) {   // the moon rises with the night and stays for the end card
+    const [mx, my, mr] = G.moon, yy = skyY(my, pan) + 80 * (1 - n);
+    ctx.save(); ctx.globalAlpha = n; ctx.translate(mx, yy); aGlow(ctx, mr, '255,246,200', 0.4);
+    aShape(ctx, () => ctx.arc(0, 0, mr, 0, TAU), '#FFF3C4', 0.01);
+    ctx.fillStyle = 'rgba(230,215,160,0.6)'; for (const [cx, cy, cr] of [[-0.3, -0.2, 0.18], [0.25, 0.25, 0.13], [0.2, -0.35, 0.09]]) { ctx.beginPath(); ctx.arc(cx * mr, cy * mr, cr * mr, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  if (!T.kara2) return;
+  // the bat's guess: a tiny head-lamp, glasses, a night-time camp
+  {
+    const q = springU(u, U(g.A1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, g.A1.t1 + 0.8, g.A1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = G.bubble, r = R0 * q, cs = r / 145;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      roBubble(ctx, bx, by, r, q, tails);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.9), Math.max(0.5, r * 0.64), 0, 0, TAU); ctx.clip();
+      ctx.translate(bx, by); ctx.scale(cs, cs);
+      const sg = ctx.createLinearGradient(0, -100, 0, 100); sg.addColorStop(0, '#2E2F86'); sg.addColorStop(1, '#6A4FA8'); ctx.fillStyle = sg; ctx.fillRect(-150, -110, 300, 220);
+      for (let i = 0; i < 9; i++) { ctx.globalAlpha = Math.min(1, q) * (0.5 + 0.5 * Math.sin(t * 2 + i)); star5(ctx, -120 + 240 * hash01(i, 951), -80 + 70 * hash01(i, 952), 4 + 2 * hash01(i, 953), '#FFF4C7', i); }
+      ctx.globalAlpha = Math.min(1, q);
+      ctx.fillStyle = '#4E7A5E'; ctx.beginPath(); ctx.moveTo(-160, 110); ctx.lineTo(-160, 50); ctx.quadraticCurveTo(0, 26, 160, 48); ctx.lineTo(160, 110); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.stroke();
+      const kc = springU(u, U(g.tCamp) - 0.3, SPRING.bouncy);
+      if (kc > 0.01) btTent(ctx, -96, 50, 0.62 * kc, t, kc);
+      const kl = springU(u, U(g.tLamp) - 0.2, SPRING.bouncy), kg = springU(u, U(g.tGlasses) - 0.2, SPRING.bouncy);
+      bat(ctx, 58, 62 - 8 * Math.sin(t * 2.4), 0.4, { t, fly: 1, flap: 8, look: -0.4, lamp: Math.min(1, kl), beam: Math.min(1, kl) * (0.75 + 0.25 * Math.sin(t * 3)), glasses: kg > 0.5, open: 0.2 + 0.2 * Math.sin(t * 5) });
+      ctx.restore();
+      ctx.restore();
+    }
+  }
+  // words that explain it, between Kara and the bat; gone before the last chorus
+  if (t < a2) {
+    const [lx, ly] = G.label, fs = P ? 70 : 56, AL = g.AL;
+    ctx.save(); ctx.translate(0, dy);
+    const s1 = 1 - prog(t, g.tEcho - 0.4, g.tEcho);
+    if (t > g.tSq - 0.3 && s1 > 0.01) { ctx.save(); ctx.globalAlpha = s1; tuLabel(ctx, u, U(g.tSq), lx, ly, 'SQUEAK!', fs * 1.1, '#FFE36B', 'a tiny, high little sound'); ctx.restore(); }
+    const s2 = 1 - prog(t, g.tWay - 0.5, g.tWay - 0.1);
+    if (t > g.tEcho - 0.3 && s2 > 0.01) { ctx.save(); ctx.globalAlpha = s2; tuLabel(ctx, u, U(g.tEcho) + 0.2, lx, ly, 'ECHOES BOUNCE BACK!', fs * 0.92, '#BFF3FF', 'from the tree back to the big ears'); ctx.restore(); }
+    const s3 = 1 - prog(t, g.K2.t1 + 1.6, g.K2.t1 + 2.2);
+    if (t > g.tWay - 0.3 && s3 > 0.01) { ctx.save(); ctx.globalAlpha = s3; tuLabel(ctx, u, U(g.tWay), lx, ly, 'THEY SHOW THE WAY!', fs * 0.92, '#FFB870', 'now the bat knows where the tree is'); ctx.restore(); }
+    const s4 = 1 - prog(t, g.tHome - 0.5, g.tHome - 0.1);
+    if (t > g.tListen - 0.3 && s4 > 0.01) { ctx.save(); ctx.globalAlpha = s4; tuLabel(ctx, u, U(g.tListen), lx, ly, 'LISTEN...', fs, '#C9A2FF', 'the echo tells where things are'); ctx.restore(); }
+    const f0 = g.A2.t1 + 1.2, fOut = 1 - prog(t, Math.min(a2, AL.t0 + 12) - 1.2, Math.min(a2, AL.t0 + 12));
+    if (t > f0 - 0.2 && fOut > 0.01) {
+      const [fx, fy] = G.fact;
+      ctx.save(); ctx.globalAlpha = fOut;
+      tuLabel(ctx, u, U(f0), fx, fy - 40, 'BATS SEE', P ? 62 : 56, '#FFE36B');
+      tuLabel(ctx, u, U(f0 + 1.0), fx, fy + 36, 'WITH SOUND!', P ? 66 : 60, '#BFF3FF', 'squeaks + echoes = echolocation');
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+}
+function btTrack(ctx, t, t0, t1, n) {   // a dotted glowing track from the bat up to its home on the branch
+  const k = E.outCubic(prog(t, t0, t0 + 1.4)) * (1 - prog(t, t1, t1 + 0.6)); if (k <= 0.01) return;
+  const [mx, my] = btMouth(t0), [hx, hy] = BT_GEO().home, cx = (mx + hx) / 2 - 220, cy = Math.min(my, hy) - 40;
+  ctx.save(); ctx.globalAlpha = Math.min(1, k * 1.5) * (1 - prog(t, t1, t1 + 0.6));
+  const N = 22;
+  for (let i = 0; i <= N * k; i++) {
+    const q = i / N, x = (1 - q) * (1 - q) * (mx - 40) + 2 * q * (1 - q) * cx + q * q * hx, y = (1 - q) * (1 - q) * (my - 60) + 2 * q * (1 - q) * cy + q * q * (hy + 30);
+    ctx.fillStyle = '#FFE36B'; ctx.beginPath(); ctx.arc(x, y, 6 + 1.5 * Math.sin(t * 6 - i), 0, TAU); ctx.fill();
+  }
+  if (k > 0.95) bigStar(ctx, hx, hy + 30, 12, 1, t);
+  ctx.restore();
+}
+function btFore(ctx, t, u, pan) {   // squeak rings out to the tree, gold echoes back to the ears, the track home, z's when asleep
+  if (KEY !== 'bat') return;
+  const dy = pan * H * 0.9, n = nightK(t), g = BT_T(); if (dy > H) return;
+  ctx.save(); ctx.translate(0, dy); ctx.lineCap = 'round';
+  for (const te of g.emits) {
+    if (t < te || t > te + 4) continue;
+    const e = btEcho(te), HW = 0.55;
+    for (let k = 0; k < 3; k++) {
+      const r = BT_V * (t - te - k * 0.14);
+      if (r > 8 && r < e.D) { ctx.globalAlpha = 1 - 0.45 * r / e.D; ctx.strokeStyle = C.ink; ctx.lineWidth = 16 - 5 * r / e.D; ctx.beginPath(); ctx.arc(e.sx, e.sy, r, e.a - HW, e.a + HW); ctx.stroke(); ctx.strokeStyle = '#9FEBFF'; ctx.lineWidth = 9 - 3 * r / e.D; ctx.beginPath(); ctx.arc(e.sx, e.sy, r, e.a - HW, e.a + HW); ctx.stroke(); }
+      const r2 = r - e.D;
+      if (e.D > 130 && r2 > 4 && r2 < e.D - 60) { ctx.globalAlpha = 1 - 0.4 * r2 / e.D; ctx.strokeStyle = C.ink; ctx.lineWidth = 16 - 5 * r2 / e.D; ctx.beginPath(); ctx.arc(e.tx, e.ty, r2, e.a + Math.PI - HW * 0.8, e.a + Math.PI + HW * 0.8); ctx.stroke(); ctx.strokeStyle = '#FFE36B'; ctx.lineWidth = 9 - 3 * r2 / e.D; ctx.beginPath(); ctx.arc(e.tx, e.ty, r2, e.a + Math.PI - HW * 0.8, e.a + Math.PI + HW * 0.8); ctx.stroke(); }
+    }
+    const hit = bump(t, te + e.D / BT_V + 0.15, 0.35);
+    if (hit > 0.01 && e.D > 130) { ctx.globalAlpha = hit; ctx.save(); ctx.translate(e.tx, e.ty); aGlow(ctx, 40, '255,236,140', 0.8); ctx.restore(); }
+  }
+  ctx.globalAlpha = 1;
+  btTrack(ctx, t, g.tWay - 0.1, g.K2.t1 + 1.6, n);
+  btTrack(ctx, t, g.tHome - 0.1, g.A2.t1 + 1.2, n);
+  // little "squeak" notes popping out of the mouth on every squeak
+  for (const s of g.squeaks) {
+    const p = prog(t, s, s + 1.1); if (p <= 0 || p >= 1) continue;
+    const [mx, my] = btMouth(s);
+    ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p); otext(ctx, 'squeak!', mx - 40 - 40 * p, my - 90 - 70 * p, 30 + 8 * p, '#FFFFFF'); ctx.restore();
+  }
+  const p = btPos(t);
+  if (p.sleep > 0.5) for (let i = 0; i < 3; i++) { const q = ((t - g.tFly1) / 2.4 + i / 3) % 1; if (q < 0) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * q) * prog(p.sleep, 0.5, 1); otext(ctx, 'z', p.x + 60 * ASC + q * 70, p.y + 60 - q * 130, 32 + q * 24, C.white); ctx.restore(); }
   ctx.restore();
 }
