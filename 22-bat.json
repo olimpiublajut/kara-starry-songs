@@ -1,0 +1,51 @@
+{
+ "key": "bat",
+ "animal": "bat (tiny friendly brown bat with big round ears and soft wings)",
+ "topic": "echoes",
+ "tag": "LITTLE BAT",
+ "title": "Little Bat and the Echoes",
+ "long_title": "Little Bat and the Echoes 🦇🌙 How Do Bats See in the Dark? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "How Do Bats See in the Dark? 🌙🦇 Little Bat and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "Bedtime",
+  "All Songs"
+ ],
+ "fact": "Many bats make tiny squeaks and listen for the echoes bouncing back, which tells them where things are in the dark.",
+ "scene_idea": "A starry night: the little bat squeaks and soft rings bounce off a tree and back to its big ears, lighting up the way; it flies safely around the branches and home to its cave.",
+ "lyrics": {
+  "kara1": [
+   "Little Bat, flying through the night,",
+   "how do you see without any light?"
+  ],
+  "animal1": [
+   "Maybe I wear a tiny lamp,",
+   "or glasses for a night-time camp!"
+  ],
+  "kara2": [
+   "You squeak, and echoes bounce right back,",
+   "they show the way along your track!"
+  ],
+  "animal2": [
+   "Squeak, then listen, now I know!",
+   "Home I fly, nice and slow."
+  ],
+  "all": [
+   "Squeak, squeak, the echoes play,",
+   "showing little bat the way,",
+   "through the dark and starry sky,",
+   "little bat goes flying by."
+  ],
+  "all2": [
+   "Squeak, squeak, the echoes play,",
+   "showing little bat the way,",
+   "through the dark and starry sky,",
+   "little bat goes flying by."
+  ],
+  "outro": [
+   "Squeak, squeak, goodnight!"
+  ]
+ },
+ "note": "Sung as written (ElevenMusic take A, \"Lullaby for Luna\"); long intro (first words ~20 s); after the outro (~158 s) there are a few unclear ad-lib vocals to the end (170 s) - consider fading out at ~158 s.",
+ "added": "2026-12-17"
+}
