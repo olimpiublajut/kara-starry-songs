@@ -5,7 +5,8 @@ Two Shorts a day on the YouTube channel **Real Sky Astrology** (@RealSkyAstrolog
 - evening: `today` — "The Sky Today" (Moon phase, planets by sign and real constellation, events, what to see tonight), ~34 s
 
 Owner: Olimpiu (reads Romanian). Uploads go through the **Make** connector, scenario **9358336**
-("Real Sky - upload YouTube Short", team 3962892, YouTube connection 14224122 = Real Sky Astrology channel).
+("Real Sky - upload YouTube Short", team 3962892, YouTube connection 14399243 = Real Sky Astrology channel, verified 29 Dec 2026; the older
+connections 14224122 and 14395879 point to the KIDS channel — never put them back).
 Never use scenario 9120035 (that is the KIDS channel Kara's Starry Songs) and never the Zapier connector for this.
 Never switch Make scenarios on or off (free plan: only 2 active, both are in use).
 
