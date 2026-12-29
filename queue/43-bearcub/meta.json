@@ -1,0 +1,51 @@
+{
+ "key": "bearcub",
+ "animal": "bear cub (a round fluffy brown bear cub with small ears and a honey-coloured muzzle)",
+ "topic": "hibernation",
+ "tag": "LITTLE BEAR",
+ "title": "Little Bear's Winter Sleep",
+ "long_title": "Little Bear's Winter Sleep 🐻❄️ Why Do Bears Sleep All Winter? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "Why Do Bears Sleep All Winter? 🐻❄️ Little Bear and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "All Songs",
+  "Bedtime"
+ ],
+ "fact": "In winter there is very little food for bears, so they eat lots in autumn to store fat, then sleep in a cozy den through the cold months and wake up in spring.",
+ "scene_idea": "An autumn forest turning to winter: the bear cub munches berries, the snow covers everything, and it curls up asleep in a warm den under the snow until spring flowers peek out.",
+ "lyrics": {
+  "kara1": [
+   "Little Bear, the snow is near,",
+   "why do you sleep all winter, dear?"
+  ],
+  "animal1": [
+   "Grr! Maybe I'm just very lazy,",
+   "or counting sheep has made me hazy!"
+  ],
+  "kara2": [
+   "When snow hides all the food away,",
+   "you sleep in your den till a warm spring day!"
+  ],
+  "animal2": [
+   "Hooray! I'll dream of spring so bright,",
+   "yawn, yawn, sleepy bear, goodnight!"
+  ],
+  "all": [
+   "Snuggle, snuggle, winter den,",
+   "sleep until it's spring again,",
+   "berries in your tummy, warm,",
+   "dreaming safe through every storm."
+  ],
+  "all2": [
+   "Snuggle, snuggle, winter den,",
+   "sleep until it's spring again,",
+   "berries in your tummy, warm,",
+   "dreaming safe through every storm."
+  ],
+  "outro": [
+   "Snore, snore, goodnight!"
+  ]
+ },
+ "note": "Sung as written (ElevenMusic take A, \"Hush, Little Bear\"); ~15 s intro; verses ~15-85 s (Whisper hears \"Grr!\" as \"girl\"), choruses ~85-135 s (\"Berries\" heard as \"Buries\"), outro \"Snore, snore, goodnight\" at ~136 s, then soft fade.",
+ "added": "2026-12-29"
+}

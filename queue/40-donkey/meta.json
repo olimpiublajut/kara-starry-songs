@@ -1,0 +1,51 @@
+{
+ "key": "donkey",
+ "animal": "little donkey (a soft grey baby donkey with very long fuzzy ears and a white muzzle)",
+ "topic": "big ears",
+ "tag": "LITTLE DONKEY",
+ "title": "Little Donkey's Big Ears",
+ "long_title": "Little Donkey's Big Ears 🫏👂 Why Does a Donkey Have Such Big Ears? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "Why Does a Donkey Have Such Big Ears? 🫏👂 Little Donkey and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "All Songs",
+  "Bedtime"
+ ],
+ "fact": "A donkey's big ears help it hear sounds from far away, and they also let extra heat out of its body, which keeps it cool in hot, dry places.",
+ "scene_idea": "A warm desert-edge meadow at sunset: sound ripples travel from a far-away friend to the donkey's tall ears, then a gentle breeze cools its ears while the moon rises.",
+ "lyrics": {
+  "kara1": [
+   "Little Donkey, soft and grey,",
+   "why are your ears so long today?"
+  ],
+  "animal1": [
+   "Hee-haw! Maybe they're for waving hi,",
+   "or catching stars up in the sky!"
+  ],
+  "kara2": [
+   "Big ears hear sounds from far away,",
+   "and keep you cool on a sunny day!"
+  ],
+  "animal2": [
+   "Hooray! My ears can hear you near,",
+   "hee-haw, goodnight, sleep tight, my dear!"
+  ],
+  "all": [
+   "Big ears, listen, listen well,",
+   "to the wind and evening bell,",
+   "long ears keep you cool and light,",
+   "little donkey, sleep tonight."
+  ],
+  "all2": [
+   "Big ears, listen, listen well,",
+   "to the wind and evening bell,",
+   "long ears keep you cool and light,",
+   "little donkey, sleep tonight."
+  ],
+  "outro": [
+   "Hee-haw, hee-haw, goodnight!"
+  ]
+ },
+ "note": "Sung as written (ElevenMusic take A, \"Duet for Dreams\"); verses ~0-80 s (Whisper hears \"ears\" as \"years\" once), choruses ~80-140 s, outro \"Hee-haw, hee-haw, goodnight\" at ~140 s.",
+ "added": "2026-12-29"
+}

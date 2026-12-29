@@ -1,0 +1,51 @@
+{
+ "key": "duckling",
+ "animal": "duckling (a fluffy yellow duckling with an orange beak and little orange feet, floating on a pond)",
+ "topic": "swimming",
+ "tag": "LITTLE DUCK",
+ "title": "Little Duck's Dry Feathers",
+ "long_title": "Little Duck's Dry Feathers 🦆💧 Why Don't Ducks Get Wet? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "Why Don't Ducks Get Wet? 🦆💧 Little Duck and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "All Songs",
+  "Bedtime"
+ ],
+ "fact": "Ducks use their beak to spread a special oil, made near their tail, all over their feathers, so water rolls right off and they stay dry and warm while they swim.",
+ "scene_idea": "A calm moonlit pond: the little duck preens its feathers with its beak, water drops bead up and roll off like tiny pearls, and it paddles home dry and fluffy to its nest in the reeds.",
+ "lyrics": {
+  "kara1": [
+   "Little Duckling, splish and splash,",
+   "why are you dry in just a flash?"
+  ],
+  "animal1": [
+   "Quack! I wear a raincoat, I suppose,",
+   "from my tail up to my nose!"
+  ],
+  "kara2": [
+   "Your beak spreads oil on every feather,",
+   "so water rolls off in any weather!"
+  ],
+  "animal2": [
+   "Hooray! I'm dry and snug and light,",
+   "quack, quack, sleepy-time, goodnight!"
+  ],
+  "all": [
+   "Splish, splash, swim along,",
+   "drops roll off, so sing our song,",
+   "float and paddle, round and round,",
+   "then fluffy-dry and safe and sound."
+  ],
+  "all2": [
+   "Splish, splash, swim along,",
+   "drops roll off, so sing our song,",
+   "float and paddle, round and round,",
+   "then fluffy-dry and safe and sound."
+  ],
+  "outro": [
+   "Quack, quack, goodnight!"
+  ]
+ },
+ "note": "Sung as written (ElevenMusic take A, \"Duckling Dreamtime\"); ~12 s intro; verses ~12-80 s, choruses ~80-125 s, outro \"Quack, quack, goodnight\" at ~126 s (Whisper hallucinates a credit line over the fade).",
+ "added": "2026-12-29"
+}
