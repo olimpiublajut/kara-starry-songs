@@ -1423,4 +1423,82 @@ function bat(ctx, x, y, s, st = {}) {   // tiny friendly brown bat seen from the
   }
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe, whale, rooster, bat };
+
+function shCurls(ctx, list, col, a) {   // little spiral curls drawn on the wool
+  if (a <= 0.02) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  for (const [cx, cy, r] of list) { ctx.beginPath(); ctx.arc(cx, cy, r, 0.4, Math.PI * 1.75); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + r * 0.25, cy - r * 0.05, r * 0.42, Math.PI * 1.6, Math.PI * 0.7); ctx.stroke(); }
+  ctx.restore();
+}
+function sheep(ctx, x, y, s, st = {}) {   // round fluffy sheep seen from the front: a big cloud of curly cream wool, sideways ears, peach face under a woolly fringe, blue ribbon with a little gold bell; st.shorn (0..1) = after the gentle haircut (slim pink-cream body, short fleece), st.lie (0..1) folds the legs and lies down, st.hug (0..1) squeezes happily, st.dx/dy move it, st.sleep
+  const t = st.t || 0, n = st.night || 0, hop = st.hop || 0, w = st.wave || 0, sh = Math.min(1, Math.max(0, st.shorn || 0)), lie = Math.min(1, Math.max(0, st.lie || 0)), hug = st.hug || 0;
+  ctx.save(); ctx.translate(x + (st.dx || 0) * 1, y + (st.dy || 0) - hop * 44 * s); ctx.scale(s * (st.sc || 1), s * (st.sc || 1));
+  const squash = 1 + 0.05 * Math.sin(hop * Math.PI) - 0.04 * hug; ctx.scale(1 / squash + 0.04 * hug, squash);
+  const wool = aMix('#FFF9EE', '#D9D8EE', n * 0.55), woolS = aMix('#EADFCB', '#B9B6D6', n * 0.5);
+  const skin = aMix('#FBE0D4', '#D7C6D6', n * 0.45), skinS = aMix('#EBC4B6', '#B9A6C0', n * 0.45);
+  const face = aMix('#F6DCC8', '#D8C6D2', n * 0.4), leg = aMix('#6B5E74', '#4A4062', n * 0.4), pink = '#FFA4BE';
+  const puffs = (list, fill, lw) => {
+    ctx.fillStyle = A_INK; for (const [px, py, r] of list) { if (r < 2) continue; ctx.beginPath(); ctx.arc(px, py, r + lw / 2, 0, ATAU); ctx.fill(); }
+    ctx.fillStyle = fill; for (const [px, py, r] of list) { if (r < 2) continue; ctx.beginPath(); ctx.arc(px, py, Math.max(0.5, r - lw / 2), 0, ATAU); ctx.fill(); }
+  };
+  const by = -120 + 52 * lie;   // body centre drops when it lies down
+  // four short legs with dark hooves; they fold away when it lies down
+  for (const [dx, h] of [[-20, 50], [20, 50], [-54, 56], [54, 56]]) {
+    const hh = h * (1 - lie);
+    if (hh < 6) continue;
+    aShape(ctx, () => ctx.roundRect(dx - 11, -hh - 2, 22, hh - 2, 9), leg, 5);
+    aShape(ctx, () => ctx.ellipse(dx, -6, 14, 8, 0, 0, ATAU), aMix('#3E3550', '#2E2846', n * 0.4), 4);
+  }
+  // the shorn body underneath: a slim pink-cream oval with short fleece stipple (hidden under the wool when fluffy)
+  const br = 1 + 0.018 * Math.sin(t * 2.2);
+  if (sh > 0.02) {
+    aShape(ctx, () => ctx.ellipse(0, by + 6, 84 * br, 54, 0, 0, ATAU), skin, 6);
+    ctx.save(); ctx.globalAlpha *= prog01(sh, 0.4, 1); ctx.fillStyle = skinS;
+    for (let i = 0; i < 26; i++) { const a = i * 2.39996, rr = 70 * Math.sqrt((i + 0.5) / 26); ctx.beginPath(); ctx.arc(Math.cos(a) * rr * 1.05, by + 6 + Math.sin(a) * rr * 0.62, 3.2, 0, ATAU); ctx.fill(); }
+    ctx.restore();
+  }
+  // the woolly coat: a cloud of curly puffs that breathes; it shrinks away with the haircut
+  const k = 1 - sh;
+  if (k > 0.02) {
+    const body = [];
+    for (let i = 0; i < 16; i++) { const a = i / 16 * ATAU, o = ((i * 7) % 16) / 16, ki = 1 - Math.min(1, Math.max(0, (sh - o * 0.6) / 0.4)); body.push([Math.cos(a) * (98 - 12 * sh) * br, by + Math.sin(a) * (52 - 6 * sh), (34 + 6 * ((i * 5) % 3) / 2) * ki]); }
+    body.push([0, by, 74 * Math.max(0, 1 - sh * 1.4)]);
+    puffs(body, wool, 12);
+    shCurls(ctx, [[-62, by + 22, 11], [-18, by + 34, 10], [30, by + 28, 11], [70, by + 6, 10], [-80, by - 14, 9], [52, by - 26, 9], [-34, by - 10, 9], [10, by + 4, 8]].map(([a, b, r]) => [a * (1 - 0.1 * sh), b, r * k]), woolS, prog01(k, 0.3, 1));
+  }
+  // a little tail puff on the right
+  puffs([[96 - 10 * sh, by - 34, 16 * (1 - 0.35 * sh)]], sh > 0.5 ? skin : wool, 9);
+  // head group (tilts a little; leans when asleep)
+  ctx.save();
+  const hx = 0, hy = by - 52;
+  ctx.translate(hx, hy); ctx.rotate(0.05 * Math.sin(t * 1.3) + 0.12 * (st.sleep || 0) + 0.06 * hug * Math.sin(t * 9)); ctx.translate(-hx, -hy);
+  // sideways ears that flick on wave
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.translate(d * 50, hy - 6); ctx.rotate(d * (0.18 + 0.08 * Math.sin(t * 2.4 + d) + 0.4 * w * Math.sin(t * 11 + d) + 0.3 * (st.sleep || 0)));
+    aShape(ctx, () => ctx.ellipse(d * 34, 4, 36, 16, 0, 0, ATAU), face, 5);
+    ctx.fillStyle = pink; ctx.beginPath(); ctx.ellipse(d * 36, 5, 22, 7, 0, 0, ATAU); ctx.fill(); ctx.restore();
+  }
+  // face: a soft peach oval, a little longer than round
+  aShape(ctx, () => ctx.ellipse(hx, hy, 56, 60, 0, 0, ATAU), face);
+  // blue ribbon with a little gold bell under the chin
+  ctx.save(); ctx.translate(hx, hy + 56);
+  aShape(ctx, () => { ctx.moveTo(-40, -6); ctx.quadraticCurveTo(0, 12, 40, -6); ctx.lineTo(38, 6); ctx.quadraticCurveTo(0, 24, -38, 6); ctx.closePath(); }, aMix('#5DA9FF', '#4C6FC8', n * 0.4), 4);
+  const bs = 0.12 * Math.sin(t * 3.4) + 0.3 * hug * Math.sin(t * 12) + 0.2 * hop;
+  ctx.translate(0, 14); ctx.rotate(bs);
+  aShape(ctx, () => { ctx.moveTo(-13, 18); ctx.quadraticCurveTo(-14, 0, 0, -2); ctx.quadraticCurveTo(14, 0, 13, 18); ctx.closePath(); }, aMix('#FFD23F', '#E8C15A', n * 0.3), 4);
+  ctx.fillStyle = A_INK; ctx.beginPath(); ctx.arc(0, 18, 4, 0, ATAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(-5, 7, 3, 0, ATAU); ctx.fill();
+  ctx.restore();
+  aEyes(ctx, 22, hy + 4, 12, st);
+  aCheeks(ctx, 38, hy + 26, 10);
+  // little muzzle: pink nose + mouth
+  aShape(ctx, () => { ctx.moveTo(-9, hy + 22); ctx.quadraticCurveTo(0, hy + 17, 9, hy + 22); ctx.quadraticCurveTo(4, hy + 31, 0, hy + 32); ctx.quadraticCurveTo(-4, hy + 31, -9, hy + 22); }, '#FF8FAE', 3);
+  aMouth(ctx, hx, hy + 44, 7, st.open || 0);
+  // woolly fringe on top of the head (stays fluffy after the haircut), bouncing a little
+  const tb = 3 * Math.sin(t * 3) + 7 * w * Math.max(0, Math.sin(t * 9)) + 10 * hop;
+  puffs([[-40, hy - 46, 20], [-18, hy - 60 - tb * 0.6, 24], [10, hy - 64 - tb, 26], [36, hy - 50 - tb * 0.5, 21], [-28, hy - 34, 16], [2, hy - 38, 18], [28, hy - 34, 15]], wool, 10);
+  shCurls(ctx, [[-16, hy - 60 - tb * 0.6, 9], [12, hy - 66 - tb, 10], [36, hy - 50 - tb * 0.5, 8]], woolS, 1);
+  ctx.restore();
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe, whale, rooster, bat, sheep };

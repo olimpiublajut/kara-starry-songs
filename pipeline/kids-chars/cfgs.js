@@ -23,6 +23,35 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  sheep: {
+    animal: 'sheep', tag: 'LITTLE SHEEP', color: '#FFA8D0', get title() { return M.FORMAT.portrait ? [['Little', 'Sheep'], ['and the'], ['Warm', 'Sweater']] : [['Little', 'Sheep'], ['and the', 'Warm Sweater']]; },
+    pos16: [1290, 968], s16: 0.95, pos9: [760, 1640], s9: 0.8, bye: 'Baa, baa, goodnight!',
+    groundExtra(ctx, t, n) { shGround(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const g = SH_T(), [px] = shPos(t), [ax] = APOS;
+      st.dx = px - ax;
+      st.shorn = shShorn(t);
+      const hug = bump(t, g.tHug + 0.35, 0.6);
+      st.hug = hug;
+      st.wave = Math.max(sc === 'animal' || sc === 'all' ? 0.25 : 0.05, hug);
+      st.hop = 0.5 * hopOn(allWords(/^(baa|tuck|woolly|thank)/i), t, 0.42) + (sc === 'all' ? 0.12 * Math.max(0, Math.sin(TAU * u)) : 0);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) st.look = -0.8;
+      else if (t > g.tClip - 0.4 && t < g.tClip + 2.2) st.look = 0.6;
+      else if (t > g.tSpun - 0.3 && t < g.tKnit + 0.4) st.look = 0.9;
+      else st.look = -0.6;
+      st.sleep = shSleep(t); st.lie = prog(st.sleep, 0.05, 0.6);
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.wave = 0; st.open = 0; }
+    },
+    lookAt(t, u) {
+      const G = SH_GEO(), g = SH_T(), [x, y] = shPos(t);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) return [G.bubble[0], G.bubble[1]];
+      if (T.kara2 && t > g.tKnit - 0.5 && t < g.A2.t1 + 0.5 && !(t > g.tHug - 0.5 && t < g.tHug + 2)) return [G.kbubble[0], G.kbubble[1]];
+      if (T.kara2 && t > g.tSpun - 0.3 && t < g.tKnit - 0.5) return [G.wheel[0], G.wheel[1] - 200];
+      return [x, y - 190 * ASC];
+    },
+    sky(ctx, t, u, pan) { shSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { shFore(ctx, t, u, pan); },
+  },
   bat: {
     animal: 'bat', tag: 'LITTLE BAT', color: '#C9A2FF', get title() { return M.FORMAT.portrait ? [['Little', 'Bat'], ['and the'], ['Echoes']] : [['Little', 'Bat'], ['and the', 'Echoes']]; },
     pos16: [1290, 820], s16: 0.88, pos9: [720, 1560], s9: 0.78, bye: 'Squeak, squeak, goodnight!', noButterflies: true,
@@ -4228,5 +4257,291 @@ function btFore(ctx, t, u, pan) {   // squeak rings out to the tree, gold echoes
   }
   const p = btPos(t);
   if (p.sleep > 0.5) for (let i = 0; i < 3; i++) { const q = ((t - g.tFly1) / 2.4 + i / 3) % 1; if (q < 0) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * q) * prog(p.sleep, 0.5, 1); otext(ctx, 'z', p.x + 60 * ASC + q * 70, p.y + 60 - q * 130, 32 + q * 24, C.white); ctx.restore(); }
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- sheep: Little Sheep and the Warm Sweater
+// A green meadow with a wooden spinning wheel and a wool basket on the right. Kara asks where sweaters come from; the
+// sheep's guess (sweaters growing on a tree, sweaters falling from a cloud in a winter breeze) pops up in a bubble.
+// Kara's answer: friendly round scissors give the sheep a gentle haircut and the wool flies into the basket ("SNIP"),
+// the wheel spins it into a ball of yarn ("SPIN"), and in a big bubble two needles knit a cosy star sweater ("KNIT").
+// The sheep hops over for a woolly hug; its wool grows back during the choruses; at night it lies down and sleeps.
+const SH_GEO = () => (M.FORMAT.portrait
+  ? { wheel: [860, 1500, 0.72], basket: [610, 1560, 0.8], bubble: [560, 1060, 140, [[690, 1330, 13], [640, 1260, 20]]],
+      kbubble: [560, 1060, 160, [[380, 1360, 13], [430, 1280, 20]]], label: [540, 870], fact: [540, 880], moon: [860, 640, 54] }
+  : { wheel: [1712, 935, 0.92], basket: [1508, 968, 0.9], bubble: [985, 450, 140, [[1205, 680, 13], [1135, 605, 20]]],
+      kbubble: [910, 445, 165, [[600, 650, 13], [680, 590, 20]]], label: [850, 705], fact: [830, 650], moon: [1660, 300, 56] });
+let _sht = null;
+function SH_T() {   // when the key words are sung
+  if (_sht) return _sht;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const K1 = T.kara1 || { t0: 15, t1: 25 }, A1 = T.animal1 || { t0: K1.t1 + 4, t1: K1.t1 + 12 }, K2 = T.kara2 || { t0: A1.t1 + 6, t1: A1.t1 + 16, lines: [] }, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 10 };
+  const AL = T.all || { t0: A2.t1 + 6, t1: A2.t1 + 20 };
+  const tSweater = f('animal1', /^sweater/i) ?? A1.t0 + 1.5, tTrees = f('animal1', /^trees/i) ?? tSweater + 0.6, tClouds = f('animal1', /^clouds?/i) ?? A1.t1 - 3, tBreeze = f('animal1', /^breeze/i) ?? A1.t1 - 1;
+  const tClip = f('kara2', /^clipped/i) ?? K2.t0 + 1.5, tCare = f('kara2', /^care/i) ?? tClip + 1, tSpun = f('kara2', /^spun/i) ?? K2.t1 - 4, tKnit = f('kara2', /^knitted/i) ?? tSpun + 1, tWear = f('kara2', /^wear/i) ?? K2.t1 - 0.5;
+  const tWarm = f('animal2', /^warm/i) ?? A2.t0 + 1.2, tGood = f('animal2', /^goodnight/i) ?? A2.t1 - 3, tHug = f('animal2', /^hug/i) ?? A2.t1 - 0.6;
+  const snips = allWords(/^snip/i).map((w) => w.t0), spins = allWords(/^spin/i).map((w) => w.t0), knits = allWords(/^knit$/i).map((w) => w.t0);
+  const moons = allWords(/^(night|goodnight)/i).map((w) => w.t0);
+  return (_sht = { K1, A1, K2, A2, AL, tSweater, tTrees, tClouds, tBreeze, tClip, tCare, tSpun, tKnit, tWear, tWarm, tGood, tHug, snips, spins, knits, moons });
+}
+const shA2 = () => (LINES.find((L) => L.section === 'all2') || T.outro || T.all).t0;
+function shShorn(t) { const g = SH_T(); return E.inOutSine(prog(t, g.tClip - 0.15, g.tClip + 1.9)) * (1 - E.inOutSine(prog(t, g.AL.t0, shA2()))); }
+function shSleep(t) { return T.outro ? prog(t, T.outro.t0 + 1.4, T.end + 1.0) : prog(t, T.end + 0.2, T.end + 1.4); }
+function shHugMove(t) { const g = SH_T(); return E.inOutSine(prog(t, g.tGood - 0.2, g.tGood + 0.6)) * (1 - E.inOutSine(prog(t, g.tHug + 1.4, g.tHug + 2.4))); }
+function shWheelA(t) {   // spinning-wheel angle: slow turn by day, fast on "spun" and on every "spin"
+  const g = SH_T(); let a = t * 0.6;
+  a += 9 * E.inOutSine(prog(t, g.tSpun - 0.3, g.tKnit + 2.2));
+  for (const s of g.spins) a += 5 * E.inOutSine(prog(t, s - 0.1, s + 1.2));
+  return a * (1 - 0.0 * nightK(t));
+}
+function shYarn(t) { const g = SH_T(); return E.outCubic(prog(t, g.tSpun - 0.2, g.tKnit + 2.0)); }   // the yarn ball on the wheel grows while it spins
+function shKnit(t) { const g = SH_T(); return E.inOutSine(prog(t, g.tKnit - 0.2, g.tWear + 2.2)); }   // how much of the sweater is knitted
+function shScissors(ctx, x, y, s, open, rot = 0) {   // friendly round-tipped scissors with orange handles
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.rotate(d * open * 0.42);
+    aShape(ctx, () => { ctx.moveTo(-4, 0); ctx.lineTo(-10, -18 * d); ctx.quadraticCurveTo(-60, -10 * d, -96, -2 * d); ctx.arc(-96, 2 * d * 0 - 0, 6, -Math.PI / 2, Math.PI / 2, d < 0); ctx.quadraticCurveTo(-50, 6 * d, -4, 0); ctx.closePath(); }, '#DCE6F2', 4);
+    aShape(ctx, () => ctx.ellipse(30, 14 * d, 22, 15, 0.2 * d, 0, TAU), '#FF9A3C', 4.5);
+    ctx.fillStyle = '#FFF4E0'; ctx.beginPath(); ctx.ellipse(30, 14 * d, 11, 7, 0.2 * d, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  aShape(ctx, () => ctx.arc(0, 0, 7, 0, TAU), '#FFD23F', 3.5);
+  ctx.restore();
+}
+function shTuft(ctx, x, y, r, rot = 0) {   // a little cloud of wool
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  const ps = [[-r * 0.6, r * 0.1, r * 0.55], [0, -r * 0.25, r * 0.7], [r * 0.6, r * 0.1, r * 0.55], [0, r * 0.25, r * 0.55]];
+  ctx.fillStyle = A_INK; for (const [px, py, pr] of ps) { ctx.beginPath(); ctx.arc(px, py, pr + 3, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#FFF9EE'; for (const [px, py, pr] of ps) { ctx.beginPath(); ctx.arc(px, py, Math.max(0.5, pr - 1.5), 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+function shYarnBall(ctx, x, y, r, rot, col = '#C79BFF', dark = '#9C6FE0') {   // a ball of yarn with wound lines
+  if (r < 1) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  aShape(ctx, () => ctx.arc(0, 0, r, 0, TAU), col, Math.min(5, 1.5 + r * 0.12));
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r - 2, 0, TAU); ctx.clip(); ctx.strokeStyle = dark; ctx.lineWidth = Math.max(1.5, r * 0.09);
+  for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.ellipse(i * r * 0.22, 0, r * 0.35, r * 1.1, 0.6, 0, TAU); ctx.stroke(); }
+  ctx.restore(); ctx.restore();
+}
+function shSweater(ctx, x, y, s, p, t, glow = 0) {   // a cosy purple sweater with a yellow star; p (0..1) = knitted rows from the bottom
+  if (p <= 0.005) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (glow > 0.01) aGlow(ctx, 90, '255,200,120', 0.45 * glow);
+  const path = () => {
+    ctx.moveTo(-58, 86); ctx.lineTo(-58, -20); ctx.lineTo(-92, 26); ctx.lineTo(-122, 0); ctx.lineTo(-74, -70); ctx.quadraticCurveTo(-50, -84, -30, -86);
+    ctx.quadraticCurveTo(0, -66, 30, -86); ctx.quadraticCurveTo(50, -84, 74, -70); ctx.lineTo(122, 0); ctx.lineTo(92, 26); ctx.lineTo(58, -20); ctx.lineTo(58, 86); ctx.closePath();
+  };
+  const top = lerp(92, -92, p);
+  ctx.save(); ctx.beginPath(); ctx.rect(-140, top, 280, 200); ctx.clip();
+  aShape(ctx, path, '#A77BEA', 6);
+  ctx.save(); ctx.beginPath(); path(); ctx.clip();
+  ctx.fillStyle = '#8A5CD6'; for (const yy of [64, 76]) ctx.fillRect(-140, yy, 280, 6);   // ribbed hem
+  ctx.fillStyle = '#FF8FB8'; ctx.fillRect(-140, 30, 280, 10); ctx.fillRect(-140, -30, 280, 10);   // pink stripes
+  ctx.strokeStyle = 'rgba(70,40,120,0.22)'; ctx.lineWidth = 2.5;   // little knit V stitches
+  for (let yy = -80; yy < 90; yy += 14) for (let xx = -120; xx < 124; xx += 14) { ctx.beginPath(); ctx.moveTo(xx - 4, yy - 3); ctx.lineTo(xx, yy + 3); ctx.lineTo(xx + 4, yy - 3); ctx.stroke(); }
+  ctx.restore();
+  ctx.save(); ctx.translate(0, 2); star5(ctx, 0, 0, 30, A_INK, 0); star5(ctx, 0, 0, 25, '#FFD84A', 0); ctx.restore();
+  ctx.strokeStyle = '#8A5CD6'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-30, -84); ctx.quadraticCurveTo(0, -62, 30, -84); ctx.stroke();
+  ctx.restore();
+  // the knitting needles and the yarn, clicking along the top row while it is being knitted
+  if (p < 0.999) {
+    const ny = top, c = Math.sin(t * 14) * 0.22;
+    for (const d of [-1, 1]) {
+      ctx.save(); ctx.translate(d * 14, ny); ctx.rotate(d * (0.55 + c * d));
+      ctx.strokeStyle = A_INK; ctx.lineWidth = 11; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 40); ctx.lineTo(0, -104); ctx.stroke();
+      ctx.strokeStyle = '#E8B070'; ctx.lineWidth = 6; ctx.stroke();
+      aShape(ctx, () => ctx.arc(0, -108, 10, 0, TAU), d < 0 ? '#FF8FB8' : '#7FE3FF', 3.5);
+      ctx.restore();
+    }
+    ctx.strokeStyle = '#A77BEA'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, ny); ctx.bezierCurveTo(60, ny - 20, 110, ny + 60, 150, 70); ctx.stroke();
+    shYarnBall(ctx, 150, 72, 22, t * 2);
+  }
+  ctx.restore();
+}
+function shWheel(ctx, t, n) {   // a wooden spinning wheel: big spoked wheel, treadle, bench and the bobbin with the yarn on the left
+  const [wx, wy, ws] = SH_GEO().wheel, wood = mixh('#C98A52', '#4E4774', n * 0.65), dark = mixh('#9A6038', '#3C3662', n * 0.65);
+  ctx.save(); ctx.translate(wx, wy); ctx.scale(ws, ws);
+  ctx.strokeStyle = A_INK; ctx.lineCap = 'round';
+  const stick = (x0, y0, x1, y1, w = 16, col = wood) => { ctx.strokeStyle = A_INK; ctx.lineWidth = w + 8; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); };
+  // legs + treadle
+  stick(-120, -70, -150, 0, 16); stick(100, -84, 128, 0, 16); stick(-10, -78, -20, 0, 14, dark);
+  stick(-40, -10, 70, -24, 12, dark);
+  // bench
+  aShape(ctx, () => { ctx.moveTo(-170, -62); ctx.lineTo(140, -98); ctx.lineTo(144, -72); ctx.lineTo(-166, -36); ctx.closePath(); }, wood, 5);
+  // uprights to the wheel axle
+  const ax = 50, ay = -232;
+  stick(20, -80, ax - 6, ay, 14); stick(84, -88, ax + 6, ay, 14);
+  // the big wheel
+  const R = 118, a = shWheelA(t);
+  ctx.lineWidth = 26; ctx.strokeStyle = A_INK; ctx.beginPath(); ctx.arc(ax, ay, R, 0, TAU); ctx.stroke();
+  ctx.lineWidth = 17; ctx.strokeStyle = wood; ctx.stroke();
+  ctx.lineWidth = 3; ctx.strokeStyle = dark; ctx.beginPath(); ctx.arc(ax, ay, R, 0, TAU); ctx.stroke();
+  for (let i = 0; i < 10; i++) { const q = a + i * TAU / 10; ctx.lineWidth = 7; ctx.strokeStyle = A_INK; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + Math.cos(q) * (R - 8), ay + Math.sin(q) * (R - 8)); ctx.stroke(); ctx.lineWidth = 3.5; ctx.strokeStyle = wood; ctx.stroke(); }
+  aShape(ctx, () => ctx.arc(ax, ay, 16, 0, TAU), dark, 4);
+  // the flyer post and bobbin on the left, the drive band from the wheel
+  stick(-130, -60, -130, -196, 14);
+  const bx = -130, byy = -214;
+  ctx.strokeStyle = mixh('#F5EDE0', '#9A96B8', n * 0.6); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ax, ay - R); ctx.lineTo(bx + 4, byy - 14); ctx.moveTo(ax, ay + R); ctx.lineTo(bx + 4, byy + 14); ctx.stroke();
+  aShape(ctx, () => ctx.roundRect(bx - 34, byy - 16, 68, 32, 8), dark, 4);
+  shYarnBall(ctx, bx, byy - 2, 6 + 30 * shYarn(t), shWheelA(t) * 1.6, mixh('#C79BFF', '#7A68B8', n * 0.5), mixh('#9C6FE0', '#5A4C98', n * 0.5));
+  ctx.restore();
+}
+function shBasket(ctx, t, n, fill) {   // a woven basket that fills with wool after the haircut
+  const [x, y, s] = SH_GEO().basket, cane = mixh('#D9A35E', '#5C5276', n * 0.6), cane2 = mixh('#B57E3E', '#463F66', n * 0.6);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // wool heaped inside
+  const k = fill;
+  if (k > 0.02) { ctx.save(); ctx.globalAlpha = 1; for (const [px, py, pr] of [[-38, -52, 26], [0, -62, 32], [38, -52, 26], [-16, -44, 22], [20, -44, 22]]) shTuft(ctx, px, -40 + (py + 40) * k, pr * (0.6 + 0.4 * k), 0); ctx.restore(); }
+  aShape(ctx, () => { ctx.moveTo(-74, -54); ctx.lineTo(74, -54); ctx.lineTo(60, 0); ctx.lineTo(-60, 0); ctx.closePath(); }, cane, 5);
+  ctx.strokeStyle = cane2; ctx.lineWidth = 3.5; for (const yy of [-38, -22, -8]) { ctx.beginPath(); ctx.moveTo(-70 + (yy + 54) * 0.26, yy); ctx.lineTo(70 - (yy + 54) * 0.26, yy); ctx.stroke(); }
+  for (let xx = -54; xx <= 54; xx += 18) { ctx.beginPath(); ctx.moveTo(xx * 1.08, -52); ctx.lineTo(xx * 0.88, -2); ctx.stroke(); }
+  aShape(ctx, () => ctx.roundRect(-80, -62, 160, 14, 7), cane2, 4);
+  ctx.restore();
+}
+function shGround(ctx, t, n) {
+  if (KEY !== 'sheep') return;
+  const g = SH_T();
+  shWheel(ctx, t, n);
+  shBasket(ctx, t, n, E.outCubic(prog(t, g.tClip + 0.6, g.tClip + 2.4)) * (1 - prog(t, g.tSpun, g.tKnit + 2.0) * 0.7));
+}
+function shSky(ctx, t, u, pan) {   // the moon, the sheep's guess bubble, the knitting bubble, the labels and the fact
+  if (KEY !== 'sheep') return;
+  const P = M.FORMAT.portrait, G = SH_GEO(), dy = pan * H * 0.9, n = nightK(t), g = SH_T(), a2 = shA2();
+  if (n > 0.02) {
+    const [mx, my, mr] = G.moon, yy = skyY(my, pan) + 80 * (1 - n);
+    ctx.save(); ctx.globalAlpha = n; ctx.translate(mx, yy); aGlow(ctx, mr, '255,246,200', 0.4);
+    aShape(ctx, () => ctx.arc(0, 0, mr, 0, TAU), '#FFF3C4', 0.01);
+    ctx.fillStyle = 'rgba(230,215,160,0.6)'; for (const [cx, cy, cr] of [[-0.3, -0.2, 0.18], [0.25, 0.25, 0.13], [0.2, -0.35, 0.09]]) { ctx.beginPath(); ctx.arc(cx * mr, cy * mr, cr * mr, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  if (!T.kara2) return;
+  // the sheep's guess: sweaters growing on a tree, sweaters falling from a cloud in a winter breeze
+  {
+    const q = springU(u, U(g.A1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, g.A1.t1 + 0.8, g.A1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = G.bubble, r = R0 * q, cs = r / 140;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      roBubble(ctx, bx, by, r, q, tails);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.9), Math.max(0.5, r * 0.64), 0, 0, TAU); ctx.clip();
+      ctx.translate(bx, by); ctx.scale(cs, cs);
+      const wint = prog(t, g.tClouds - 0.4, g.tClouds + 0.6);
+      const sg = ctx.createLinearGradient(0, -90, 0, 90); sg.addColorStop(0, mixh('#9FDCFF', '#B8C8E8', wint)); sg.addColorStop(1, mixh('#D8F3FF', '#E8EEF8', wint)); ctx.fillStyle = sg; ctx.fillRect(-140, -100, 280, 200);
+      ctx.fillStyle = mixh('#86CF7E', '#EAF2FA', wint * 0.8); ctx.beginPath(); ctx.moveTo(-150, 100); ctx.lineTo(-150, 50); ctx.quadraticCurveTo(0, 26, 150, 46); ctx.lineTo(150, 100); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.stroke();
+      // the sweater tree pops up on "sweater", little sweaters hang on it like fruit on "trees"
+      const kt = springU(u, U(g.tSweater) - 0.3, SPRING.bouncy);
+      if (kt > 0.01) {
+        ctx.save(); ctx.translate(-62, 52); ctx.scale(kt, kt);
+        ctx.strokeStyle = A_INK; ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -60); ctx.stroke(); ctx.strokeStyle = '#A5703E'; ctx.lineWidth = 10; ctx.stroke();
+        for (const [px, py, pr] of [[-34, -84, 30], [0, -104, 36], [34, -84, 30], [0, -72, 30]]) { ctx.fillStyle = A_INK; ctx.beginPath(); ctx.arc(px, py, pr + 3, 0, TAU); ctx.fill(); }
+        for (const [px, py, pr] of [[-34, -84, 30], [0, -104, 36], [34, -84, 30], [0, -72, 30]]) { ctx.fillStyle = '#5FBF63'; ctx.beginPath(); ctx.arc(px, py, pr - 1.5, 0, TAU); ctx.fill(); }
+        [[-36, -70, '#FF8FB8'], [6, -100, '#FFD84A'], [36, -72, '#7FE3FF']].forEach(([px, py, c], i) => {
+          const kk = springU(u, U(g.tTrees) - 0.2 + i * 0.25, SPRING.bouncy); if (kk <= 0.01) return;
+          ctx.save(); ctx.translate(px, py); ctx.rotate(0.15 * Math.sin(t * 3 + i)); ctx.scale(0.17 * kk, 0.17 * kk);
+          ctx.strokeStyle = A_INK; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, -110); ctx.lineTo(0, -80); ctx.stroke();
+          aShape(ctx, () => { ctx.moveTo(-58, 86); ctx.lineTo(-58, -20); ctx.lineTo(-92, 26); ctx.lineTo(-122, 0); ctx.lineTo(-74, -70); ctx.lineTo(74, -70); ctx.lineTo(122, 0); ctx.lineTo(92, 26); ctx.lineTo(58, -20); ctx.lineTo(58, 86); ctx.closePath(); }, c, 12);
+          ctx.restore();
+        });
+        ctx.restore();
+      }
+      // a grey winter cloud on "clouds", sweaters and snowflakes drifting down in the breeze
+      const kc = springU(u, U(g.tClouds) - 0.3, SPRING.bouncy);
+      if (kc > 0.01) {
+        ctx.save(); ctx.translate(64, -62); ctx.scale(kc, kc);
+        for (const [px, py, pr] of [[-28, 4, 20], [0, -8, 26], [28, 4, 20]]) { ctx.fillStyle = A_INK; ctx.beginPath(); ctx.arc(px, py, pr + 3, 0, TAU); ctx.fill(); }
+        for (const [px, py, pr] of [[-28, 4, 20], [0, -8, 26], [28, 4, 20]]) { ctx.fillStyle = '#E4E9F4'; ctx.beginPath(); ctx.arc(px, py, pr - 1.5, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = '#E4E9F4'; ctx.fillRect(-28, 4, 56, 20); ctx.strokeStyle = A_INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-48, 24); ctx.lineTo(48, 24); ctx.stroke();
+        ctx.restore();
+        const kd = prog(t, g.tClouds + 0.2, g.tClouds + 5);
+        for (let i = 0; i < 6; i++) {
+          const p = (kd * 1.4 + i / 6) % 1, x = 30 + 70 * hash01(i, 811) + 24 * Math.sin(t * 2 + i) - p * 50 * (t > g.tBreeze ? 1.6 : 1), y = -40 + p * 130;
+          if (kd <= 0) break;
+          ctx.save(); ctx.globalAlpha = Math.min(1, q) * Math.sin(Math.PI * p); ctx.translate(x, y); ctx.rotate(Math.sin(t * 3 + i) * 0.5);
+          if (i % 2) { pbFlake(ctx, 0, 0, 7, t + i); }
+          else { ctx.scale(0.1, 0.1); aShape(ctx, () => { ctx.moveTo(-58, 86); ctx.lineTo(-58, -20); ctx.lineTo(-92, 26); ctx.lineTo(-122, 0); ctx.lineTo(-74, -70); ctx.lineTo(74, -70); ctx.lineTo(122, 0); ctx.lineTo(92, 26); ctx.lineTo(58, -20); ctx.lineTo(58, 86); ctx.closePath(); }, ['#FF8FB8', '#A77BEA', '#FFD84A'][i % 3], 14); }
+          ctx.restore();
+        }
+      }
+      // a tiny sheep looking up and wondering
+      sheep(ctx, 70, 92, 0.22, { t, look: -0.4, hop: 0.5 * Math.abs(Math.sin(TAU * u / 2)) });
+      ctx.restore();
+      ctx.restore();
+    }
+  }
+  // Kara's answer: the big knitting bubble. Needles click and a cosy star sweater grows row by row.
+  {
+    const q = springU(u, U(g.tKnit) - 0.5, SPRING.bouncy) * (1 - prog(t, g.A2.t1 + 0.4, g.A2.t1 + 1.2));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = G.kbubble, r = R0 * q, cs = r / 165;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      roBubble(ctx, bx, by, r, q, tails);
+      ctx.save(); ctx.translate(bx, by); ctx.scale(cs, cs);
+      const warm = Math.max(prog(t, g.tWarm - 0.3, g.tWarm + 0.5) * (1 - prog(t, g.A2.t1, g.A2.t1 + 0.8)), 0);
+      shSweater(ctx, -6, 12, 0.92, shKnit(t), t, warm);
+      if (warm > 0.05) {   // warm little hearts rising from the finished sweater
+        for (let i = 0; i < 4; i++) { const p = (t * 0.5 + i / 4) % 1; ctx.save(); ctx.globalAlpha = Math.min(1, q) * warm * Math.sin(Math.PI * p); ctx.translate(-90 + i * 60, 40 - p * 120); shHeart(ctx, 0, 0, 10, '#FF7FA8'); ctx.restore(); }
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+  }
+  // words that explain it, in the clear space between Kara and the sheep; gone before the last chorus
+  if (t < a2) {
+    const [lx, ly] = G.label, fs = P ? 70 : 62, AL = g.AL;
+    ctx.save(); ctx.translate(0, dy);
+    const s1 = 1 - prog(t, g.tSpun - 0.5, g.tSpun - 0.1);
+    if (t > g.tClip - 0.3 && s1 > 0.01) { ctx.save(); ctx.globalAlpha = s1; tuLabel(ctx, u, U(g.tClip) + 0.1, lx, ly - (P ? 0 : 140), 'SNIP, SNIP!', fs, '#FFE36B', 'a gentle haircut, it does not hurt'); ctx.restore(); }
+    const s2 = 1 - prog(t, g.tKnit - 0.4, g.tKnit);
+    if (t > g.tSpun - 0.3 && s2 > 0.01) { ctx.save(); ctx.globalAlpha = s2; tuLabel(ctx, u, U(g.tSpun), lx, ly - (P ? 0 : 140), 'SPIN, SPIN!', fs, '#C9A2FF', 'the wool is twisted into yarn'); ctx.restore(); }
+    const s3 = 1 - prog(t, g.tGood - 0.4, g.tGood + 0.1);
+    if (t > g.tKnit - 0.3 && s3 > 0.01) { ctx.save(); ctx.globalAlpha = s3; tuLabel(ctx, u, U(g.tKnit), lx, ly, 'KNIT A SWEATER!', fs, '#FF9EC8', 'yarn becomes a cosy sweater'); ctx.restore(); }
+    // the fact, after the dialogue
+    const f0 = g.A2.t1 + 1.3, fOut = 1 - prog(t, Math.min(a2, AL.t0 + 16) - 1.2, Math.min(a2, AL.t0 + 16));
+    if (t > f0 - 0.2 && fOut > 0.01) {
+      const [fx, fy] = G.fact;
+      ctx.save(); ctx.globalAlpha = fOut;
+      tuLabel(ctx, u, U(f0), fx, fy - 44, 'SHEEP GET A HAIRCUT', P ? 58 : 56, '#FFE36B');
+      tuLabel(ctx, u, U(f0 + 1.0), fx, fy + 40, 'ONCE A YEAR!', P ? 66 : 64, '#FF9EC8', 'and their wool grows back!');
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+}
+function shHeart(ctx, x, y, r, col) { aShape(ctx, () => { ctx.moveTo(x, y + r); ctx.bezierCurveTo(x - r * 2, y - r * 0.4, x - r * 0.9, y - r * 1.8, x, y - r * 0.6); ctx.bezierCurveTo(x + r * 0.9, y - r * 1.8, x + r * 2, y - r * 0.4, x, y + r); }, col, Math.max(2, r * 0.3)); }
+function shPos(t) { const [ax, ay] = APOS, m = shHugMove(t); return [ax - (M.FORMAT.portrait ? 60 : 110) * m - 40 * Math.sin(Math.PI * m) * 0, ay]; }
+function shFore(ctx, t, u, pan) {   // scissors and flying wool, sparkles on "snip", hearts on the hug, z's when asleep
+  if (KEY !== 'sheep') return;
+  const G = SH_GEO(), dy = pan * H * 0.9; if (dy > H) return;
+  const g = SH_T(), [sx, sy] = shPos(t), s = ASC;
+  ctx.save(); ctx.translate(0, dy);
+  // the gentle haircut: round scissors snip along the coat, tufts fly into the basket
+  const kS = springU(u, U(g.tClip) - 0.6, SPRING.bouncy) * (1 - prog(t, g.tClip + 2.1, g.tClip + 2.6));
+  if (kS > 0.01) {
+    const p = prog(t, g.tClip - 0.15, g.tClip + 1.9), ang = Math.PI * (1.1 - 1.2 * p);
+    const x = sx + Math.cos(ang) * 125 * s, y = sy - 120 * s + Math.sin(ang) * 66 * s - 30 * s;
+    shScissors(ctx, x, y, 0.8 * kS, 0.5 + 0.5 * Math.sin(t * 16), ang + Math.PI * 0.5);
+  }
+  const [bx, by, bs] = G.basket;
+  for (let i = 0; i < 7; i++) {
+    const t0 = g.tClip - 0.05 + i * 0.27, p = prog(t, t0, t0 + 0.9); if (p <= 0 || p >= 1) continue;
+    const a0 = Math.PI * (1.1 - 1.2 * (i / 7)), x0 = sx + Math.cos(a0) * 110 * s, y0 = sy - 130 * s + Math.sin(a0) * 60 * s;
+    const x = lerp(x0, bx, p), y = lerp(y0, by - 60 * bs, p) - 140 * Math.sin(Math.PI * p);
+    shTuft(ctx, x, y, 22 * (1 - 0.3 * p), t * 3 + i);
+  }
+  // sparkles + a mini scissors on every "snip", a little yarn ball hop on every "spin" (choruses)
+  for (const w of g.snips) {
+    if (w < g.AL.t0 - 0.5) continue;
+    const k = bump(t, w + 0.15, 0.4); if (k < 0.02) continue;
+    shScissors(ctx, sx + 150 * s, sy - 250 * s, 0.5 * k, 0.5 + 0.5 * Math.sin(t * 20), -0.6);
+    for (let j = 0; j < 4; j++) { const a = j * TAU / 4 + 0.4; ctx.save(); ctx.globalAlpha = k; star5(ctx, sx + 150 * s + Math.cos(a) * 70 * k, sy - 250 * s + Math.sin(a) * 70 * k, 9, '#FFE36B', t); ctx.restore(); }
+  }
+  // hearts float from the sheep to Kara on the woolly hug
+  const kh = prog(t, g.tHug - 0.3, g.tHug + 2.6);
+  if (kh > 0 && kh < 1) for (let i = 0; i < 6; i++) {
+    const p = clamp(kh * 1.5 - i * 0.1); if (p <= 0 || p >= 1) continue;
+    const x = lerp(sx - 60 * s, KX + 160, p) + 20 * Math.sin(t * 4 + i), y = lerp(sy - 220 * s, KY - 330, p) - 90 * Math.sin(Math.PI * p) - i * 8;
+    ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p); shHeart(ctx, x, y, 14 + 4 * (i % 2), ['#FF7FA8', '#FFB3D1'][i % 2]); ctx.restore();
+  }
+  const sl = shSleep(t);
+  if (sl > 0.5) for (let i = 0; i < 3; i++) { const p = ((t - T.end) / 2.4 + i / 3) % 1; if (p < 0) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * prog(sl, 0.5, 1); otext(ctx, 'z', sx + 60 * s + p * 70, sy - 230 * s - p * 130, 34 + p * 26, C.white); ctx.restore(); }
   ctx.restore();
 }

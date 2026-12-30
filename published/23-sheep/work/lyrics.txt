@@ -1,0 +1,25 @@
+# Little Sheep and the Warm Sweater (Sheepy Sunshine Serenade A)
+@ 18.0 28.4 kara1
+Little Sheep, so fluffy and white,
+where do sweaters come from, so warm and light?
+@ 35.8 46.9 animal1
+Maybe they grow on sweater trees,
+or fall from clouds in a winter breeze!
+@ 53.5 65.8 kara2
+Your fluffy wool is clipped with care,
+then spun and knitted for us to wear!
+@ 72.7 83.9 animal2
+Baa! My wool keeps you warm and snug,
+goodnight now, here's a woolly hug!
+@ 91.4 110.0 all
+Snip, snip, spin, spin,
+knit a sweater, tuck you in,
+woolly warm from head to toe,
+thank you, sheep, for the wool you grow!
+@ 110.0 128.3 all2
+Snip, snip, spin, spin,
+knit a sweater, tuck you in,
+woolly warm from head to toe,
+thank you, sheep, for the wool you grow!
+@ 133.5 138.6 outro
+Baa, baa, goodnight!
