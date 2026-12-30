@@ -1,0 +1,51 @@
+{
+ "key": "parrot",
+ "animal": "parrot (a little bright green parrot with a blue-tipped tail, a red forehead patch and a curved yellow beak)",
+ "topic": "talking",
+ "tag": "LITTLE PARROT",
+ "title": "Little Parrot Says Hello",
+ "long_title": "Little Parrot Says Hello 🦜💬 How Can a Parrot Copy Our Words? Lullaby for Kids | Kara's Starry Songs",
+ "short_title": "How Can a Parrot Copy Our Words? 🦜💬 Little Parrot and Kara #shorts",
+ "mood": "lullaby",
+ "playlists": [
+  "All Songs",
+  "Bedtime"
+ ],
+ "fact": "Parrots listen very carefully and copy the sounds they hear with their clever voice box and tongue; in the wild they copy their flock, and at home they copy the family they love.",
+ "scene_idea": "A treehouse at dusk: Kara says \"hello\" and the word floats as a little speech bubble, the parrot listens with a tilted head and copies it, and its parrot family on the branch echoes back before they all tuck in to sleep.",
+ "lyrics": {
+  "kara1": [
+   "Pretty Parrot, green and blue,",
+   "how do you say the words I do?"
+  ],
+  "animal1": [
+   "Squawk! A tiny man lives in my beak,",
+   "he hides inside and helps me speak!"
+  ],
+  "kara2": [
+   "You listen close and copy, too,",
+   "to tell your family: I'm like you!"
+  ],
+  "animal2": [
+   "Hooray! I'll copy one more word tonight,",
+   "squawk, squawk, goodnight, goodnight!"
+  ],
+  "all": [
+   "Hello, hello, the parrot said,",
+   "hello, hello, it's time for bed,",
+   "listen close and sing along,",
+   "copy, copy, Kara's song."
+  ],
+  "all2": [
+   "Hello, hello, the parrot said,",
+   "hello, hello, it's time for bed,",
+   "listen close and sing along,",
+   "copy, copy, Kara's song."
+  ],
+  "outro": [
+   "Squawk, squawk, goodnight!"
+  ]
+ },
+ "note": "Sung as written (ElevenMusic take A, \"Parrot’s Lullaby Hug\"); ~15 s intro; verses ~15-89 s (a long \"Squawk!\" at ~30-40 s before verse 2), choruses ~89-139 s, outro \"Squawk, squawk, goodnight\" at ~139 s, then fade (song 2:40).",
+ "added": "2026-12-30"
+}
