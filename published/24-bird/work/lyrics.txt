@@ -1,0 +1,25 @@
+# Little Bird and the Wind (Meadow Lullaby Trade A)
+@ 24.5 36.0 kara1
+Little Bird, up in the tree,
+what is the wind that I can't see?
+@ 36.0 49.6 animal1
+Maybe a giant blows on the sky,
+puffing his cheeks as the clouds float by!
+@ 58.2 72.4 kara2
+The sun warms the air, it floats up high,
+cool air rushes in, and the wind blows by!
+@ 76.1 89.6 animal2
+Tweet! The wind will rock my nest,
+goodnight now, it's time to rest!
+@ 98.9 123.0 all
+Whoosh, whoosh, soft and slow,
+moving air is the wind, you know,
+rocking the branches to and fro,
+hush now, little one, off we go!
+@ 123.1 146.4 all2
+Whoosh, soft and slow,
+moving air is the wind, you know,
+rocking the branches to and fro,
+hush now, little one, off we go!
+@ 153.4 158.2 outro
+Tweet, tweet, goodnight!

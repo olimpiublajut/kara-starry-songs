@@ -23,6 +23,31 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  bird: {
+    animal: 'bird', tag: 'LITTLE BIRD', color: '#A8EC8A', get title() { return M.FORMAT.portrait ? [['Little', 'Bird'], ['and the'], ['Wind']] : [['Little', 'Bird'], ['and the', 'Wind']]; },
+    pos16: [1330, 713], s16: 0.86, pos9: [600, 1252], s9: 0.72, bye: 'Tweet, tweet, goodnight!', noButterflies: true,
+    groundExtra(ctx, t, n) { bdGround(ctx, t, n); },
+    animate(st, t, u, sc, env) {
+      const [ax, ay] = APOS, p = bdPos(t), enter = springU(u, 4, SPRING.bouncy);
+      st.dx = p.x - ax; st.dy = p.y - ay - (1 - enter) * 400 - 6 * Math.sin(t * 2.2);   // the bird sits on the branch: no floating bob
+      st.roll = p.roll; st.sit = p.sit;
+      st.wave = p.fly > 0.02 ? 1 : Math.max(sc === 'animal' || sc === 'all' ? 0.22 : 0.04, 0.6 * hopOn(allWords(/^(whoosh|tweet)/i), t, 0.6));
+      st.hop = p.fly > 0.02 || p.sit > 0.5 ? 0 : 0.4 * hopOn(allWords(/^(tweet|tweed)/i), t, 0.4);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) st.look = -0.6;
+      else if (T.kara2 && t > T.kara2.t0 - 0.3 && t < T.kara2.t1 + 0.6) st.look = -0.9;
+      else st.look = -0.6;
+      st.sleep = bdSleep(t);
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.wave = 0; st.open = 0; }
+    },
+    lookAt(t, u) {
+      const G = BD_GEO(), g = BD_T(), p = bdPos(t);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) return [G.bubble[0], G.bubble[1]];
+      if (T.kara2 && t > g.K2.t0 - 0.3 && t < g.A2.t0 + 0.4) return [G.kbubble[0], G.kbubble[1]];
+      return [p.x, p.y - 180 * ASC];
+    },
+    sky(ctx, t, u, pan) { bdSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { bdFore(ctx, t, u, pan); },
+  },
   sheep: {
     animal: 'sheep', tag: 'LITTLE SHEEP', color: '#FFA8D0', get title() { return M.FORMAT.portrait ? [['Little', 'Sheep'], ['and the'], ['Warm', 'Sweater']] : [['Little', 'Sheep'], ['and the', 'Warm Sweater']]; },
     pos16: [1290, 968], s16: 0.95, pos9: [760, 1640], s9: 0.8, bye: 'Baa, baa, goodnight!',
@@ -4419,7 +4444,7 @@ function shSky(ctx, t, u, pan) {   // the moon, the sheep's guess bubble, the kn
   {
     const q = springU(u, U(g.A1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, g.A1.t1 + 0.8, g.A1.t1 + 1.6));
     if (q > 0.01) {
-      const [bx, by, R0, tails] = G.bubble, r = R0 * q, cs = r / 140;
+      const [bx, by, R0, tails] = G.bubble, r = R0 * q, cs = r / 140 * (140 / 165) * 1.18;
       ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
       roBubble(ctx, bx, by, r, q, tails);
       ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.9), Math.max(0.5, r * 0.64), 0, 0, TAU); ctx.clip();
@@ -4544,4 +4569,352 @@ function shFore(ctx, t, u, pan) {   // scissors and flying wool, sparkles on "sn
   const sl = shSleep(t);
   if (sl > 0.5) for (let i = 0; i < 3; i++) { const p = ((t - T.end) / 2.4 + i / 3) % 1; if (p < 0) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * prog(sl, 0.5, 1); otext(ctx, 'z', sx + 60 * s + p * 70, sy - 230 * s - p * 130, 34 + p * 26, C.white); ctx.restore(); }
   ctx.restore();
+}
+// ---------------------------------------------------------------- bird: Little Bird and the Wind
+// A tall tree on the right with a long branch and a little nest; a wren-like songbird perches on the branch. Kara asks
+// what the wind is; the bird's guess (a giant puffing his cheeks and blowing the clouds along) pops up in a bubble.
+// Kara's answer in a big bubble: the sun warms the ground, warm air floats up (orange swirls), cool air rushes in
+// underneath (blue arrows), the little tree bends: that is the wind. Swooshes and leaves blow across on every
+// "whoosh", the branch rocks to and fro; the bird hops into its nest and is rocked to sleep under the stars.
+const BD_GEO = () => (M.FORMAT.portrait
+  ? { tree: [985, 1010, 120, 1530], nest: [830, 1252, 0.82], bubble: [540, 1000, 140, [[600, 1130, 12], [570, 1075, 18]]],
+      kbubble: [540, 1000, 170, [[360, 1300, 13], [410, 1220, 20]]], label: [540, 800], fact: [540, 820], moon: [820, 620, 54], branchX: 470 }
+  : { tree: [1795, 395, 150, 905], nest: [1598, 713, 1.0], bubble: [960, 445, 165, [[1205, 600, 13], [1135, 548, 20]]],
+      kbubble: [890, 452, 170, [[560, 640, 13], [640, 588, 20]]], label: [800, 712], fact: [870, 660], moon: [1250, 320, 54], branchX: 1175 });
+let _bdt = null;
+function BD_T() {   // when the key words are sung
+  if (_bdt) return _bdt;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const K1 = T.kara1 || { t0: 15, t1: 25 }, A1 = T.animal1 || { t0: K1.t1 + 4, t1: K1.t1 + 12 }, K2 = T.kara2 || { t0: A1.t1 + 6, t1: A1.t1 + 16, lines: [] }, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 10 };
+  const AL = T.all || { t0: A2.t1 + 6, t1: A2.t1 + 20 };
+  const tGiant = f('animal1', /^giant/i) ?? A1.t0 + 1, tBlows = f('animal1', /^blow/i) ?? tGiant + 0.6, tPuff = f('animal1', /^puff/i) ?? A1.t1 - 3, tClouds = f('animal1', /^clouds?/i) ?? A1.t1 - 1.5;
+  const tSun = f('kara2', /^sun/i) ?? K2.t0 + 0.3, tWarms = f('kara2', /^warm/i) ?? tSun + 0.5, tFloats = f('kara2', /^float/i) ?? tWarms + 1.2, tHigh = f('kara2', /^high/i) ?? tFloats + 0.8;
+  const tCool = f('kara2', /^cool/i) ?? K2.t1 - 3.5, tRush = f('kara2', /^rush/i) ?? tCool + 0.6, tWind = f('kara2', /^wind/i) ?? K2.t1 - 1.2, tBlowsBy = f('kara2', /^blow/i) ?? tWind + 0.4;
+  const tTweet = f('animal2', /^twee/i) ?? A2.t0, tRock = f('animal2', /^rock/i) ?? A2.t0 + 1.5, tNest = f('animal2', /^nest/i) ?? tRock + 0.6, tGood = f('animal2', /^goodnight/i) ?? A2.t1 - 2, tRest = f('animal2', /^rest/i) ?? A2.t1 - 0.4;
+  const whooshes = allWords(/^whoosh/i).map((w) => w.t0), rocks = allWords(/^(rocking|fro)/i).map((w) => w.t0);
+  return (_bdt = { K1, A1, K2, A2, AL, tGiant, tBlows, tPuff, tClouds, tSun, tWarms, tFloats, tHigh, tCool, tRush, tWind, tBlowsBy, tTweet, tRock, tNest, tGood, tRest, whooshes, rocks });
+}
+const bdA2 = () => (LINES.find((L) => L.section === 'all2') || T.outro || T.all).t0;
+function bdSleep(t) { return T.outro ? prog(t, T.outro.t0 + 1.4, T.end + 1.0) : prog(t, T.end + 0.2, T.end + 1.4); }
+function bdWind(t) {   // how hard the wind blows right now (0..~1)
+  const g = BD_T(); let k = 0.14 * (1 - 0.5 * nightK(t));
+  k += 0.55 * E.inOutSine(prog(t, g.tRush - 0.2, g.tRush + 0.6)) * (1 - E.inOutSine(prog(t, g.tBlowsBy + 2.2, g.tBlowsBy + 3.6)));
+  k += 0.35 * E.inOutSine(prog(t, g.tWind - 0.3, g.tWind + 0.5)) * (1 - E.inOutSine(prog(t, g.tBlowsBy + 2.2, g.tBlowsBy + 3.6)));
+  for (const w of g.whooshes) k += 0.55 * bump(t, w + 0.35, 0.75);
+  for (const w of g.rocks) k += 0.45 * bump(t, w + 0.4, 0.9);
+  k += 0.5 * bump(t, g.tRock + 0.5, 1.4);
+  return Math.min(1.1, k);
+}
+function bdSway(t) { return 0.010 * Math.sin(t * 1.1) + 0.034 * bdWind(t) * Math.sin(t * 2.3); }   // branch angle (radians) round the trunk
+function bdBranchPt(x, y, t) {   // a point on the branch after the sway: rotate round the trunk joint
+  const [tx] = BD_GEO().tree, [, ny] = BD_GEO().nest, a = bdSway(t), dx = x - tx, dyy = y - ny;
+  return [tx + dx * Math.cos(a) - dyy * Math.sin(a), ny + dx * Math.sin(a) + dyy * Math.cos(a), a];
+}
+function bdMove(t) { const g = BD_T(); return E.inOutSine(prog(t, g.tNest - 0.1, g.tNest + 0.9)); }
+function bdPos(t) {   // where the bird's feet are, how far it has flown in, whether it sits in the nest
+  const [ax, ay] = APOS, [nx, ny, ns] = BD_GEO().nest, m = bdMove(t);
+  const bx = lerp(ax, nx, m), by = lerp(ay, ny - 22 * ns, m);
+  const [x, y, a] = bdBranchPt(bx, by, t);
+  const fin = E.inOutSine(prog(t, 0.6, 3.0));   // flies in from the top right at the start
+  const fx = lerp(x + 640, x, fin), fy = lerp(y - 520, y, fin) - 70 * Math.sin(Math.PI * fin);
+  const hopArc = 150 * ASC * Math.sin(Math.PI * m);
+  const fly = Math.max(fin < 0.999 ? 1 : 0, m > 0.02 && m < 0.98 ? 1 : 0);
+  const g = BD_T(), sit = prog(t, g.tNest + 0.75, g.tNest + 1.05);
+  return { x: fx, y: fy - hopArc, roll: a * 0.8 + (fin < 0.999 ? -0.25 * (1 - fin) : 0), fly, sit };
+}
+function bdLeaf(ctx, x, y, r, rot, col) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  aShape(ctx, () => { ctx.moveTo(-r, 0); ctx.quadraticCurveTo(0, -r * 0.7, r, 0); ctx.quadraticCurveTo(0, r * 0.7, -r, 0); ctx.closePath(); }, col, Math.max(2, r * 0.16));
+  ctx.strokeStyle = 'rgba(46,51,96,0.45)'; ctx.lineWidth = Math.max(1.5, r * 0.08); ctx.beginPath(); ctx.moveTo(-r * 0.8, 0); ctx.lineTo(r * 0.8, 0); ctx.stroke();
+  ctx.restore();
+}
+function bdSwoosh(ctx, x, y, len, curl, lw, col) {   // a soft wind line ending in a little curl
+  ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x + len * 0.35, y - len * 0.06, x + len * 0.65, y + len * 0.06, x + len, y);
+  if (curl) { const r = len * 0.09; ctx.arc(x + len, y - r, r, Math.PI / 2, Math.PI / 2 - TAU * 0.8, true); }
+  ctx.stroke();
+}
+function bdCloud(ctx, x, y, s, col) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const ps = [[-50, 8, 34], [-14, -14, 44], [30, -4, 38], [58, 12, 28]];
+  ctx.fillStyle = A_INK; for (const [px, py, r] of ps) { ctx.beginPath(); ctx.arc(px, py, r + 4, 0, TAU); ctx.fill(); }
+  ctx.fillRect(-80, 8, 164, 34);
+  ctx.fillStyle = col; for (const [px, py, r] of ps) { ctx.beginPath(); ctx.arc(px, py, r - 1, 0, TAU); ctx.fill(); }
+  ctx.fillRect(-78, 10, 160, 28);
+  ctx.restore();
+}
+function bdNest(ctx, t, n, front) {   // the little nest on the branch (moves with the branch), back half or front wall
+  const [nx, ny, ns] = BD_GEO().nest, [x, y, a] = bdBranchPt(nx, ny, t);
+  const wall = mixh('#B57E4A', '#5A4A6A', n * 0.6), hollow = mixh('#5E3A24', '#2A2448', n * 0.5), tw = mixh('#8A5A34', '#4A3E5E', n * 0.6);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a + 0.04 * Math.sin(t * 1.7) * (0.4 + bdWind(t))); ctx.scale(ns, ns);
+  ctx.lineCap = 'round';
+  if (!front) {
+    aShape(ctx, () => ctx.ellipse(0, -54, 98, 24, 0, 0, TAU), hollow, 5);
+    ctx.strokeStyle = tw; ctx.lineWidth = 6; for (let i = 0; i < 7; i++) { const xx = -84 + i * 28; ctx.beginPath(); ctx.moveTo(xx, -60 - 6 * (i % 2)); ctx.lineTo(xx + 30, -70 + 4 * (i % 2)); ctx.stroke(); }
+  } else {
+    aShape(ctx, () => { ctx.moveTo(-104, -54); ctx.quadraticCurveTo(-100, 6, 0, 8); ctx.quadraticCurveTo(100, 6, 104, -54); ctx.quadraticCurveTo(0, -24, -104, -54); ctx.closePath(); }, wall, 5);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(-104, -54); ctx.quadraticCurveTo(-100, 6, 0, 8); ctx.quadraticCurveTo(100, 6, 104, -54); ctx.quadraticCurveTo(0, -24, -104, -54); ctx.closePath(); ctx.clip();
+    for (let i = 0; i < 9; i++) {
+      const xx = -100 + i * 25, yy = -36 + 18 * hash01(i, 901);
+      ctx.strokeStyle = A_INK; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(xx - 26, yy + 6); ctx.lineTo(xx + 26, yy - 6 + 10 * (i % 2)); ctx.stroke();
+      ctx.strokeStyle = i % 3 === 0 ? mixh('#D9A35E', '#6A5A7E', n * 0.6) : tw; ctx.lineWidth = 4.5; ctx.stroke();
+    }
+    ctx.restore();
+    // two little twig ends poking out
+    ctx.strokeStyle = A_INK; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(-96, -40); ctx.lineTo(-128, -52); ctx.moveTo(92, -30); ctx.lineTo(126, -46); ctx.stroke();
+    ctx.strokeStyle = tw; ctx.lineWidth = 4.5; ctx.stroke();
+  }
+  ctx.restore();
+}
+function bdBranch(ctx, t, n) {   // the long branch from the trunk to the left, with leaves; it rocks with the wind
+  const G = BD_GEO(), [tx] = G.tree, [, ny] = G.nest, x0 = G.branchX, a = bdSway(t);
+  const col = mixh('#8A5A3C', '#3E3A64', n * 0.6), lc = mixh('#6CC760', '#2E5A6E', n * 0.6);
+  ctx.save(); ctx.translate(tx, ny); ctx.rotate(a); ctx.translate(-tx, -ny);
+  aShape(ctx, () => { ctx.moveTo(tx - 10, ny - 4); ctx.quadraticCurveTo((tx + x0) / 2, ny + 2, x0, ny - 12); ctx.quadraticCurveTo(x0 - 12, ny, x0, ny + 6); ctx.quadraticCurveTo((tx + x0) / 2, ny + 26, tx - 10, ny + 40); ctx.closePath(); }, col, 5);
+  ctx.strokeStyle = 'rgba(46,51,96,0.35)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) { const bx = x0 + 80 + i * (tx - x0 - 120) / 4; ctx.beginPath(); ctx.moveTo(bx, ny + 10); ctx.lineTo(bx + 34, ny + 12); ctx.stroke(); }
+  aShape(ctx, () => { ctx.moveTo(x0 + 70, ny - 6); ctx.quadraticCurveTo(x0 + 50, ny - 40, x0 + 20, ny - 58); ctx.lineTo(x0 + 28, ny - 64); ctx.quadraticCurveTo(x0 + 62, ny - 46, x0 + 84, ny - 6); ctx.closePath(); }, col, 4);
+  const fl = bdWind(t);
+  [[x0 + 18, ny - 66, -0.6], [x0 + 46, ny - 50, 0.5], [x0 - 6, ny - 8, -2.6], [x0 + 150, ny + 30, 2.2], [x0 + 300, ny + 32, 2.0]].forEach(([lx, ly, r], i) => bdLeaf(ctx, lx, ly, 22, r + 0.25 * fl * Math.sin(t * 7 + i), lc));
+  ctx.restore();
+}
+function bdTree(ctx, t, n) {   // trunk + canopy that sways a little more than the branch
+  const [tx, ty, R, gy] = BD_GEO().tree, dim = (c) => mixh(c, '#2E3C6E', n * 0.6), a = bdSway(t) * 0.7;
+  aShape(ctx, () => { ctx.moveTo(tx - 46, gy + 14); ctx.quadraticCurveTo(tx - 26, ty + R * 0.7, tx - 22, ty + 20); ctx.lineTo(tx + 22, ty + 20); ctx.quadraticCurveTo(tx + 30, ty + R * 0.7, tx + 50, gy + 14); ctx.closePath(); }, dim('#8A5A3C'), 5);
+  ctx.save(); ctx.translate(tx, ty + R); ctx.rotate(a); ctx.translate(-tx, -ty - R);
+  for (const [ddx, ddy, r, c] of [[-0.62, 0.2, 0.6, '#5DB55A'], [0.62, 0.15, 0.6, '#5DB55A'], [0, -0.32, 0.72, '#6CC760'], [-0.28, 0.38, 0.55, '#4FA650'], [0.32, 0.42, 0.55, '#4FA650']]) aShape(ctx, () => ctx.arc(tx + ddx * R, ty + ddy * R, r * R, 0, TAU), dim(c), 5);
+  ctx.fillStyle = mixh('#8EDC7A', '#3E6A7E', n * 0.6);
+  for (const [ddx, ddy] of [[-0.3, -0.5], [0.2, -0.62], [0.55, -0.05], [-0.7, 0.05]]) { ctx.beginPath(); ctx.ellipse(tx + ddx * R, ty + ddy * R, R * 0.16, R * 0.08, -0.5, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+function bdGround(ctx, t, n) {   // grass tufts that bend in the wind
+  if (KEY !== 'bird') return;
+  const P = M.FORMAT.portrait, top = P ? 1500 : 870, wk = bdWind(t), col = mixh('#4FA650', '#22306A', n), col2 = mixh('#7ED36A', '#2C3C7E', n);
+  for (let i = 0; i < 16; i++) {
+    const x = 60 + i * (W - 120) / 15 + 30 * hash01(i, 911), y = top + 90 + (H - top - 120) * hash01(i, 912);
+    if (!P && x < 700 && y > 900) continue;   // Kara's cloud covers the lower left
+    const lean = 0.12 + 0.5 * wk + 0.12 * Math.sin(t * 2.5 + i) * (0.3 + wk);
+    for (let j = -2; j <= 2; j++) {
+      const h = 34 + 10 * (2 - Math.abs(j)), bx = x + j * 9, a = lean + j * 0.18;
+      ctx.strokeStyle = A_INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx, y); ctx.quadraticCurveTo(bx + Math.sin(a) * h * 0.4, y - h * 0.6, bx + Math.sin(a) * h, y - Math.cos(a) * h); ctx.stroke();
+      ctx.strokeStyle = j % 2 ? col : col2; ctx.lineWidth = 4.5; ctx.stroke();
+    }
+  }
+}
+function bdSun(ctx, x, y, r, t, k) {   // a smiling sun with soft rays (inside Kara's bubble)
+  ctx.save(); ctx.translate(x, y);
+  aGlow(ctx, r, '255,210,110', 0.55 + 0.35 * k);
+  ctx.save(); ctx.rotate(t * 0.6); ctx.strokeStyle = '#FFB62E'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (let i = 0; i < 10; i++) { const a = i * TAU / 10; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 1.3, Math.sin(a) * r * 1.3); ctx.lineTo(Math.cos(a) * r * (1.6 + 0.15 * k), Math.sin(a) * r * (1.6 + 0.15 * k)); ctx.stroke(); }
+  ctx.restore();
+  aShape(ctx, () => ctx.arc(0, 0, r * (1 + 0.1 * k), 0, TAU), '#FFD84A', 4);
+  ctx.translate(0, 3); cuteFace(ctx, r * 0.7, { happy: 1 });
+  ctx.restore();
+}
+function bdArrow(ctx, pts, p, col, lw) {   // a soft wavy arrow along pts, drawn up to fraction p, with a round arrowhead
+  if (p <= 0.01) return;
+  const N = 40, pt = (q) => { const f = q * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), k = f - i; return [lerp(pts[i][0], pts[i + 1][0], k), lerp(pts[i][1], pts[i + 1][1], k)]; };
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [c, w] of [[A_INK, lw + 7], [col, lw]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath();
+    for (let i = 0; i <= N * p; i++) { const [x, y] = pt(i / N); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  const [x1, y1] = pt(p), [x0, y0] = pt(Math.max(0, p - 0.06)), a = Math.atan2(y1 - y0, x1 - x0);
+  ctx.save(); ctx.translate(x1, y1); ctx.rotate(a);
+  aShape(ctx, () => { ctx.moveTo(lw * 1.9, 0); ctx.lineTo(-lw * 0.9, -lw * 1.5); ctx.lineTo(-lw * 0.9, lw * 1.5); ctx.closePath(); }, col, 4);
+  ctx.restore();
+}
+function bdGiant(ctx, x, y, s, t, puff, blink) {   // a big friendly giant face puffing his cheeks (the bird's guess)
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const skin = '#FFC9A0';
+  // wild curly hair
+  for (let i = 0; i < 9; i++) { const a = Math.PI * (1.05 + 0.9 * i / 8); aShape(ctx, () => ctx.arc(Math.cos(a) * 66, Math.sin(a) * 62 - 6, 22, 0, TAU), '#B8743E', 4); }
+  aShape(ctx, () => ctx.ellipse(0, 0, 66, 70, 0, 0, TAU), skin, 5);
+  // puffed cheeks bulging out
+  const pc = 22 + 12 * puff;
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.arc(d * (34 + 6 * puff), 22, pc, 0, TAU), '#FFB49A', 4);
+  // eyes (happy squint while blowing), bushy brows, nose
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (const d of [-1, 1]) {
+    if (blink || puff > 0.4) { ctx.beginPath(); ctx.arc(d * 24, -12, 9, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+    else { ctx.fillStyle = A_INK; ctx.beginPath(); ctx.arc(d * 24, -12, 7, 0, TAU); ctx.fill(); }
+    ctx.lineWidth = 8; ctx.strokeStyle = '#8A5230'; ctx.beginPath(); ctx.moveTo(d * 12, -32 - 4 * puff); ctx.lineTo(d * 38, -36 - 6 * puff); ctx.stroke(); ctx.strokeStyle = A_INK; ctx.lineWidth = 5;
+  }
+  aShape(ctx, () => ctx.ellipse(0, 8, 11, 9, 0, 0, TAU), '#FF9C86', 4);
+  // little round blowing mouth
+  aShape(ctx, () => ctx.ellipse(4, 38, 8 + 2 * puff, 7 + 3 * puff, 0, 0, TAU), '#7A1F3D', 4);
+  ctx.restore();
+}
+function bdSky(ctx, t, u, pan) {   // drifting clouds, the tree, branch and nest (back), the moon, both bubbles, the labels and the fact
+  if (KEY !== 'bird') return;
+  const P = M.FORMAT.portrait, G = BD_GEO(), dy = pan * H * 0.9, n = nightK(t), g = BD_T(), a2 = bdA2();
+  // soft day clouds sailing along in the wind (fade out at dusk)
+  const ca = 1 - prog(t, NIGHT0 + 2, NIGHT0 + 9);
+  if (ca > 0.01) {
+    ctx.save(); ctx.globalAlpha = ca * 0.95;
+    [[0.1, P ? 760 : 560, 1.25], [0.45, P ? 640 : 420, 1.0], [0.78, P ? 860 : 640, 1.1]].forEach(([x0, y0, s], i) => {
+      const drift = t * (14 + 8 * i);
+      const x = ((x0 * (W + 400) + drift) % (W + 400)) - 200;
+      bdCloud(ctx, x, skyY(y0, pan) + 8 * Math.sin(t * 0.7 + i), s, mixh('#FFFFFF', '#F3D9E8', prog(t, NIGHT0 - 4, NIGHT0 + 10)));
+    });
+    ctx.restore();
+  }
+  if (n > 0.02) {   // the moon
+    const [mx, my, mr] = G.moon, yy = skyY(my, pan) + 80 * (1 - n);
+    ctx.save(); ctx.globalAlpha = n; ctx.translate(mx, yy); aGlow(ctx, mr, '255,246,200', 0.4);
+    aShape(ctx, () => ctx.arc(0, 0, mr, 0, TAU), '#FFF3C4', 0.01);
+    ctx.fillStyle = 'rgba(230,215,160,0.6)'; for (const [cx, cy, cr] of [[-0.3, -0.2, 0.18], [0.25, 0.25, 0.13], [0.2, -0.35, 0.09]]) { ctx.beginPath(); ctx.arc(cx * mr, cy * mr, cr * mr, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  if (dy < H) {
+    ctx.save(); ctx.translate(0, dy);
+    bdTree(ctx, t, n); bdBranch(ctx, t, n); bdNest(ctx, t, n, false);
+    ctx.restore();
+  }
+  if (!T.kara2) return;
+  // the bird's guess: a giant puffing his cheeks, blowing the clouds along
+  {
+    const q = springU(u, U(g.A1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, g.A1.t1 + 0.8, g.A1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = G.bubble, r = R0 * q, cs = r / 140 * (140 / 165) * 1.18;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      roBubble(ctx, bx, by, r, q, tails);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.9), Math.max(0.5, r * 0.64), 0, 0, TAU); ctx.clip();
+      ctx.translate(bx, by); ctx.scale(cs, cs);
+      const sg = ctx.createLinearGradient(0, -90, 0, 90); sg.addColorStop(0, '#9FDCFF'); sg.addColorStop(1, '#D8F3FF'); ctx.fillStyle = sg; ctx.fillRect(-140, -100, 280, 200);
+      const puff = Math.max(0.35 * (0.5 + 0.5 * Math.sin(t * 5)), bump(t, g.tBlows + 0.3, 0.8), bump(t, g.tPuff + 0.4, 1.0));
+      const kg = springU(u, U(g.tGiant) - 0.3, SPRING.bouncy);
+      if (kg > 0.01) {
+        bdGiant(ctx, -52, 22 + 30 * (1 - kg), 0.72 * kg, t, puff, 0);
+        for (let i = 0; i < 4; i++) {   // his breath: swooshes flying to the right
+          const p = (t * 0.9 + i / 4) % 1; ctx.save(); ctx.globalAlpha = Math.min(1, q) * Math.sin(Math.PI * p) * kg;
+          bdSwoosh(ctx, -8 + p * 100, 18 + (i - 1.5) * 24, 56, i % 2 === 0, 5, '#FFFFFF'); ctx.restore();
+        }
+      }
+      const kc = springU(u, U(g.tClouds) - 0.4, SPRING.bouncy);
+      if (kc > 0.01) for (let i = 0; i < 2; i++) { const x = 30 + ((t * 26 + i * 90) % 200) - 40; ctx.save(); ctx.globalAlpha = Math.min(1, q); bdCloud(ctx, x, -58 + i * 30, 0.3 * kc, '#FFFFFF'); ctx.restore(); }
+      ctx.fillStyle = '#86CF7E'; ctx.beginPath(); ctx.moveTo(-150, 100); ctx.lineTo(-150, 74); ctx.quadraticCurveTo(0, 56, 150, 70); ctx.lineTo(150, 100); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.stroke();
+      bird(ctx, 92, 80, 0.24, { t, look: -0.8, wave: 0.3 * puff, roll: -0.15 * puff });
+      ctx.restore(); ctx.restore();
+    }
+  }
+  // Kara's answer: sun warms the ground, warm air floats up, cool air rushes in, the little tree bends = wind
+  {
+    const q = springU(u, U(g.K2.t0) - 0.5, SPRING.bouncy) * (1 - prog(t, g.A2.t0 + 0.6, g.A2.t0 + 1.4));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = G.kbubble, r = R0 * q, cs = r / 170;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      roBubble(ctx, bx, by, r, q, tails);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.92), Math.max(0.5, r * 0.66), 0, 0, TAU); ctx.clip();
+      ctx.translate(bx, by); ctx.scale(cs, cs);
+      const sg = ctx.createLinearGradient(0, -110, 0, 110); sg.addColorStop(0, '#8ED4FF'); sg.addColorStop(1, '#DDF4FF'); ctx.fillStyle = sg; ctx.fillRect(-170, -120, 340, 240);
+      const warm = prog(t, g.tWarms - 0.2, g.tWarms + 0.8);
+      // ground, glowing warm under the sun
+      ctx.fillStyle = '#86CF7E'; ctx.beginPath(); ctx.moveTo(-180, 120); ctx.lineTo(-180, 70); ctx.quadraticCurveTo(0, 50, 180, 66); ctx.lineTo(180, 120); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.stroke();
+      if (warm > 0.01) { ctx.save(); ctx.globalAlpha *= warm; const hg = ctx.createRadialGradient(-40, 66, 6, -40, 66, 90); hg.addColorStop(0, 'rgba(255,150,60,0.85)'); hg.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = hg; ctx.fillRect(-140, -30, 200, 150); ctx.restore(); }
+      bdSun(ctx, -110, -62, 24, t, bump(t, g.tSun + 0.25, 0.5) + 0.6 * bump(t, g.tWarms + 0.3, 0.6));
+      // warm air floats up: three orange wavy arrows rising from the warm ground
+      const up = E.outCubic(prog(t, g.tWarms + 0.2, g.tHigh + 0.4));
+      for (let i = 0; i < 3; i++) {
+        const x0 = -70 + i * 30;
+        const pts = Array.from({ length: 7 }, (_, j) => [x0 + 12 * Math.sin(j * 1.3 + t * 2 + i), 52 - j * 24]);
+        bdArrow(ctx, pts, clamp(up * 1.25 - i * 0.12), ['#FF9E4A', '#FF7A59', '#FFB84A'][i], 6);
+      }
+      // cool air rushes in underneath: blue arrows from the right, low over the ground
+      const cin = E.outCubic(prog(t, g.tCool - 0.1, g.tRush + 0.7));
+      for (let i = 0; i < 2; i++) {
+        const yy = 30 + i * 18;
+        const pts = Array.from({ length: 6 }, (_, j) => [160 - j * 34, yy + 5 * Math.sin(j * 1.6 + t * 3 + i)]);
+        bdArrow(ctx, pts, clamp(cin * 1.2 - i * 0.15), ['#5FC8FF', '#8FDCFF'][i], 6);
+      }
+      // the little tree bends and a leaf flies: that is the wind
+      const wk = E.inOutSine(prog(t, g.tWind - 0.3, g.tWind + 0.5));
+      ctx.save(); ctx.translate(120, 66); ctx.rotate(-0.28 * wk + 0.06 * wk * Math.sin(t * 6));
+      ctx.strokeStyle = A_INK; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -44); ctx.stroke(); ctx.strokeStyle = '#A5703E'; ctx.lineWidth = 7; ctx.stroke();
+      for (const [px, py, pr] of [[-16, -58, 20], [12, -64, 22], [0, -80, 20]]) aShape(ctx, () => ctx.arc(px, py, pr, 0, TAU), '#5FBF63', 4);
+      ctx.restore();
+      if (wk > 0.05) for (let i = 0; i < 3; i++) { const p = (t * 0.8 + i / 3) % 1; ctx.save(); ctx.globalAlpha *= wk * Math.sin(Math.PI * p); bdLeaf(ctx, 120 - p * 260, -40 - i * 18 + 16 * Math.sin(t * 5 + i), 9, t * 6 + i, '#7CCB5A'); ctx.restore(); }
+      ctx.restore(); ctx.restore();
+    }
+  }
+  // words that explain it, under Kara's bubble; gone before the last chorus
+  if (t < a2) {
+    const [lx, ly] = G.label, fs = P ? 70 : 56, AL = g.AL;
+    ctx.save(); ctx.translate(0, dy);
+    const s1 = 1 - prog(t, g.tCool - 0.4, g.tCool);
+    if (t > g.tWarms - 0.3 && s1 > 0.01) { ctx.save(); ctx.globalAlpha = s1; tuLabel(ctx, u, U(g.tWarms) + 0.1, lx, ly, 'WARM AIR RISES', fs, '#FFB870', 'the sun warms the air'); ctx.restore(); }
+    const s2 = 1 - prog(t, g.tWind - 0.4, g.tWind);
+    if (t > g.tCool - 0.3 && s2 > 0.01) { ctx.save(); ctx.globalAlpha = s2; tuLabel(ctx, u, U(g.tCool), lx, ly, 'COOL AIR RUSHES IN', fs, '#9BE7FF', 'it takes the warm air\u2019s place'); ctx.restore(); }
+    const s3 = 1 - prog(t, g.A2.t0 + 0.6, g.A2.t0 + 1.2);
+    if (t > g.tWind - 0.3 && s3 > 0.01) { ctx.save(); ctx.globalAlpha = s3; tuLabel(ctx, u, U(g.tWind), lx, ly, 'WHOOSH! THAT\u2019S WIND!', fs, '#FFE36B', 'air on the move'); ctx.restore(); }
+    // the fact, after the dialogue
+    const f0 = g.A2.t1 + 1.3, fOut = 1 - prog(t, Math.min(a2, AL.t0 + 16) - 1.2, Math.min(a2, AL.t0 + 16));
+    if (t > f0 - 0.2 && fOut > 0.01) {
+      const [fx, fy] = G.fact;
+      ctx.save(); ctx.globalAlpha = fOut;
+      tuLabel(ctx, u, U(f0), fx, fy - 44, 'WIND IS', P ? 62 : 60, '#FFE36B');
+      tuLabel(ctx, u, U(f0 + 0.8), fx, fy + 40, 'MOVING AIR!', P ? 70 : 68, '#A8EC8A', 'the sun makes the air move');
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+}
+function bdFore(ctx, t, u, pan) {   // front of the nest, wind swooshes and blowing leaves, z's when asleep
+  if (KEY !== 'bird') return;
+  const P = M.FORMAT.portrait, dy = pan * H * 0.9, n = nightK(t), wk = bdWind(t);
+  if (dy < H) { ctx.save(); ctx.translate(0, dy); bdNest(ctx, t, n, true); ctx.restore(); }
+  // wind swooshes drifting across (stronger wind = more and brighter); they ride up with the end pan a little
+  const sa = clamp((wk - 0.08) * 1.3);
+  if (sa > 0.01) {
+    ctx.save(); ctx.translate(0, dy * 0.5);
+    for (let i = 0; i < 7; i++) {
+      const sp = 0.16 + 0.06 * hash01(i, 921), p = (t * sp + hash01(i, 922)) % 1, y = (P ? 700 : 330) + (P ? 900 : 520) * hash01(i, 923);
+      const x = -260 + p * (W + 420);
+      ctx.save(); ctx.globalAlpha = sa * Math.sin(Math.PI * p) * (i < 3 ? 1 : clamp((wk - 0.3) * 2.5)) * 0.85;
+      bdSwoosh(ctx, x, y + 14 * Math.sin(t * 1.5 + i), 150 + 60 * hash01(i, 924), i % 2 === 0, 6, mixh('#FFFFFF', '#CFE2FF', n));
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  // leaves tumbling across when it really blows
+  const la = clamp((wk - 0.35) * 2.2);
+  if (la > 0.01) {
+    ctx.save(); ctx.translate(0, dy * 0.7);
+    for (let i = 0; i < 8; i++) {
+      const p = (t * (0.22 + 0.05 * hash01(i, 931)) + hash01(i, 932)) % 1, x = -80 + p * (W + 160), y = (P ? 1300 : 790) + (P ? 400 : 220) * hash01(i, 933) + 30 * Math.sin(t * 2.2 + i * 2);
+      ctx.save(); ctx.globalAlpha = la * Math.min(1, Math.sin(Math.PI * p) * 3); bdLeaf(ctx, x, y, 14 + 5 * hash01(i, 934), t * (3 + i % 3) + i, mixh(['#7CCB5A', '#F2B84B', '#E9864A'][i % 3], '#5A6A9E', n * 0.6)); ctx.restore();
+    }
+    ctx.restore();
+  }
+  // a big gust sweeps across on every "whoosh": thick swooshes and a few leaves riding it
+  for (const w of BD_T().whooshes) {
+    const p = prog(t, w - 0.1, w + 2.3); if (p <= 0 || p >= 1) continue;
+    const e = E.inOutSine(p), a = Math.sin(Math.PI * p);
+    ctx.save(); ctx.translate(0, dy * 0.5);
+    for (let j = 0; j < 4; j++) {
+      const x = lerp(-420, W + 120, e) - j * 70 + 40 * (j % 2), y = (P ? 760 : 380) + j * (P ? 160 : 95) + 18 * Math.sin(t * 3 + j);
+      ctx.save(); ctx.globalAlpha = a * 0.9; bdSwoosh(ctx, x, y, 230 + 40 * (j % 2), j % 2 === 0, 9, mixh('#FFFFFF', '#DDE8FF', n)); ctx.restore();
+    }
+    for (let j = 0; j < 3; j++) { ctx.save(); ctx.globalAlpha = a; bdLeaf(ctx, lerp(-300, W + 200, e) + 120 + j * 60, (P ? 820 : 430) + j * (P ? 200 : 110) + 30 * Math.sin(t * 4 + j), 15, t * 5 + j, mixh(['#7CCB5A', '#F2B84B', '#E9864A'][j], '#5A6A9E', n * 0.6)); ctx.restore(); }
+    ctx.restore();
+  }
+  // little music notes float up from the bird on every "tweet"
+  {
+    const pb = bdPos(t);
+    for (const w of allWords(/^twee/i)) {
+      const p = prog(t, w.t0 - 0.05, w.t0 + 1.6); if (p <= 0 || p >= 1) continue;
+      for (let j = 0; j < 2; j++) {
+        const q = clamp(p * 1.2 - j * 0.2); if (q <= 0 || q >= 1) continue;
+        const x = pb.x - 40 * ASC - 50 * q - j * 36, y = pb.y + dy - 240 * ASC - 120 * q + 10 * Math.sin(t * 6 + j);
+        ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * q); ctx.translate(x, y); ctx.rotate(-0.15 + 0.2 * Math.sin(t * 4 + j));
+        ctx.strokeStyle = A_INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(9, -34); ctx.quadraticCurveTo(20, -26, 22, -16); ctx.stroke();
+        ctx.strokeStyle = '#A8EC8A'; ctx.lineWidth = 4; ctx.stroke();
+        aShape(ctx, () => ctx.ellipse(0, 0, 11, 8, -0.4, 0, TAU), '#A8EC8A', 4);
+        ctx.restore();
+      }
+    }
+  }
+  const sl = bdSleep(t), pp = bdPos(t);
+  if (sl > 0.5) for (let i = 0; i < 3; i++) { const p = ((t - T.end) / 2.4 + i / 3) % 1; if (p < 0) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * prog(sl, 0.5, 1) * (1 - prog(t, PAN0 + 1.5, PAN0 + 2.5)); otext(ctx, 'z', pp.x + 50 + p * 70, pp.y + dy - 190 * ASC - p * 130, 32 + p * 24, C.white); ctx.restore(); }
 }

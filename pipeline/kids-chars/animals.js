@@ -1501,4 +1501,68 @@ function sheep(ctx, x, y, s, st = {}) {   // round fluffy sheep seen from the fr
   ctx.restore();
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe, whale, rooster, bat, sheep };
+function bdTail(ctx, col, bar, n) {   // the cocked-up wren tail: one long rounded feather fan, root at (0, 0), pointing up
+  aShape(ctx, () => { ctx.moveTo(-16, 6); ctx.bezierCurveTo(-30, -50, -26, -110, -6, -136); ctx.quadraticCurveTo(14, -150, 30, -132); ctx.bezierCurveTo(40, -100, 30, -40, 16, 8); ctx.closePath(); }, col, 5);
+  ctx.save(); ctx.beginPath(); ctx.moveTo(-16, 6); ctx.bezierCurveTo(-30, -50, -26, -110, -6, -136); ctx.quadraticCurveTo(14, -150, 30, -132); ctx.bezierCurveTo(40, -100, 30, -40, 16, 8); ctx.closePath(); ctx.clip();
+  ctx.strokeStyle = bar; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) { const yy = -26 - i * 23; ctx.beginPath(); ctx.moveTo(-30, yy + 6); ctx.quadraticCurveTo(4, yy - 6, 40, yy + 4); ctx.stroke(); }
+  ctx.restore();
+}
+function bird(ctx, x, y, s, st = {}) {   // little round songbird (wren-like) seen from the front: soft brown back and cap, cream face and speckled cream tummy, cream eyebrow stripes, one curly head feather, barred tail cocked up behind; st.dx/dy move it, st.sc scales it, st.sit (0..1) settles it into the nest (legs tucked), st.wave flaps the wings, st.sleep tucks the head
+  x += (st.dx || 0); y += (st.dy || 0); s *= (st.sc || 1);
+  const t = st.t || 0, n = st.night || 0, w = st.wave || 0, sit = st.sit || 0, sl = st.sleep || 0;
+  ctx.save(); ctx.translate(x, y - (st.hop || 0) * 44 * s); ctx.scale(s, s); ctx.rotate((st.roll || 0) + 0.12 * sl);
+  const body = aMix('#B07A50', '#6E5A78', n * 0.45), dark = aMix('#7E5234', '#4C3E62', n * 0.45), cap = aMix('#8C5A38', '#54446A', n * 0.45);
+  const cream = aMix('#FFF0D4', '#E4DCEC', n * 0.35), speck = aMix('#B9825A', '#7C6A8E', n * 0.4);
+  // thin legs, toes curled round the perch (tucked away when it sits in the nest)
+  if (sit < 0.5) {
+    ctx.strokeStyle = A_INK; ctx.lineCap = 'round';
+    for (const d of [-1, 1]) {
+      ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(d * 22, -30); ctx.lineTo(d * 24, -2); ctx.stroke();
+      ctx.lineWidth = 7; for (const a of [-0.6, 0, 0.6]) { ctx.beginPath(); ctx.moveTo(d * 24, -2); ctx.lineTo(d * 24 + Math.sin(a) * 17, 3 + Math.cos(a) * 3); ctx.stroke(); }
+      ctx.strokeStyle = aMix('#F0A070', '#B88A9A', n * 0.4); ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(d * 22, -28); ctx.lineTo(d * 24, -3); ctx.stroke(); ctx.strokeStyle = A_INK;
+    }
+  }
+  ctx.translate(0, sit * 8); ctx.scale(1 + 0.04 * sit, 1 - 0.05 * sit);
+  // cocked-up barred tail behind, on the right; wags a little
+  ctx.save(); ctx.translate(56, -92); ctx.rotate(0.42 + 0.07 * Math.sin(t * 2.6) + 0.18 * w * Math.sin(t * 9) - 0.25 * sl); bdTail(ctx, body, dark, n); ctx.restore();
+  // wings on the sides, cream wing-bar dots; flap on wave
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.translate(d * 80, -126); ctx.rotate(d * (0.14 + 0.95 * w * Math.abs(Math.sin(t * 10 + d))));
+    aShape(ctx, () => ctx.ellipse(d * 12, 38, 30, 60, d * 0.2, 0, ATAU), body, 5);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(d * 12, 38, 28, 58, d * 0.2, 0, ATAU); ctx.clip();
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(d * 18, 84, 30, 26, 0, 0, ATAU); ctx.fill();
+    ctx.fillStyle = cream; for (const [px, py] of [[2, 26], [14, 22], [8, 44], [20, 40]]) { ctx.beginPath(); ctx.arc(d * px, py, 4.5, 0, ATAU); ctx.fill(); }
+    ctx.restore(); ctx.restore();
+  }
+  // one plump ball for body + head
+  aShape(ctx, () => ctx.ellipse(0, -116, 92, 106, 0, 0, ATAU), body);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0, -116, 89, 103, 0, 0, ATAU); ctx.clip();
+  // darker brown cap with a soft scalloped edge
+  ctx.fillStyle = cap; ctx.beginPath(); ctx.moveTo(-100, -186); for (let i = 0; i <= 8; i++) { const xx = -100 + i * 25; ctx.quadraticCurveTo(xx - 12.5, -196 + (i % 2 ? 4 : 0), xx, -186); } ctx.lineTo(100, -240); ctx.lineTo(-100, -240); ctx.closePath(); ctx.fill();
+  // cream face and tummy
+  ctx.fillStyle = cream; ctx.beginPath(); ctx.ellipse(0, -92, 72, 92, 0, 0, ATAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -160, 62, 36, 0, 0, ATAU); ctx.fill();
+  // little speckles on the chest, a soft V
+  ctx.fillStyle = speck;
+  for (const [px, py, r] of [[-30, -104, 5], [30, -104, 5], [-14, -94, 4.5], [14, -94, 4.5], [-40, -84, 4.5], [40, -84, 4.5], [0, -84, 4], [-24, -74, 4], [24, -74, 4], [-8, -62, 3.5], [10, -64, 3.5]]) { ctx.beginPath(); ctx.ellipse(px, py, r, r * 1.3, 0, 0, ATAU); ctx.fill(); }
+  ctx.restore();
+  // cream eyebrow stripes over the eyes (the wren's mark)
+  ctx.strokeStyle = aMix('#FFF6E4', '#EEE8F4', n * 0.3); ctx.lineWidth = 7; ctx.lineCap = 'round';
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * 18, -186); ctx.quadraticCurveTo(d * 40, -194, d * 62, -182); ctx.stroke(); }
+  // one curly head feather
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.save(); ctx.translate(4, -220); ctx.rotate(0.12 * Math.sin(t * 2.2) - 0.3 * sl);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-6, -26, 14, -44, 28, -34); ctx.bezierCurveTo(38, -26, 30, -12, 20, -16); ctx.bezierCurveTo(12, -20, 16, -30, 22, -28); ctx.stroke();
+  ctx.strokeStyle = cap; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, -2); ctx.bezierCurveTo(-6, -26, 14, -44, 28, -34); ctx.stroke();
+  ctx.restore();
+  // face
+  if (sl > 0.5) { const b = st.blink; st.blink = 1; aEyes(ctx, 34, -164, 15, st); st.blink = b; } else aEyes(ctx, 34, -164, 15, st);
+  aCheeks(ctx, 58, -134, 12);
+  const o = st.open || 0;
+  if (o > 0.08) aShape(ctx, () => { ctx.moveTo(-10, -142); ctx.lineTo(10, -142); ctx.lineTo(0, -131 + 20 * o); ctx.closePath(); }, '#7A1F3D', 3);   // open beak inside
+  aShape(ctx, () => { ctx.moveTo(-9, -140 + 13 * o); ctx.lineTo(9, -140 + 13 * o); ctx.lineTo(0, -127 + 15 * o); ctx.closePath(); }, aMix('#E8963A', '#B8806A', n * 0.4), 4);   // lower beak drops with the voice
+  aShape(ctx, () => { ctx.moveTo(-13, -154); ctx.lineTo(13, -154); ctx.lineTo(0, -136); ctx.closePath(); }, aMix('#FFB648', '#D0A07A', n * 0.4), 4);   // upper beak
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe, whale, rooster, bat, sheep, bird };
