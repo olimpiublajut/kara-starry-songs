@@ -60,6 +60,7 @@ python3 kids-chars/mkfilm.py <key> <bpm> <offset> <duration>     # duration: son
 Write `kids-<key>/docs/lyrics.txt` (format: `@ t0 t1 section` line, then the lines; see `pipeline/examples/lyrics_penguin.txt`), sections named exactly kara1, animal1, kara2, animal2, all, all2, outro.
 Singers sometimes repeat or reorder lines: write lyrics.txt from what is actually sung (the transcript),
 using meta.lyrics only as the correct spelling. Then `uv run $MR/scripts/align.py kids-<key>` and print lyrics.json lines to verify every line landed.
+If uv fails building llvmlite/numba 0.53 (python 3.12), run the patched copy instead: `cp -r kara-starry-songs/pipeline/aligntool /home/claude/ && uv run aligntool/align.py kids-<key>` (same script, numba>=0.60 added).
 
 ### New character + sky (the creative part)
 - Add the animal draw function to `kids-chars/animals.js` in the same style as owl/bunny/firefly/bear/frog/kitten/penguin

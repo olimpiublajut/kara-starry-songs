@@ -1565,4 +1565,119 @@ function bird(ctx, x, y, s, st = {}) {   // little round songbird (wren-like) se
   aShape(ctx, () => { ctx.moveTo(-13, -154); ctx.lineTo(13, -154); ctx.lineTo(0, -136); ctx.closePath(); }, aMix('#FFB648', '#D0A07A', n * 0.4), 4);   // upper beak
   ctx.restore();
 }
-const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe, whale, rooster, bat, sheep, bird };
+function rcTailPts(sl) {   // quadratic control points of the striped tail: up and curling behind on the right when awake, wrapped round the front when asleep
+  const A = [[44, -40], [124, -34], [156, -116], [118, -200]], B = [[46, -26], [70, 12], [-10, 18], [-92, -4]], k = Math.min(1, Math.max(0, sl));
+  return A.map((p, i) => [p[0] + (B[i][0] - p[0]) * k, p[1] + (B[i][1] - p[1]) * k]);
+}
+function rcTail(ctx, t, sl, fur, dark, wag) {   // one big bushy tail shape along the curve, with dark rings and a dark tip
+  const [P0, P1, P2, P3] = rcTailPts(sl), N = 32;
+  const q = (u) => { const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u; return [a * P0[0] + b * P1[0] + c * P2[0] + d * P3[0], a * P0[1] + b * P1[1] + c * P2[1] + d * P3[1]]; };
+  const wid = (u) => 18 + 14 * Math.sin(Math.PI * Math.min(1, 0.2 + u * 0.85));
+  const L = [], R = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, [x, y] = q(u), [x2, y2] = q(Math.min(1, u + 0.01)), [x1, y1] = q(Math.max(0, u - 0.01));
+    let nx = -(y2 - y1), ny = x2 - x1; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+    const r = wid(u); L.push([x + nx * r, y + ny * r]); R.push([x - nx * r, y - ny * r]);
+  }
+  const [ex, ey] = q(1), [ex0, ey0] = q(0.97), ang = Math.atan2(ey - ey0, ex - ex0), rEnd = wid(1);
+  const path = () => {
+    ctx.moveTo(L[0][0], L[0][1]); for (const p of L) ctx.lineTo(p[0], p[1]);
+    ctx.arc(ex, ey, rEnd, ang + Math.PI / 2, ang - Math.PI / 2, true);
+    for (let i = R.length - 1; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]); ctx.closePath();
+  };
+  ctx.save(); ctx.translate(P0[0], P0[1]); ctx.rotate(wag); ctx.translate(-P0[0], -P0[1]);
+  ctx.beginPath(); path(); ctx.fillStyle = fur; ctx.fill();
+  ctx.save(); ctx.beginPath(); path(); ctx.clip(); ctx.fillStyle = dark;
+  for (const [u0, u1] of [[0.2, 0.32], [0.46, 0.58], [0.72, 0.84]]) {
+    const i0 = Math.round(u0 * N), i1 = Math.round(u1 * N); ctx.beginPath();
+    for (let i = i0; i <= i1; i++) { const a = L[i], b = [a[0] + (a[0] - R[i][0]) * 0.2, a[1] + (a[1] - R[i][1]) * 0.2]; i === i0 ? ctx.moveTo(b[0], b[1]) : ctx.lineTo(b[0], b[1]); }
+    for (let i = i1; i >= i0; i--) { const a = R[i], b = [a[0] + (a[0] - L[i][0]) * 0.2, a[1] + (a[1] - L[i][1]) * 0.2]; ctx.lineTo(b[0], b[1]); }
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(ex, ey, rEnd * 1.6, 0, ATAU); ctx.fill();   // dark tip
+  ctx.restore();
+  ctx.beginPath(); path(); ctx.lineWidth = 5; ctx.strokeStyle = A_INK; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.restore();
+}
+function rcPaw(ctx, x, y, a, col, shine) {   // one little dark paw (hand) with four tiny fingers, palm towards us
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  for (const [fx, fy] of [[-11, -14], [-4, -18], [4, -18], [11, -14]]) aShape(ctx, () => ctx.ellipse(fx, fy, 4.5, 7, 0, 0, ATAU), col, 3);
+  aShape(ctx, () => ctx.ellipse(0, -2, 15, 14, 0, 0, ATAU), col, 4);
+  if (shine > 0.02) { ctx.save(); ctx.globalAlpha *= shine; ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(-5, -6, 4, 2.5, -0.5, 0, ATAU); ctx.fill(); ctx.restore(); }
+  ctx.restore();
+}
+function raccoon(ctx, x, y, s, st = {}) {   // little grey raccoon seen from the front: round grey body with a pale tummy, black bandit eye-mask with white eyebrows and muzzle, pointy ears, a big bushy ringed tail; st.scrub (0..1) brings the paws together and rubs them (washing), st.paws = [[lx,ly],[rx,ry]] moves the paws, st.shine makes the paws sparkle, st.wave waves the right paw, st.dx/dy move it, st.sc scales it, st.sleep curls it up with the tail wrapped round the front
+  x += (st.dx || 0); y += (st.dy || 0); s *= (st.sc || 1);
+  const t = st.t || 0, n = st.night || 0, w = st.wave || 0, sl = Math.min(1, Math.max(0, st.sleep || 0)), sc = Math.min(1, Math.max(0, st.scrub || 0)), hop = st.hop || 0;
+  ctx.save(); ctx.translate(x, y - hop * 44 * s); ctx.scale(s, s); ctx.rotate(st.roll || 0);
+  const squash = 1 + 0.05 * Math.sin(hop * Math.PI); ctx.scale(1 / squash, squash);
+  const fur = aMix('#A3A3B8', '#7C7A9E', n * 0.45), furD = aMix('#85849C', '#63608A', n * 0.45), dark = aMix('#4A4660', '#3A3658', n * 0.35);
+  const pale = aMix('#E6E3EE', '#C6C2DC', n * 0.4), white = aMix('#FFFFFF', '#E6E2F4', n * 0.35), mask = aMix('#3A3650', '#2E2A48', n * 0.3), paw = aMix('#4E4A62', '#3A3656', n * 0.3);
+  const low = 26 * sl;   // the body settles down when it curls up to sleep
+  // tail behind (awake)
+  const wag = 0.08 * Math.sin(t * 2.4) + 0.2 * w * Math.sin(t * 8) * (1 - sl);
+  if (sl < 0.5) rcTail(ctx, t, sl, fur, dark, wag);
+  // feet
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.ellipse(d * 30 - 6 * d * sl, -8, 24, 13, 0, 0, ATAU), paw, 5);
+  // round body with a pale tummy
+  const br = 1 + 0.02 * Math.sin(t * 2.1);
+  aShape(ctx, () => ctx.ellipse(0, -76 + low * 0.5, 74 * br, 74 - low * 0.4, 0, 0, ATAU), fur);
+  ctx.fillStyle = pale; ctx.beginPath(); ctx.ellipse(0, -66 + low * 0.5, 46 * br, 52 - low * 0.3, 0, 0, ATAU); ctx.fill();
+  // arms + paws: at the sides, rubbing together in front of the tummy (scrub), or the right one waving
+  const rub = t * 11, pv = st.paws;
+  for (const d of [-1, 1]) {
+    const sx = d * 50, sy = -112 + low;
+    let px = lerpA(d * 62, d * 16, sc), py = lerpA(-58 + low, -96 + low, sc);
+    px += sc * 11 * Math.cos(rub + (d > 0 ? Math.PI : 0)); py += sc * 7 * Math.sin(rub + (d > 0 ? Math.PI : 0));
+    if (d > 0 && w > 0.02) { px = lerpA(px, 92, w); py = lerpA(py, -190 + 10 * Math.sin(t * 10), w); }
+    const sh2 = Math.min(1, st.show || 0); if (sh2 > 0.01) { px = lerpA(px, d * 104, sh2); py = lerpA(py, -196 + low + 6 * Math.sin(t * 8 + d), sh2); }
+    if (pv) { px = pv[d < 0 ? 0 : 1][0]; py = pv[d < 0 ? 0 : 1][1]; }
+    if (sl > 0.5) { px = d * 24; py = -36; }
+    ctx.lineCap = 'round'; ctx.strokeStyle = A_INK; ctx.lineWidth = 34; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(d * 64, (sy + py) / 2 + 6, px, py + 6); ctx.stroke();
+    ctx.strokeStyle = furD; ctx.lineWidth = 23; ctx.stroke();
+    rcPaw(ctx, px, py + 8, d * 0.25 * (1 - sc) * (1 - Math.min(1, st.show || 0)) + (d > 0 ? -0.5 * w : 0), paw, st.shine || 0);
+  }
+  // head group (tilts a little; leans when asleep)
+  const hy = -176 + low * 1.5;
+  ctx.save(); ctx.translate(0, hy); ctx.rotate(0.05 * Math.sin(t * 1.3) + 0.22 * sl); ctx.translate(0, -hy);
+  // pointy ears: dark back, pale rim and pink inside
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.translate(d * 50, hy - 44); ctx.rotate(d * (0.28 + 0.06 * Math.sin(t * 2.6 + d) + 0.3 * w * Math.max(0, Math.sin(t * 9 + d))));
+    aShape(ctx, () => { ctx.moveTo(-24, 14); ctx.quadraticCurveTo(-18, -34, 0, -40); ctx.quadraticCurveTo(18, -34, 24, 14); ctx.closePath(); }, white, 5);
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(-16, 12); ctx.quadraticCurveTo(-12, -24, 0, -29); ctx.quadraticCurveTo(12, -24, 16, 12); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFA4BE'; ctx.beginPath(); ctx.moveTo(-8, 12); ctx.quadraticCurveTo(-6, -12, 0, -16); ctx.quadraticCurveTo(6, -12, 8, 12); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // wide round head with fluffy cheek tufts
+  aShape(ctx, () => {
+    ctx.moveTo(-70, hy + 8); ctx.quadraticCurveTo(-74, hy - 56, 0, hy - 62); ctx.quadraticCurveTo(74, hy - 56, 70, hy + 8);
+    ctx.lineTo(86, hy + 20); ctx.lineTo(66, hy + 28); ctx.quadraticCurveTo(40, hy + 58, 0, hy + 58); ctx.quadraticCurveTo(-40, hy + 58, -66, hy + 28); ctx.lineTo(-86, hy + 20); ctx.closePath();
+  }, fur);
+  // white face: brows above the mask and the muzzle round
+  ctx.fillStyle = white;
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(d * 26, hy - 30, 24, 11, d * 0.25, 0, ATAU); ctx.fill(); }
+  ctx.beginPath(); ctx.ellipse(0, hy + 26, 42, 30, 0, 0, ATAU); ctx.fill();
+  // the black bandit mask: two soft lobes round the eyes joined over the nose
+  ctx.fillStyle = mask; ctx.beginPath();
+  ctx.moveTo(-64, hy + 6); ctx.bezierCurveTo(-66, hy - 20, -40, hy - 22, -22, hy - 14); ctx.quadraticCurveTo(0, hy - 4, 22, hy - 14);
+  ctx.bezierCurveTo(40, hy - 22, 66, hy - 20, 64, hy + 6); ctx.bezierCurveTo(60, hy + 24, 36, hy + 22, 20, hy + 10); ctx.quadraticCurveTo(0, hy + 2, -20, hy + 10); ctx.bezierCurveTo(-36, hy + 22, -60, hy + 24, -64, hy + 6); ctx.closePath(); ctx.fill();
+  // a pale stripe down the forehead between the brows
+  ctx.fillStyle = pale; ctx.beginPath(); ctx.ellipse(0, hy - 32, 7, 20, 0, 0, ATAU); ctx.fill();
+  // eyes (with a light ring so they read on the mask)
+  const sleepEyes = sl > 0.5;
+  if (sleepEyes) { const b = st.blink; st.blink = 1; aEyes(ctx, 34, hy + 2, 12, st); st.blink = b; }
+  else aEyes(ctx, 34, hy + 2, 13, st, (st.blink || 0) > 0.6 ? null : aMix('#6E6890', '#5A5480', n * 0.3));
+  if (sleepEyes) { ctx.strokeStyle = white; ctx.lineWidth = 3; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 34, hy + 4, 12, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); } }
+  aCheeks(ctx, 46, hy + 30, 10);
+  // nose + mouth + whiskers
+  aShape(ctx, () => { ctx.moveTo(-13, hy + 16); ctx.quadraticCurveTo(0, hy + 10, 13, hy + 16); ctx.quadraticCurveTo(6, hy + 28, 0, hy + 29); ctx.quadraticCurveTo(-6, hy + 28, -13, hy + 16); }, '#2A2638', 3);
+  ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.ellipse(-4, hy + 15, 3.5, 2, 0, 0, ATAU); ctx.fill();
+  aMouth(ctx, 0, hy + 42, 8, st.open || 0);
+  ctx.strokeStyle = 'rgba(46,51,96,0.55)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  for (const d of [-1, 1]) for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * 30, hy + 30 + k * 3); ctx.lineTo(d * 58, hy + 26 + k * 8); ctx.stroke(); }
+  ctx.restore();
+  // tail wrapped round the front (asleep)
+  if (sl >= 0.5) rcTail(ctx, t, sl, fur, dark, 0.03 * Math.sin(t * 1.2));
+  ctx.restore();
+}
+const ANIMALS = { owl, bunny, firefly, bear, frog, kitten, penguin, mouse, duck, fox, hedgehog, bee, lamb, snail, koala, polarbear, dolphin, squirrel, butterfly, turtle, kitty, elephant, robin, mole, ladybug, giraffe, whale, rooster, bat, sheep, bird, raccoon };

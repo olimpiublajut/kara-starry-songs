@@ -1,0 +1,25 @@
+# Little Raccoon Washes His Paws (Raccoon Lullaby Duet A)
+@ 17.8 27.0 kara1
+Little Raccoon, before we eat,
+why do we wash our hands so neat?
+@ 35.8 45.6 animal1
+Maybe the soap wants to play with me,
+or my paws just love a bubble sea!
+@ 54.3 64.0 kara2
+Tiny germs we cannot see
+wash away with soap, one, two, three!
+@ 73.4 82.5 animal2
+Scrub-a-dub! My paws shine bright,
+dinner is done, and now goodnight!
+@ 90.9 102.2 all
+Scrub, scrub, rub, rub,
+bubbles in the sink and tub,
+wash the germs away, hooray,
+clean little hands at the end of the day!
+@ 114.0 126.4 all2
+Scrub, scrub, rub, rub,
+bubbles in the sink and tub,
+wash the germs away, hooray,
+clean little hands at the end of the day!
+@ 129.8 133.4 outro
+Chitter, chitter, goodnight!

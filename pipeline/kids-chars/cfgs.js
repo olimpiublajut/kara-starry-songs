@@ -23,6 +23,35 @@ function starLines(ctx, pts, edges, p, a, lw = 5) {
 
 let _aur = null; const AUR_CANVAS = () => { if (!_aur) { _aur = document.createElement('canvas'); _aur.width = W; _aur.height = H; } return _aur; };
 const CFGS = {
+  raccoon: {
+    animal: 'raccoon', tag: 'LITTLE RACCOON', color: '#C8C2FF',
+    groundExtra(ctx, t, n) { if (KEY === 'raccoon') { rcPump(ctx, t, n, rcFlow(t)); rcTubBack(ctx, t, n); rcStump(ctx, t, n); } }, get title() { return M.FORMAT.portrait ? [['Little', 'Raccoon'], ['Washes'], ['His', 'Paws']] : [['Little', 'Raccoon'], ['Washes His Paws']]; },
+    pos16: [1250, 968], s16: 0.95, pos9: [600, 1640], s9: 0.8, bye: 'Chitter, chitter, goodnight!', noButterflies: false,
+    animate(st, t, u, sc, env) {
+      const g = RC_T(), [px, py, m] = rcPos(t), [ax, ay] = APOS;
+      st.dx = px - ax; st.dy = py - ay;
+      st.scrub = rcScrub(t);
+      st.shine = Math.max(bump(t, g.tShine + 0.5, 1.0), ...g.cleans.map((w) => bump(t, w + 0.5, 0.9)), 0);
+      st.show = st.shine;
+      const hop = hopOn(allWords(/^(hooray|chitter|dub)/i), t, 0.42);
+      st.hop = m > 0.02 && m < 0.98 ? 0 : 0.45 * hop * (1 - st.scrub);
+      st.wave = Math.max(bump(t, g.tGood + 0.3, 0.6), ...g.hoorays.map((w) => bump(t, w + 0.3, 0.55)), 0) * (1 - st.scrub);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) st.look = -0.8;
+      else if (T.kara2 && t > T.kara2.t0 - 0.3 && t < T.kara2.t1 + 0.6) st.look = -0.9;
+      else if (t > g.tDinner - 0.3 && t < g.tDinner + 1.8) st.look = -1;
+      else st.look = -0.5;
+      st.sleep = rcSleep(t);
+      if (st.sleep > 0.5) { st.blink = 1; st.hop = 0; st.wave = 0; st.open = 0; st.scrub = 0; }
+    },
+    lookAt(t, u) {
+      const G = RC_GEO(), g = RC_T(), [x, y] = rcPos(t);
+      if (T.animal1 && t > T.animal1.t0 - 0.3 && t < T.animal1.t1 + 0.8) return [G.bubble[0], G.bubble[1]];
+      if (T.kara2 && t > g.K2.t0 - 0.3 && t < g.A2.t0 + 0.4) return [G.kbubble[0], G.kbubble[1]];
+      return [x, y - 180 * ASC];
+    },
+    sky(ctx, t, u, pan) { rcSky(ctx, t, u, pan); },
+    fore(ctx, t, u, pan) { rcFore(ctx, t, u, pan); },
+  },
   bird: {
     animal: 'bird', tag: 'LITTLE BIRD', color: '#A8EC8A', get title() { return M.FORMAT.portrait ? [['Little', 'Bird'], ['and the'], ['Wind']] : [['Little', 'Bird'], ['and the', 'Wind']]; },
     pos16: [1330, 713], s16: 0.86, pos9: [600, 1252], s9: 0.72, bye: 'Tweet, tweet, goodnight!', noButterflies: true,
@@ -4917,4 +4946,349 @@ function bdFore(ctx, t, u, pan) {   // front of the nest, wind swooshes and blow
   }
   const sl = bdSleep(t), pp = bdPos(t);
   if (sl > 0.5) for (let i = 0; i < 3; i++) { const p = ((t - T.end) / 2.4 + i / 3) % 1; if (p < 0) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * prog(sl, 0.5, 1) * (1 - prog(t, PAN0 + 1.5, PAN0 + 2.5)); otext(ctx, 'z', pp.x + 50 + p * 70, pp.y + dy - 190 * ASC - p * 130, 32 + p * 24, C.white); ctx.restore(); }
+}
+// ---------------------------------------------------------------- raccoon: Little Raccoon Washes His Paws
+// A garden before dinner: a wooden wash tub with a water pump on the right, a tree stump with a little dinner plate.
+// Kara asks why we wash our hands; the raccoon's guess (the soap wants to play, a sea of bubbles) pops up in a bubble.
+// Kara's answer in a big bubble: a magnified paw with tiny friendly germs on it; soap and water come, and on
+// "one, two, three" the germs are wrapped in bubbles one by one and float away. The raccoon hops behind the tub and
+// scrubs (water runs, bubbles heap up and float away), his paws sparkle, dinner; bubbles float up into the night sky
+// in the choruses; he hops back by the stump, wraps his tail round and falls asleep under the stars.
+const RC_GEO = () => (M.FORMAT.portrait
+  ? { home: [600, 1640], tub: [820, 1660, 0.8], pump: [950, 1655, 0.8], stump: [330, 1560, 0.8], bubble: [540, 1000, 140, [[640, 1240, 12], [600, 1170, 18]]],
+      kbubble: [540, 1000, 170, [[360, 1300, 13], [410, 1220, 20]]], label: [540, 800], fact: [540, 820], moon: [820, 620, 54] }
+  : { home: [1250, 968], tub: [1500, 990, 1.0], pump: [1725, 990, 1.0], stump: [1020, 972, 1.0], bubble: [985, 470, 192, [[1215, 700, 14], [1140, 630, 21]]],
+      kbubble: [905, 478, 200, [[560, 660, 13], [640, 606, 20]]], label: [860, 748], fact: [860, 650], moon: [1260, 300, 54] });
+let _rct = null;
+function RC_T() {   // when the key words are sung
+  if (_rct) return _rct;
+  const f = (sec, re, n = 0) => { const w = wordsIn(sec, re)[n]; return w ? w.t0 : null; };
+  const K1 = T.kara1 || { t0: 15, t1: 25 }, A1 = T.animal1 || { t0: K1.t1 + 4, t1: K1.t1 + 12 }, K2 = T.kara2 || { t0: A1.t1 + 6, t1: A1.t1 + 16, lines: [] }, A2 = T.animal2 || { t0: K2.t1 + 2, t1: K2.t1 + 10 };
+  const AL = T.all || { t0: A2.t1 + 6, t1: A2.t1 + 20 };
+  const tSoapG = f('animal1', /^soap/i) ?? A1.t0 + 1, tPlay = f('animal1', /^play/i) ?? tSoapG + 0.8, tSea = f('animal1', /^(bubble|sea)/i) ?? A1.t1 - 1.5;
+  const tGerms = f('kara2', /^germ/i) ?? K2.t0 + 0.4, tSee = f('kara2', /^see/i) ?? tGerms + 1.2, tWash = f('kara2', /^wash/i) ?? tSee + 1.0, tSoap = f('kara2', /^soap/i) ?? tWash + 0.8;
+  const tOne = f('kara2', /^one/i) ?? K2.t1 - 1.6, tTwo = f('kara2', /^two/i) ?? tOne + 0.5, tThree = f('kara2', /^three/i) ?? tTwo + 0.5;
+  const tScrub = f('animal2', /^scrub/i) ?? A2.t0, tShine = f('animal2', /^(shine|bright)/i) ?? A2.t0 + 1.6, tDinner = f('animal2', /^dinner/i) ?? A2.t1 - 2.2, tGood = f('animal2', /^goodnight/i) ?? A2.t1 - 0.6;
+  const scrubs = allWords(/^(scrub|rub)/i).filter((w) => w.t0 > A2.t0 - 0.3).map((w) => w.t0);
+  const hoorays = allWords(/^hooray/i).map((w) => w.t0), cleans = allWords(/^clean/i).map((w) => w.t0), tubs = allWords(/^(bubbles?|tub|sink)/i).filter((w) => w.t0 > A2.t1).map((w) => w.t0);
+  const chitters = allWords(/^chitter/i).map((w) => w.t0);
+  return (_rct = { K1, A1, K2, A2, AL, tSoapG, tPlay, tSea, tGerms, tSee, tWash, tSoap, tOne, tTwo, tThree, tScrub, tShine, tDinner, tGood, scrubs, hoorays, cleans, tubs, chitters });
+}
+const rcA2 = () => (LINES.find((L) => L.section === 'all2') || T.outro || T.all).t0;
+function rcSleep(t) { return T.outro ? prog(t, T.outro.t0 + 1.6, T.end + 1.2) : prog(t, T.end + 0.2, T.end + 1.4); }
+function rcAtTub(t) {   // 0 = by the stump (home), 1 = behind the wash tub
+  const g = RC_T(), go = g.tScrub - 0.75, back = T.outro ? T.outro.t0 - 0.9 : T.end - 2;
+  return E.inOutSine(prog(t, go, go + 0.7)) * (1 - E.inOutSine(prog(t, back, back + 0.8)));
+}
+function rcPos(t) {   // feet position + how high the little hop between the two places is
+  const G = RC_GEO(), m = rcAtTub(t), [hx, hy] = G.home, [tx] = G.tub;
+  const x = lerp(hx, tx, m), y = hy - 150 * ASC * Math.sin(Math.PI * m);
+  return [x, y, m];
+}
+function rcScrub(t) {   // how hard the paws rub right now
+  const g = RC_T(); let k = 0;
+  for (const w of g.scrubs) k = Math.max(k, bump(t, w + 0.25, 0.55));
+  k = Math.max(k, prog(t, g.tScrub - 0.2, g.tScrub + 0.1) * (1 - prog(t, g.tShine - 0.3, g.tShine)));
+  return clamp(k) * (1 - rcSleep(t));
+}
+function rcGerm(ctx, x, y, r, col, t, ph, face = {}) {   // a tiny friendly germ: a wobbly round blob with stubby bumps and a silly face
+  ctx.save(); ctx.translate(x, y); ctx.rotate(0.15 * Math.sin(t * 3 + ph));
+  const bumps = 7, path = () => { for (let i = 0; i <= 36; i++) { const a = i / 36 * TAU, rr = r * (1 + 0.14 * Math.max(0, Math.cos(a * bumps + ph)) + 0.04 * Math.sin(t * 5 + a * 3)); i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); };
+  aShape(ctx, path, col, Math.max(2, r * 0.14));
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.4, r * 0.25, r * 0.15, -0.5, 0, TAU); ctx.fill();
+  cuteFace(ctx, r * 0.9, face);
+  ctx.restore();
+}
+function rcBubble(ctx, x, y, r, a = 1, t = 0) {   // one soap bubble: clear with a rainbow rim and a shine
+  if (r < 1 || a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+  g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(0.75, 'rgba(200,230,255,0.22)'); g.addColorStop(0.92, 'rgba(255,170,230,0.55)'); g.addColorStop(1, 'rgba(150,230,255,0.75)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = Math.max(1.5, r * 0.07); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.ellipse(x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.12, -0.6, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + r * 0.4, y + r * 0.36, r * 0.07, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function rcFoam(ctx, x, y, w, h, t, a = 1) {   // a heap of white suds
+  if (a <= 0.01 || h < 1) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  const ps = []; for (let i = 0; i < 9; i++) { const u = i / 8; ps.push([x - w / 2 + u * w, y - h * (0.35 + 0.65 * Math.sin(Math.PI * u)) + 3 * Math.sin(t * 3 + i), Math.max(1, h * (0.42 + 0.2 * Math.sin(i * 2.1)))]); }
+  ctx.fillStyle = A_INK; for (const [px, py, r] of ps) { ctx.beginPath(); ctx.arc(px, py, r + 3, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#FFFFFF'; for (const [px, py, r] of ps) { ctx.beginPath(); ctx.arc(px, py, r - 1, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = 'rgba(190,225,255,0.8)'; for (const [px, py, r] of ps) { ctx.beginPath(); ctx.arc(px + r * 0.3, py + r * 0.25, r * 0.28, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+function rcSoap(ctx, x, y, s, t, face = { happy: 1 }, rot = 0) {   // a pink soap bar with a smiley face
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  aShape(ctx, () => ctx.roundRect(-40, -24, 80, 48, 20), '#FF9FC4', 5);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.roundRect(-30, -17, 40, 10, 5); ctx.fill();
+  ctx.translate(0, 4); cuteFace(ctx, 24, face);
+  ctx.restore();
+}
+function rcStream(ctx, t, n, flow) {   // the water pouring from the pump's spout into the basin (drawn in front of the raccoon, behind the basin front)
+  const [x, y, s] = RC_GEO().pump;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // water stream from the spout down into the tub
+  if (flow > 0.01) {
+    ctx.save(); ctx.globalAlpha *= flow;
+    const sx = -120, sy = -200, ey = -118;
+    ctx.strokeStyle = 'rgba(46,51,96,0.6)'; ctx.lineWidth = 20; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx - 8, (sy + ey) / 2, sx - 6, ey); ctx.stroke();
+    ctx.strokeStyle = mixh('#9FE0FF', '#6A8AD0', n * 0.5); ctx.lineWidth = 13; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3; ctx.setLineDash([10, 14]); ctx.lineDashOffset = -t * 120; ctx.beginPath(); ctx.moveTo(sx - 2, sy + 6); ctx.quadraticCurveTo(sx - 9, (sy + ey) / 2, sx - 8, ey); ctx.stroke(); ctx.setLineDash([]);
+    for (let i = 0; i < 4; i++) { const p = (t * 1.8 + i / 4) % 1; ctx.fillStyle = mixh('#CFF0FF', '#8AA8E0', n * 0.5); ctx.beginPath(); ctx.arc(sx - 6 + (i - 1.5) * 16 * p, ey - 8 - 26 * Math.sin(Math.PI * p), 5 * (1 - p) + 1, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function rcTubBack(ctx, t, n) {   // the wash stand, back part: two back legs and the water inside the wooden basin
+  const [x, y, s] = RC_GEO().tub, wood2 = mixh('#9A6236', '#453858', n * 0.6);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (const d of [-1, 1]) aShape(ctx, () => ctx.roundRect(d * 70 - 9, -60, 18, 52, 6), wood2, 4);
+  aShape(ctx, () => ctx.ellipse(0, -112, 112, 22, 0, 0, TAU), mixh('#8A5A3C', '#3E3A64', n * 0.6), 5);
+  ctx.fillStyle = mixh('#7FD0FF', '#3E5AA8', n * 0.6); ctx.beginPath(); ctx.ellipse(0, -108, 98, 15, 0, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function rcTubFront(ctx, t, n, foam) {   // the wash stand, front: round wooden basin (staves + two metal hoops) on two front legs, suds heaped on top
+  const [x, y, s] = RC_GEO().tub, wood = mixh('#C98A52', '#5A4A6A', n * 0.6), wood2 = mixh('#B0743F', '#4C3E5E', n * 0.6), hoop = mixh('#8A93A8', '#5A5E84', n * 0.5);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (const d of [-1, 1]) aShape(ctx, () => { ctx.moveTo(d * 84 - 11, -56); ctx.lineTo(d * 96 - 10, 4); ctx.lineTo(d * 96 + 10, 4); ctx.lineTo(d * 84 + 11, -56); ctx.closePath(); }, wood, 5);
+  aShape(ctx, () => ctx.roundRect(-104, -64, 208, 16, 6), wood2, 4);
+  if (foam > 0.01) rcFoam(ctx, 0, -114, 200, 44 * foam, t);
+  const body = () => { ctx.moveTo(-116, -112); ctx.quadraticCurveTo(0, -88, 116, -112); ctx.lineTo(96, -52); ctx.quadraticCurveTo(0, -36, -96, -52); ctx.closePath(); };
+  aShape(ctx, body, wood, 5);
+  ctx.save(); ctx.beginPath(); body(); ctx.clip();
+  ctx.strokeStyle = wood2; ctx.lineWidth = 4; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 33, -106); ctx.lineTo(i * 28, -40); ctx.stroke(); }
+  for (const yy of [-92, -64]) { ctx.strokeStyle = A_INK; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(-130, yy); ctx.quadraticCurveTo(0, yy + 22, 130, yy); ctx.stroke(); ctx.strokeStyle = hoop; ctx.lineWidth = 7; ctx.stroke(); }
+  ctx.restore();
+  ctx.restore();
+}
+function rcPump(ctx, t, n, flow) {   // a little green garden water pump next to the tub; water pours from its spout into the tub
+  const [x, y, s] = RC_GEO().pump, col = mixh('#4FB27A', '#2E5A6E', n * 0.5), col2 = mixh('#3C9464', '#264A62', n * 0.5);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // post with a round top, spout to the left, handle to the right
+  aShape(ctx, () => ctx.roundRect(-26, -250, 52, 250, 12), col, 5);
+  ctx.strokeStyle = col2; ctx.lineWidth = 5; for (const yy of [-190, -60]) { ctx.beginPath(); ctx.moveTo(-20, yy); ctx.lineTo(20, yy); ctx.stroke(); }
+  aShape(ctx, () => { ctx.moveTo(-20, -230); ctx.lineTo(-118, -222); ctx.quadraticCurveTo(-134, -220, -132, -204); ctx.lineTo(-106, -204); ctx.lineTo(-20, -206); ctx.closePath(); }, col, 5);
+  aShape(ctx, () => ctx.ellipse(0, -254, 34, 16, 0, 0, TAU), col2, 5);
+  const ha = -0.5 + 0.35 * flow * Math.sin(t * 7);
+  ctx.save(); ctx.translate(18, -240); ctx.rotate(ha);
+  ctx.strokeStyle = A_INK; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(96, 0); ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 9; ctx.stroke();
+  aShape(ctx, () => ctx.arc(100, 0, 12, 0, TAU), mixh('#FFD166', '#A89A7E', n * 0.5), 4);
+  ctx.restore();
+  // a soap dish with the smiling soap on the ground by the post
+  aShape(ctx, () => ctx.ellipse(56, -8, 44, 12, 0, 0, TAU), mixh('#FFFFFF', '#B8B4D6', n * 0.5), 4);
+  if (!(t > RC_T().tScrub - 0.5 && t < RC_T().tShine)) rcSoap(ctx, 56, -28, 0.62, t, n > 0.6 ? { blink: 1 } : { happy: 1 });
+  ctx.restore();
+}
+function rcStump(ctx, t, n) {
+  const u = U(t);   // a tree stump with the little dinner plate (apple slices and berries)
+  const [x, y, s] = RC_GEO().stump, g = RC_T(), wood = mixh('#A8703E', '#4C3E5E', n * 0.6), top = mixh('#E8C48A', '#6A5E84', n * 0.6);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  aShape(ctx, () => { ctx.moveTo(-74, -86); ctx.lineTo(-80, -6); ctx.quadraticCurveTo(-96, 6, -100, 4); ctx.lineTo(100, 4); ctx.quadraticCurveTo(92, 4, 80, -6); ctx.lineTo(74, -86); ctx.closePath(); }, wood, 5);
+  ctx.strokeStyle = 'rgba(46,51,96,0.4)'; ctx.lineWidth = 4; for (const xx of [-40, 0, 38]) { ctx.beginPath(); ctx.moveTo(xx, -70); ctx.lineTo(xx + 4, -12); ctx.stroke(); }
+  aShape(ctx, () => ctx.ellipse(0, -86, 76, 20, 0, 0, TAU), top, 5);
+  ctx.strokeStyle = 'rgba(160,110,60,0.6)'; ctx.lineWidth = 3; for (const r of [14, 30, 48]) { ctx.beginPath(); ctx.ellipse(0, -86, r, r * 0.26, 0, 0, TAU); ctx.stroke(); }
+  // the plate appears for dinner (the raccoon can't eat before washing!) and stays, empty, after
+  const kp = springU(u, U(g.tDinner) - 0.5, SPRING.bouncy);
+  if (kp > 0.01) {
+    ctx.save(); ctx.translate(0, -96); ctx.scale(kp, kp);
+    aShape(ctx, () => ctx.ellipse(0, 0, 56, 16, 0, 0, TAU), mixh('#FFFFFF', '#C8C4E4', n * 0.5), 4);
+    ctx.strokeStyle = mixh('#7FC8FF', '#6A7AC0', n * 0.5); ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 42, 11, 0, 0, TAU); ctx.stroke();
+    const eaten = prog(t, g.A2.t1 + 0.5, g.A2.t1 + 3);
+    for (const [bx, by, c, i] of [[-22, -10, '#E8403C', 0], [22, -12, '#E8403C', 1], [-4, -16, '#6A5ACD', 2], [8, -8, '#6A5ACD', 3], [-12, -6, '#F2B84B', 4]]) {
+      if (eaten > (i + 1) / 6) continue;
+      if (i < 2) aShape(ctx, () => { ctx.moveTo(bx - 14, by + 4); ctx.quadraticCurveTo(bx, by - 18, bx + 14, by + 4); ctx.closePath(); }, c, 3);
+      else aShape(ctx, () => ctx.arc(bx, by, 7, 0, TAU), c, 3);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function rcSky(ctx, t, u, pan) {   // the moon, the pump, tub back and stump, both bubbles, the labels and the fact
+  if (KEY !== 'raccoon') return;
+  const P = M.FORMAT.portrait, G = RC_GEO(), dy = pan * H * 0.9, n = nightK(t), g = RC_T(), a2 = rcA2();
+  if (n > 0.02) {   // the moon
+    const [mx, my, mr] = G.moon, yy = skyY(my, pan) + 80 * (1 - n);
+    ctx.save(); ctx.globalAlpha = n; ctx.translate(mx, yy); aGlow(ctx, mr, '255,246,200', 0.4);
+    aShape(ctx, () => ctx.arc(0, 0, mr, 0, TAU), '#FFF3C4', 0.01);
+    ctx.fillStyle = 'rgba(230,215,160,0.6)'; for (const [cx, cy, cr] of [[-0.3, -0.2, 0.18], [0.25, 0.25, 0.13], [0.2, -0.35, 0.09]]) { ctx.beginPath(); ctx.arc(cx * mr, cy * mr, cr * mr, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  if (!T.kara2) return;
+  // the raccoon's guess: the soap wants to play (it bounces and jumps rope with a bubble), then a sea of bubbles
+  {
+    const q = springU(u, U(g.A1.t0) - 0.3, SPRING.bouncy) * (1 - prog(t, g.A1.t1 + 0.8, g.A1.t1 + 1.6));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = G.bubble, r = R0 * q, cs = r / 150;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      roBubble(ctx, bx, by, r, q, tails);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.9), Math.max(0.5, r * 0.64), 0, 0, TAU); ctx.clip();
+      ctx.translate(bx, by); ctx.scale(cs, cs);
+      const sg = ctx.createLinearGradient(0, -110, 0, 110); sg.addColorStop(0, '#BFE8FF'); sg.addColorStop(1, '#E8F8FF'); ctx.fillStyle = sg; ctx.fillRect(-170, -120, 340, 240);
+      const sea = E.inOutSine(prog(t, g.tSea - 0.4, g.tSea + 0.5));
+      // part 1: the soap bar bounces like a ball and plays with a bubble friend
+      if (sea < 0.99) {
+        ctx.save(); ctx.globalAlpha *= 1 - sea;
+        const kp = springU(u, U(g.tSoapG) - 0.3, SPRING.bouncy), hopS = Math.abs(Math.sin(t * 5.2));
+        ctx.fillStyle = '#9EDB8A'; ctx.beginPath(); ctx.moveTo(-180, 120); ctx.lineTo(-180, 70); ctx.quadraticCurveTo(0, 54, 180, 68); ctx.lineTo(180, 120); ctx.closePath(); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.stroke();
+        if (kp > 0.01) {
+          rcSoap(ctx, -40, 30 - 50 * hopS * prog(t, g.tPlay - 0.5, g.tPlay), 1.25 * kp, t, { happy: 1, open: 0.6 }, 0.2 * Math.sin(t * 5.2));
+          const kb = springU(u, U(g.tPlay) - 0.2, SPRING.bouncy);
+          if (kb > 0.01) { const qx = 50 + 18 * Math.sin(t * 2.6), qy = -34 + 22 * Math.cos(t * 2.6); rcBubble(ctx, qx, qy, 34 * kb, 1, t); ctx.save(); ctx.translate(qx, qy); cuteFace(ctx, 22 * kb, { happy: 1 }); ctx.restore(); }
+          for (let i = 0; i < 5; i++) { const p = (t * 0.6 + i / 5) % 1; rcBubble(ctx, -110 + i * 50 + 10 * Math.sin(t * 2 + i), 80 - p * 190, 8 + 4 * (i % 2), Math.sin(Math.PI * p) * kp, t); }
+        }
+        raccoon(ctx, 96, 100, 0.38, { t, look: -0.8, open: 0.4 * (0.5 + 0.5 * Math.sin(t * 6)) });
+        ctx.restore();
+      }
+      // part 2: a sea of bubbles, a tiny raccoon floats in it with its paws up
+      if (sea > 0.01) {
+        ctx.save(); ctx.globalAlpha *= sea;
+        for (let i = 0; i < 26; i++) { const x = -160 + (i * 53) % 330, yy = 40 + 30 * Math.sin(i * 1.7) + 8 * Math.sin(t * 2 + i), rr = 18 + 10 * hash01(i, 71); rcBubble(ctx, x, yy, rr, 1, t); }
+        rcFoam(ctx, 0, 110, 360, 70, t);
+        const fy = 44 + 8 * Math.sin(t * 2.4);
+        raccoon(ctx, 0, fy + 24, 0.44, { t, look: 0, open: 0.5, roll: 0.12 * Math.sin(t * 1.8), paws: [[-86, -176], [86, -176]] });
+        rcFoam(ctx, 0, 128, 360, 56, t + 1);
+        for (let i = 0; i < 6; i++) { const p = (t * 0.5 + i / 6) % 1; rcBubble(ctx, -140 + i * 56, 60 - p * 180, 10 + 5 * (i % 3), Math.sin(Math.PI * p), t); }
+        ctx.restore();
+      }
+      ctx.restore(); ctx.restore();
+    }
+  }
+  // Kara's answer: a magnified paw with tiny germs; soap + water; one, two, three, each germ floats away in a bubble
+  {
+    const q = springU(u, U(g.K2.t0) - 0.5, SPRING.bouncy) * (1 - prog(t, g.A2.t0 + 0.6, g.A2.t0 + 1.4));
+    if (q > 0.01) {
+      const [bx, by, R0, tails] = G.kbubble, r = R0 * q, cs = r / 165;
+      ctx.save(); ctx.translate(0, dy); ctx.globalAlpha = Math.min(1, q);
+      roBubble(ctx, bx, by, r, q, tails);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(bx, by, Math.max(0.5, r * 0.92), Math.max(0.5, r * 0.66), 0, 0, TAU); ctx.clip();
+      ctx.translate(bx, by); ctx.scale(cs, cs);
+      ctx.fillStyle = '#FFF6E8'; ctx.fillRect(-180, -130, 360, 260);
+      // the big paw (palm up): pads on a grey hand
+      const pc = '#B3ADCB', pad = '#D6D1E8';
+      ctx.save(); ctx.translate(-6, 46);
+      for (const [fx, fy, fr] of [[-78, -70, 26], [-30, -102, 28], [26, -104, 28], [76, -76, 26]]) aShape(ctx, () => ctx.ellipse(fx, fy, fr, fr * 1.2, 0, 0, TAU), pc, 5);
+      aShape(ctx, () => ctx.ellipse(0, 10, 104, 82, 0, 0, TAU), pc, 5);
+      ctx.fillStyle = pad; ctx.beginPath(); ctx.ellipse(0, 18, 60, 44, 0, 0, TAU); ctx.fill();
+      for (const [fx, fy, fr] of [[-78, -74, 13], [-30, -108, 14], [26, -110, 14], [76, -80, 13]]) { ctx.beginPath(); ctx.ellipse(fx, fy, fr, fr * 1.2, 0, 0, TAU); ctx.fill(); }
+      ctx.restore();
+      // the germs: they pop into view when the magnifier passes ("we cannot see" them without it)
+      const GERMS = [[-62, 24, '#9BE36B', g.tOne], [52, 10, '#C58BFF', g.tTwo], [-4, 80, '#FFB84A', g.tThree]];
+      const seeK = springU(u, U(g.tGerms) - 0.2, SPRING.bouncy), soap = prog(t, g.tSoap - 0.2, g.tSoap + 0.6);
+      GERMS.forEach(([gx, gy, gc, tg], i) => {
+        const k = springU(u, U(g.tGerms) - 0.2 + i * 0.35, SPRING.bouncy); if (k <= 0.01) return;
+        const off = E.inOutSine(prog(t, tg + 0.05, tg + 1.0));   // wrapped in a bubble and floats away up-right
+        const x = gx + off * (120 + 30 * i) + 6 * Math.sin(t * 4 + i), y = gy - off * 190 + 4 * Math.cos(t * 5 + i);
+        if (off > 0.98) return;
+        ctx.save(); ctx.globalAlpha *= 1 - prog(off, 0.75, 0.98);
+        rcGerm(ctx, x, y, 27 * k, gc, t, i * 1.7, off > 0.05 ? { happy: 1 } : { open: 0.5 + 0.4 * Math.sin(t * 7 + i) });
+        if (off > 0.02) rcBubble(ctx, x, y, 44 * Math.min(1, off * 4), 1, t);
+        ctx.restore();
+      });
+      // soap lather fills the paw, water drops fall
+      if (soap > 0.01) {
+        const fade = 1 - prog(t, g.tThree + 0.6, g.tThree + 1.6);
+        ctx.save(); ctx.globalAlpha *= fade;
+        rcFoam(ctx, -50, 96, 150, 34 * soap, t); rcFoam(ctx, 60, 90, 130, 28 * soap, t + 2);
+        for (let i = 0; i < 6; i++) { const p = (t * 1.4 + i / 6) % 1; ctx.fillStyle = '#7FD0FF'; ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(-120 + i * 48, -130 + p * 240, 6, 9, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
+        rcSoap(ctx, 112, -62, 0.72 * soap, t, { happy: 1 }, -0.3 + 0.1 * Math.sin(t * 6));
+        ctx.restore();
+      }
+      // the magnifying glass sweeps over the paw while the germs are "too tiny to see"
+      const mg = prog(t, g.tGerms - 0.6, g.tGerms - 0.2) * (1 - prog(t, g.tWash - 0.2, g.tWash + 0.3));
+      if (mg > 0.01) {
+        const mx = -60 + 110 * Math.sin((t - g.tGerms) * 1.6), my = 10 + 30 * Math.cos((t - g.tGerms) * 1.6);
+        ctx.save(); ctx.globalAlpha *= mg; ctx.translate(mx, my);
+        ctx.strokeStyle = A_INK; ctx.lineWidth = 20; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(40, 40); ctx.lineTo(86, 86); ctx.stroke(); ctx.strokeStyle = '#B5733E'; ctx.lineWidth = 11; ctx.stroke();
+        ctx.fillStyle = 'rgba(200,240,255,0.25)'; ctx.beginPath(); ctx.arc(0, 0, 52, 0, TAU); ctx.fill();
+        ctx.strokeStyle = A_INK; ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(0, 0, 52, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#FFD166'; ctx.lineWidth = 8; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.ellipse(-20, -24, 14, 7, -0.6, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+      // big 1, 2, 3 popping in on the count
+      [g.tOne, g.tTwo, g.tThree].forEach((tc, i) => {
+        const k = springU(u, U(tc) - 0.05, SPRING.bouncy) * (1 - prog(t, tc + 0.9, tc + 1.3)); if (k <= 0.01) return;
+        const [gx, gy] = GERMS[i]; ctx.save(); ctx.translate(gx - 40, gy - 30); ctx.scale(k, k); otext(ctx, String(i + 1), 0, 0, 78, ['#9BE36B', '#C58BFF', '#FFB84A'][i]); ctx.restore();
+      });
+      ctx.restore(); ctx.restore();
+    }
+  }
+  // words that explain it, under Kara's bubble; gone before the last chorus
+  if (t < a2) {
+    const [lx, ly] = G.label, fs = P ? 70 : 56, AL = g.AL;
+    ctx.save(); ctx.translate(0, dy);
+    const s1 = 1 - prog(t, g.tSoap - 0.4, g.tSoap);
+    if (t > g.tGerms - 0.3 && s1 > 0.01) { ctx.save(); ctx.globalAlpha = s1; tuLabel(ctx, u, U(g.tGerms) + 0.1, lx, ly, 'TINY GERMS!', fs, '#A8EC8A', 'too small to see'); ctx.restore(); }
+    const s2 = 1 - prog(t, g.tOne - 0.4, g.tOne);
+    if (t > g.tSoap - 0.3 && s2 > 0.01) { ctx.save(); ctx.globalAlpha = s2; tuLabel(ctx, u, U(g.tSoap), lx, ly, 'SOAP + WATER', fs, '#FFB3D1', 'the bubbles grab the germs'); ctx.restore(); }
+    const s3 = 1 - prog(t, g.A2.t0 + 0.6, g.A2.t0 + 1.2);
+    if (t > g.tOne - 0.3 && s3 > 0.01) { ctx.save(); ctx.globalAlpha = s3; tuLabel(ctx, u, U(g.tThree) + 0.2, lx, ly, 'WASHED AWAY!', fs, '#9BE7FF', 'rinse them down the drain'); ctx.restore(); }
+    // the fact, after the dialogue
+    const f0 = g.A2.t1 + 1.3, fOut = 1 - prog(t, Math.min(a2, AL.t0 + 16) - 1.2, Math.min(a2, AL.t0 + 16));
+    if (t > f0 - 0.2 && fOut > 0.01) {
+      const [fx, fy] = G.fact;
+      ctx.save(); ctx.globalAlpha = fOut;
+      tuLabel(ctx, u, U(f0), fx, fy - 44, 'WASH BEFORE', P ? 62 : 60, '#FFE36B');
+      tuLabel(ctx, u, U(f0 + 0.8), fx, fy + 40, 'YOU EAT!', P ? 70 : 68, '#A8EC8A', 'soap and water keep germs away');
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+}
+function rcFlow(t) {   // water runs from the pump while the raccoon washes
+  const g = RC_T(); let k = prog(t, g.tScrub - 0.6, g.tScrub - 0.2) * (1 - prog(t, g.tShine - 0.2, g.tShine + 0.3));
+  for (const w of g.scrubs) k = Math.max(k, bump(t, w + 0.3, 0.8));
+  return clamp(k) * (1 - nightK(t) * 0.25) * (1 - rcSleep(t));
+}
+function rcFore(ctx, t, u, pan) {   // front of the tub + suds, bubbles from the paws, germs floating off, sparkles, bubbles rising to the stars, z's
+  if (KEY !== 'raccoon') return;
+  const P = M.FORMAT.portrait, dy = pan * H * 0.9, n = nightK(t), g = RC_T(), [px, py, m] = rcPos(t);
+  const foam = clamp(prog(t, g.tScrub - 0.2, g.tScrub + 0.8) * 0.7 + 0.5 * rcScrub(t)) * (1 - 0.6 * rcSleep(t));
+  if (dy < H) { ctx.save(); ctx.translate(0, dy); rcStream(ctx, t, n, rcFlow(t)); rcTubFront(ctx, t, n, foam * (0.4 + 0.6 * m)); ctx.restore(); }
+  const hx = px, hy = py + dy - 80 * ASC;   // where the paws are
+  // bubbles rising from the rubbing paws
+  const sk = Math.max(rcScrub(t), 0.35 * foam * m);
+  if (sk > 0.01) for (let i = 0; i < 10; i++) {
+    const p = (t * (0.45 + 0.12 * hash01(i, 801)) + hash01(i, 802)) % 1, x = hx + (hash01(i, 803) - 0.5) * 160 + 30 * Math.sin(t * 2 + i) * p, y = hy - 20 - p * 360;
+    rcBubble(ctx, x, y, (8 + 12 * hash01(i, 804)) * (0.6 + 0.6 * p), Math.sin(Math.PI * p) * sk, t);
+  }
+  // in the choruses ("bubbles in the sink and tub"), a stream of bubbles floats up and away into the (night) sky
+  const AL = g.AL, chorus = Math.max(prog(t, AL.t0 - 0.5, AL.t0 + 1) * (1 - prog(t, AL.t1 + 1, AL.t1 + 3)), (() => { const L = LINES.find((x) => x.section === 'all2'); return L ? prog(t, L.t0 - 0.5, L.t0 + 1) * (1 - prog(t, T.end - 1, T.end + 2)) : 0; })());
+  let tb = 0; for (const w of g.tubs) tb = Math.max(tb, bump(t, w + 0.6, 1.2));
+  const rise = clamp(0.55 * chorus + 0.6 * tb);
+  if (rise > 0.01) for (let i = 0; i < 18; i++) {
+    const p = (t * (0.08 + 0.04 * hash01(i, 811)) + hash01(i, 812)) % 1, x0 = RC_GEO().tub[0] + (hash01(i, 813) - 0.5) * 240;
+    const x = x0 - p * (300 + 500 * hash01(i, 814)) + 50 * Math.sin(t * 0.9 + i), y = RC_GEO().tub[1] + dy - 120 - p * (H * 0.95);
+    if (y < 200) continue;   // keep clear of the lyrics
+    const a = rise * Math.min(1, Math.sin(Math.PI * p) * 2.2) * (1 - prog(y, 260, 200));
+    rcBubble(ctx, x, y, 12 + 16 * hash01(i, 815), a, t);
+    if (n > 0.3 && i % 3 === 0) { ctx.save(); ctx.globalAlpha = a * n * (0.5 + 0.5 * Math.sin(t * 4 + i)); star5(ctx, x + 10, y - 12, 5, '#FFF4C7', t + i); ctx.restore(); }
+  }
+  // "wash the germs away, hooray": a few germs float off from the paws inside bubbles, waving
+  for (const w of g.hoorays.concat(g.A2 ? [] : [])) {
+    const p0 = prog(t, w - 1.4, w + 1.6); if (p0 <= 0 || p0 >= 1) continue;
+    for (let j = 0; j < 3; j++) {
+      const p = clamp(p0 * 1.3 - j * 0.12); if (p <= 0 || p >= 1) continue;
+      const x = hx + (j - 1) * 60 + 80 * p + 20 * Math.sin(t * 3 + j), y = hy - 40 - p * 300;
+      ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p);
+      rcGerm(ctx, x, y, 13, ['#9BE36B', '#C58BFF', '#FFB84A'][j], t, j * 2, { happy: 1 }); rcBubble(ctx, x, y, 24, 1, t);
+      ctx.restore();
+    }
+  }
+  // sparkles on the clean paws ("shine bright", "clean little hands")
+  let sh = bump(t, g.tShine + 0.5, 1.0); for (const w of g.cleans) sh = Math.max(sh, bump(t, w + 0.5, 0.9));
+  if (sh > 0.02) for (let i = 0; i < 5; i++) {
+    const a = i * TAU / 5 + t * 1.5, rr = 95 + 14 * Math.sin(t * 5 + i), x = hx + Math.cos(a) * rr, y = hy - 70 + Math.sin(a) * rr * 0.6;
+    ctx.save(); ctx.globalAlpha = sh * (0.7 + 0.3 * Math.sin(t * 9 + i)); star5(ctx, x, y, 16 + 6 * (i % 2), '#FFF4A8', t * 2 + i); ctx.restore();
+  }
+  // little hearts on "dinner"
+  const kd = prog(t, g.tDinner - 0.2, g.tDinner + 2.2);
+  if (kd > 0 && kd < 1) for (let i = 0; i < 4; i++) {
+    const p = clamp(kd * 1.4 - i * 0.12); if (p <= 0 || p >= 1) continue;
+    const [sx, sy] = RC_GEO().stump, x = sx + (i - 1.5) * 34 + 14 * Math.sin(t * 4 + i), y = sy + dy - 130 - p * 150;
+    ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p); shHeart(ctx, x, y, 12 + 3 * (i % 2), ['#FF7FA8', '#FFB3D1'][i % 2]); ctx.restore();
+  }
+  const sl = rcSleep(t);
+  if (sl > 0.5) for (let i = 0; i < 3; i++) { const p = ((t - T.end) / 2.4 + i / 3) % 1; if (p < 0) continue; ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * p) * prog(sl, 0.5, 1) * (1 - prog(t, PAN0 + 1.5, PAN0 + 2.5)); otext(ctx, 'z', px + 60 + p * 70, py + dy - 200 * ASC - p * 130, 32 + p * 24, C.white); ctx.restore(); }
 }
