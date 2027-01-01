@@ -1,0 +1,50 @@
+{
+ "key": "cow",
+ "animal": "cow (a gentle black-and-white baby cow with pink nose, little horns buds and a bell on a ribbon)",
+ "topic": "milk",
+ "tag": "LITTLE COW",
+ "title": "Little Cow's Milky Moon",
+ "long_title": "Little Cow's Milky Moon 🐄🌙 Where Does Milk Come From? Lullaby for Kids | Kara's Starry Songs",
+ "mood": "lullaby",
+ "playlists": [
+  "All Songs",
+  "Bedtime"
+ ],
+ "fact": "Milk comes from mother cows: after a cow has a calf, her body makes milk to feed her baby, and farmers gently milk cows so we can drink it too.",
+ "scene_idea": "A sunny meadow turning to dusk: a funny 'bottle tree' guess pops like a bubble, then a mama cow nuzzles her calf who drinks milk, a warm cup of milk appears and the calf falls asleep in the hay under the stars.",
+ "lyrics": {
+  "kara1": [
+   "Little Cow, with spots so neat,",
+   "where does milk come from, so sweet?"
+  ],
+  "animal1": [
+   "Moo! It grows on trees in bottles, tee-hee,",
+   "picked each morning by a bumblebee!"
+  ],
+  "kara2": [
+   "Mama cows make milk inside,",
+   "for their calves, with love and pride!"
+  ],
+  "animal2": [
+   "Hooray! My milk helps calves grow right,",
+   "moo, moo, sleepy cow, goodnight!"
+  ],
+  "all": [
+   "Moo, moo, meadow deep,",
+   "little calf is fast asleep,",
+   "warm milk in a cozy cup,",
+   "dream until the sun comes up."
+  ],
+  "all2": [
+   "Moo, moo, meadow deep,",
+   "little calf is fast asleep,",
+   "warm milk in a cozy cup,",
+   "dream until the sun comes up."
+  ],
+  "outro": [
+   "Moo, moo, goodnight!"
+  ]
+ },
+ "elevenmusic_title": "Tender Cow's Lullaby",
+ "generated": "2027-01-01"
+}

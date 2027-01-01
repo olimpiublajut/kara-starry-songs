@@ -14,6 +14,14 @@ generations (the Create button shows "N left"). Never subscribe, never enter pay
   or `queue/` holds 30 songs.
 - If Chrome or the computer can't be reached, stop quietly and report it (no retries in a loop).
 
+## Already generated, waiting for download (check FIRST)
+`pending/NN-<key>/meta.json` = songs already generated on ElevenMusic (title in `elevenmusic_title`) that could not be
+downloaded yet because the day's 5 downloads were used up. Before writing any new song, download these (take A) from
+the ElevenMusic library, check them (step 6), then `git mv pending/NN-<key> queue/NN-<key>`, add song.flac, set `added`
+to today and add a `note` (step 7). Do not generate these themes again. Only then continue with new themes.
+
+**NO SHORTS (owner, again 1 Jan 2027):** only long videos; `short_title` is no longer needed in meta.json.
+
 ## Steps for each new song
 1. Pick the next unused theme from the list below (a theme is used when a `queue/*` or `published/*` meta.json has
    the same `topic`). Alternate moods: about 2 of 3 songs `lullaby` (~80-90 bpm), the rest gentle-bouncy (~100-110 bpm).
